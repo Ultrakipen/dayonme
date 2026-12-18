@@ -3369,28 +3369,14 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                     </>
                 ) : null}
 
-                {/* 비로그인 사용자 간단한 헤더 */}
+                {/* 비로그인 사용자 간단한 헤더 (카드 없이 한 줄) */}
                 {!isAuthenticated && (
-                    <Box
-                        className="mb-1"
-                        style={{
-                            backgroundColor: colors.cardBackground,
-                            borderWidth: 1,
-                            borderColor: colors.border,
-                            borderRadius: 14,
-                            shadowColor: '#000',
-                            shadowOffset: { width: 0, height: 1 },
-                            shadowOpacity: isDark ? 0.2 : 0.08,
-                            shadowRadius: 8,
-                            elevation: 2,
-                            marginHorizontal: 16
-                        }}
-                    >
-                        <HStack style={{ alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: normalizeSpace(16), paddingVertical: normalizeSpace(12) }}>
+                    <Box style={{ marginHorizontal: 16 }}>
+                        <HStack style={{ alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, paddingVertical: 4 }}>
                             <Text
                                 style={{
                                     color: isDark ? '#ffffff' : colors.text,
-                                    fontSize: normalize(14, 12, 16),
+                                    fontSize: normalize(18, 16, 20),
                                     fontWeight: '700',
                                     letterSpacing: -0.3,
                                 }}

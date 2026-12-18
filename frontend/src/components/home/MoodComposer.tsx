@@ -47,7 +47,7 @@ const MoodComposer: React.FC<Props> = ({ onWrite, disabled, ctaLabel = '한 줄 
                 { backgroundColor: c.card, borderColor: on ? c.accent : 'transparent' },
               ]}
             >
-              <TwemojiImage emoji={e.emoji} size={34} />
+              <TwemojiImage emoji={e.emoji} size={30} />
               <Text
                 maxFontSizeMultiplier={1.3}
                 numberOfLines={1}
@@ -79,11 +79,11 @@ const MoodComposer: React.FC<Props> = ({ onWrite, disabled, ctaLabel = '한 줄 
 };
 
 const styles = StyleSheet.create({
-  wrap: { marginHorizontal: 16, marginTop: 12, padding: 12, borderRadius: 28 },
+  wrap: { marginHorizontal: 16, marginTop: 8, padding: 10, borderRadius: 26 },
   row: { flexDirection: 'row' as const, gap: 8 },
   item: {
     flex: 1,
-    minHeight: 68,
+    minHeight: 60,
     borderRadius: 18,
     borderWidth: 2,
     alignItems: 'center' as const,
@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
   },
   label: { fontSize: 12, lineHeight: 16 },
   cta: {
-    marginTop: 12,
-    minHeight: 50,
+    marginTop: 10,
+    minHeight: 46,
     borderRadius: 16,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
