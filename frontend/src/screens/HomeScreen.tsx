@@ -1889,7 +1889,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                 nativeID={`post-${post.post_id}`}
                 style={{
                     width: '100%',
-                    paddingHorizontal: 8,
+                    paddingHorizontal: 16,
                     marginBottom: 12
                 }}
                 onLayout={(event: any) => {
@@ -3168,7 +3168,6 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                 extraData={[posts, bookmarkedPosts.size]}
                 keyExtractor={(item) => `post-${item.post_id}-${item.updated_at || item.created_at}`}
                 renderItem={renderFlatListItem}
-                getItemLayout={getItemLayout}
                 style={{ flex: 1, backgroundColor: colors.background }}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{
@@ -3211,7 +3210,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                             shadowOpacity: isDark ? 0.2 : 0.08,
                             shadowRadius: 8,
                             elevation: 2,
-                            marginHorizontal: 8
+                            marginHorizontal: 16
                         }}
                     >
                         {/* 헤더 영역 - 2행 구조 (인스타그램 스타일 최적화) */}
@@ -3384,7 +3383,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                             shadowOpacity: isDark ? 0.2 : 0.08,
                             shadowRadius: 8,
                             elevation: 2,
-                            marginHorizontal: 8
+                            marginHorizontal: 16
                         }}
                     >
                         <HStack style={{ alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: normalizeSpace(16), paddingVertical: normalizeSpace(12) }}>
@@ -3482,7 +3481,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                                 shadowOpacity: isDark ? 0.2 : 0.08,
                                 shadowRadius: 8,
                                 elevation: 2,
-                                marginHorizontal: 8
+                                marginHorizontal: 16
                             }}
                         >
                             <Box className="px-4 py-1 border-b border-gray-100">

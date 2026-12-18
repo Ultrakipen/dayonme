@@ -263,6 +263,11 @@ const CompactPostCard: React.FC<CompactPostCardProps> = ({
     return false;
   })();
 
+  const c = modernTheme.colors;
+  const emo = post.emotions && post.emotions.length > 0 ? post.emotions[0] : undefined;
+  const emoColor = (emo ? (emo.color || getEmotionByName(emo.name)?.color) : undefined) || '#FFD700';
+  const pillStyle = { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: c.pill, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6 };
+
   return (
     <TouchableOpacity
       onPress={() => onExpand(post)}
@@ -272,106 +277,61 @@ const CompactPostCard: React.FC<CompactPostCardProps> = ({
       accessibilityLabel={`${post.is_anonymous ? '익명' : (post.user?.nickname || '사용자')}의 게시물: ${post.content.substring(0, 50)}${post.content.length > 50 ? '...' : ''}`}
       accessibilityHint="탭하여 게시물 상세 보기"
       style={[styles.modernCard, {
-        backgroundColor: colors.cardBackground,
-        borderWidth: isBestPost ? 0 : 1,
-        borderColor: isBestPost ? 'transparent' : (isDark ? 'rgba(255, 255, 255, 0.1)' : '#dbdbdb'),
-        borderRadius: isBestPost ? 0 : 0,
-        borderBottomWidth: isBestPost ? 0 : 0.5,
-        borderBottomColor: isBestPost ? 'transparent' : (isDark ? 'rgba(255, 255, 255, 0.1)' : '#dbdbdb'),
-        elevation: isBestPost ? 0 : 3,
-        shadowColor: isBestPost ? 'transparent' : '#000',
-        shadowOffset: { width: 0, height: isBestPost ? 0 : 2 },
-        shadowOpacity: isBestPost ? 0 : 0.15,
-        shadowRadius: isBestPost ? 0 : 4,
-        height: hasImages ? 380 : 250, // 이미지 + 좋아요/댓글 표시를 위해 충분한 높이 확보
+        backgroundColor: c.card,
+        borderWidth: 1,
+        borderColor: c.border,
+        borderRadius: isBestPost ? 18 : 22,
+        // 라이트: 은은한 그림자로 깊이, 다크: 그림자 없이 라인으로 구분
+        elevation: isDark ? 0 : 1,
+        shadowColor: '#3C3C78',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: isDark ? 0 : 0.07,
+        shadowRadius: 14,
       }]}
     >
-      {/* 감정 배지 */}
-      <VStack style={{ gap: 4, marginBottom: -4 }}>
-        {/* 감정 배지 */}
-        <HStack style={[styles.emotionBadgeLeftIcon, {
-          backgroundColor: post.emotions && post.emotions.length > 0 ? `${post.emotions[0].color}10` : '#FFD70010',
-          borderColor: post.emotions && post.emotions.length > 0 ? `${post.emotions[0].color}30` : '#FFD70030'
-        }]}>
-          <View style={styles.emotionIconImage}>
-            <EmotionIcon
-              emotionId={
-                post.emotions && post.emotions.length > 0
-                  ? (post.emotions[0].emotion_id || getEmotionByName(post.emotions[0].name)?.id)
-                  : 1
+      {/* 감정 라벨 + 시간 */}
+      <HStack style={{ alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <HStack style={{ alignItems: 'center', gap: 4, height: 30, paddingLeft: 6, paddingRight: 12, borderRadius: 15, backgroundColor: `${emoColor}38` }}>
+          <EmotionIcon
+            emotionId={emo ? (emo.emotion_id || getEmotionByName(emo.name)?.id) : 1}
+            size={22}
+            variant={emotionIconVariant}
+          />
+          <Text maxFontSizeMultiplier={1.3} style={{ fontSize: 13, fontWeight: '700', color: modernTheme.text.primary }}>
+            {emo ? emo.name : '기쁨'}
+          </Text>
+        </HStack>
+        <Text maxFontSizeMultiplier={1.3} style={{ fontSize: 13, color: modernTheme.text.tertiary }}>
+            {(() => {
+              if (!post.created_at || post.created_at.trim() === '') {
+                console.warn('⚠️ [CompactPostCard] 시간 데이터 없음:', post.post_id);
+                return '방금';
               }
-              size={34}
-              variant={emotionIconVariant}
-            />
-          </View>
-     <HStack style={{ flex: 1, flexWrap: 'wrap', alignItems: 'center', gap: 4, padding: 3 ,paddingTop:8}}>
-              <Text style={{
-                fontSize: 14,
-                lineHeight: 21,
-                fontWeight: '600',
-                color: isDark ? '#ffffff' : '#1f2937',
-              }}>오늘은</Text>
-              <Text style={{
-                fontSize: 18,
-                fontWeight: '800',
-                color: getReadableEmotionColor(
-                  (post.emotions && post.emotions.length > 0
-                    ? (post.emotions[0].color || getEmotionByName(post.emotions[0].name)?.color)
-                    : undefined) as string | undefined,
-                  isDark,
-                  modernTheme.text.primary
-                ),
-              }}>"{post.emotions && post.emotions.length > 0 ?
-  post.emotions[0].name : '기쁨'}"</Text>
-              <Text style={{
-                fontSize: 14,
-                lineHeight: 21,
-                fontWeight: '600',
-                color: isDark ? '#ffffff' : '#1f2937',
-              }}>에요</Text>
+              const time = getRelativeTime(post.created_at);
+              if (!time || time.trim() === '') {
+                console.warn('⚠️ [CompactPostCard] 시간 포맷 실패:', post.post_id, post.created_at);
+                return '방금';
+              }
+              return time;
+            })()}
+        </Text>
+        {/* 익명 게시물에서 본인이 작성한 글일 때 "나" 표시 */}
+        {isMyPost && (
+          <Box style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, backgroundColor: c.accent }}>
+            <RNText style={{ fontSize: 12, fontWeight: '700', color: c.onAccent }}>나</RNText>
+          </Box>
+        )}
+      </HStack>
 
-              {/* 익명 게시물에서 본인이 작성한 글일 때 "나" 표시 */}
-              {isMyPost && (
-                <Box
-                  style={{
-                    paddingHorizontal: 6,
-                    paddingVertical: 2,
-                    borderRadius: 8,
-                    backgroundColor: '#6200ee',
-                    marginLeft: 4
-                  }}
-                >
-                  <RNText
-                    style={{
-                      fontSize: 12,
-                      fontWeight: '700',
-                      color: '#ffffff'
-                    }}
-                  >
-                    나
-                  </RNText>
-                </Box>
-              )}
-            </HStack>
-          </HStack>
-        </VStack>
-
-      {/* 메인 콘텐츠 */}
-      <Box style={styles.modernContentContainer}>
-        <VStack style={{ flex: 1, gap: 0 }}>
-          {/* 글 내용 */}
-          <RNText
-            style={[styles.modernContentText, {
-              color: isDark ? '#ffffff' : colors.previewText,
-              backgroundColor: isDark ? 'rgba(0,0,0,0.3)' : 'transparent',
-              padding: isDark ? 8 : 0,
-              borderRadius: isDark ? 6 : 0
-            }]}
-            numberOfLines={isBestPost ? 2 : 3}
-            ellipsizeMode="tail"
-          >
-            {post.content}
-          </RNText>
+      {/* 본문 */}
+      <RNText
+        maxFontSizeMultiplier={1.3}
+        style={{ marginTop: 12, fontSize: 17, lineHeight: 27, fontWeight: '400', color: modernTheme.text.primary }}
+        numberOfLines={isBestPost ? 3 : 5}
+        ellipsizeMode="tail"
+      >
+        {post.content}
+      </RNText>
 
           {/* 이미지 (있는 경우만) - ImageCarousel 사용 */}
           {(() => {
@@ -418,92 +378,36 @@ const CompactPostCard: React.FC<CompactPostCardProps> = ({
               </View>
             );
           })()}
-        </VStack>
 
-        {/* 하단 정보 (미니멀) */}
-        <HStack style={styles.modernFooter}>
-          <HStack style={styles.modernStats}>
-            {/* 좋아요 */}
-            <TouchableOpacity
-              onPress={(e) => {
-                e.stopPropagation();
-                onLike?.(post.post_id);
-              }}
-              style={styles.modernStatItem}
-              activeOpacity={0.7}
-            >
-              <MaterialCommunityIcons
-                name={liked ? "heart" : "heart-outline"}
-                size={16}
-                color={liked ? "#6200ee" : (isDark ? '#ffffff' : colors.textSecondary)}
-              />
-              <Text style={{
-                fontSize: 15,
-                color: isDark ? '#ffffff' : '#6b7280',
-                fontWeight: '500'
-              }}>
-                {post.like_count}
-              </Text>
-            </TouchableOpacity>
-
-            {/* 댓글 수 */}
-            <HStack style={styles.modernStatItem}>
-              <MaterialCommunityIcons
-                name="chat-outline"
-                size={17}
-                color={isDark ? '#ffffff' : colors.textSecondary}
-              />
-              <Text style={{
-                fontSize: 15,
-                color: isDark ? '#ffffff' : '#6b7280',
-                fontWeight: '500'
-              }}>
-                {post.comment_count}
-              </Text>
-            </HStack>
-
-            {/* 북마크 */}
-            {onBookmark && (
-              <TouchableOpacity
-                onPress={(e) => {
-                  e.stopPropagation();
-                  onBookmark(post.post_id);
-                }}
-                style={styles.modernStatItem}
-                activeOpacity={0.7}
-              >
-                <MaterialCommunityIcons
-                  name={isBookmarked ? "bookmark" : "bookmark-outline"}
-                  size={16}
-                  color={isBookmarked ? "#6200ee" : (isDark ? '#ffffff' : colors.textSecondary)}
-                />
-              </TouchableOpacity>
-            )}
-          </HStack>
-
-          {/* 시간 */}
-          <Text style={{
-            fontSize: 13,
-            color: isDark ? '#d0d0d0' : '#374151',
-            fontWeight: '600',
-            paddingRight: 6,
-            minWidth: 50
-          }}>
-            {(() => {
-              if (!post.created_at || post.created_at.trim() === '') {
-                console.warn('⚠️ [CompactPostCard] 시간 데이터 없음:', post.post_id);
-                return '방금';
-              }
-              const time = getRelativeTime(post.created_at);
-              if (!time || time.trim() === '') {
-                console.warn('⚠️ [CompactPostCard] 시간 포맷 실패:', post.post_id, post.created_at);
-                return '방금';
-              }
-              return time;
-            })()}
-          </Text>
+      {/* 반응 */}
+      <HStack style={{ alignItems: 'center', gap: 8, marginTop: 14 }}>
+        <TouchableOpacity
+          onPress={(e) => { e.stopPropagation(); onLike?.(post.post_id); }}
+          style={pillStyle}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={liked ? '공감 취소' : '공감하기'}
+        >
+          <MaterialCommunityIcons name={liked ? 'heart' : 'heart-outline'} size={18} color={liked ? c.accentText : modernTheme.text.secondary} />
+          <Text maxFontSizeMultiplier={1.3} style={{ fontSize: 14, fontWeight: liked ? '700' : '500', color: liked ? c.accentText : modernTheme.text.secondary }}>{post.like_count}</Text>
+        </TouchableOpacity>
+        <HStack style={pillStyle}>
+          <MaterialCommunityIcons name="chat-outline" size={18} color={modernTheme.text.secondary} />
+          <Text maxFontSizeMultiplier={1.3} style={{ fontSize: 14, fontWeight: '500', color: modernTheme.text.secondary }}>{post.comment_count}</Text>
         </HStack>
-      </Box>
+        <View style={{ flex: 1 }} />
+        {onBookmark && (
+          <TouchableOpacity
+            onPress={(e) => { e.stopPropagation(); onBookmark(post.post_id); }}
+            style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.pill, alignItems: 'center', justifyContent: 'center' }}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={isBookmarked ? '북마크 해제' : '북마크'}
+          >
+            <MaterialCommunityIcons name={isBookmarked ? 'bookmark' : 'bookmark-outline'} size={18} color={isBookmarked ? c.accentText : modernTheme.text.secondary} />
+          </TouchableOpacity>
+        )}
+      </HStack>
     </TouchableOpacity>
   );
 };
@@ -511,10 +415,9 @@ const CompactPostCard: React.FC<CompactPostCardProps> = ({
 const styles = StyleSheet.create({
   // 현대적인 카드 디자인
   modernCard: {
-    overflow: 'visible', // 하단 정보가 보이도록 변경
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    // height는 동적으로 설정됨 (이미지 유무에 따라 340 또는 220)
+    overflow: 'visible',
+    padding: 16,
+    // 높이는 내용에 맞춤 (고정 높이 제거: 짧은 글에서 큰 빈 공간이 생기던 문제)
   },
   emotionBadgeLeftIcon: {
     alignSelf: 'flex-start',
