@@ -76,26 +76,26 @@ export const Colors = {
   
   // Dark Mode Colors (2026 트렌드: OLED 최적화 + 계층 구분 개선)
   dark: {
-    background: '#121212',     // 순수 검정 대신 약간의 회색 (OLED 번인 방지)
-    surface: '#26262B',        // 카드(#1E1E22)보다 한 단계 밝은 내부 표면
-    card: '#1E1E22',           // 카드 레이어 더 밝게 (+8 밝기)
-    cardUnread: '#2D2D3A',     // 읽지 않은 카드 강조 (보라색 틴트)
-    border: '#2E2E34',         // 테두리 더 뚜렷하게
-    text: '#F2F2F2',           // 순백색 대신 약간 부드럽게 (눈 피로 감소)
-    textSecondary: '#B8B8C0',  // 보조 텍스트 대비 개선
-    textTertiary: '#9A9AA2',   // 3차 텍스트
+    background: '#0F0F16',     // 2027 리프레시: 남색 기운의 검정
+    surface: '#262633',        // 카드보다 한 단계 밝은 내부 표면(알약/칩)
+    card: '#1A1A24',           // 카드 레이어
+    cardUnread: '#23274A',     // 읽지 않은 카드 강조
+    border: '#2A2A38',         // 테두리
+    text: '#F2F2F6',           // 본문
+    textSecondary: '#B8B8C6',  // 보조 텍스트
+    textTertiary: '#9A9AAC',   // 3차 텍스트
   },
   
   // Light Mode Colors (2026 모바일 트렌드: 소프트하고 눈부심 없는 색상)
   light: {
-    background: '#F8F8F8',    // 약간 더 따뜻한 배경 (기존 #FAFAFA)
-    surface: '#F3F3F3',       // 부드러운 표면 (기존 #F5F5F5)
+    background: '#F2F2FA',    // 2027 리프레시: 라벤더 기운의 배경
+    surface: '#F2F2FA',       // 알약/칩 표면
     card: '#FFFFFF',          // 오프화이트 카드 (눈부심 방지, 기존 #FFFFFF)
     cardUnread: '#F8F9FF',    // 읽지 않은 카드 강조
-    border: '#E8E8EC',        // 부드러운 테두리 (기존 #E5E5E5)
-    text: '#1A1A1A',          // 메인 텍스트 (높은 대비 유지)
-    textSecondary: '#5F5F66', // 보조 텍스트 (기존 #666666에서 약간 밝게)
-    textTertiary: '#6B6B73',  // 3차 텍스트 유지
+    border: '#E4E4F0',        // 부드러운 테두리
+    text: '#16161D',          // 메인 텍스트
+    textSecondary: '#565664', // 보조 텍스트
+    textTertiary: '#6A6A78',  // 3차 텍스트
   },
 };
 

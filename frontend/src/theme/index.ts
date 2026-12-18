@@ -25,6 +25,7 @@ export interface Theme {
     accentText: string;
     onAccent: string;
     tint: string;
+    pill: string;
     warningBg: string;
     warningText: string;
     primaryLight: string;
@@ -65,7 +66,7 @@ export const createTheme = (mode: ColorTheme = 'light'): Theme => {
       background: themeColors.background,
       surface: themeColors.surface,
       card: themeColors.card,
-      cardHover: isDark ? '#2E2E34' : '#f5f5f5',
+      cardHover: isDark ? '#262633' : '#F2F2FA',
       border: themeColors.border,
       inputBorder: isDark ? '#7A7A85' : '#8A8A94', // 입력칸 경계(비텍스트 3:1)
       error: isDark ? '#F87171' : '#DC2626',
@@ -76,13 +77,14 @@ export const createTheme = (mode: ColorTheme = 'light'): Theme => {
       alwaysBlack: '#000000',
       accent: isDark ? '#9AA6FF' : '#5566DD',
       accentText: isDark ? '#9AA6FF' : '#4A5AD0',
-      onAccent: isDark ? '#121212' : '#FFFFFF',
-      tint: isDark ? '#262A44' : '#EEF0FF',
+      onAccent: isDark ? '#101018' : '#FFFFFF',
+      tint: isDark ? '#23274A' : '#E7EAFF',
+      pill: isDark ? '#262633' : '#F2F2FA',
       warningBg: isDark ? '#3A2E12' : '#FFF4DC',
       warningText: isDark ? '#FBBF24' : '#8A5300',
       primaryLight: isDark ? '#B4BCFF' : '#8590EA',
       primaryDark: isDark ? '#7C89F0' : '#4A5AD0',
-      secondary: isDark ? '#A78BFA' : '#764BA2',
+      secondary: isDark ? '#B4BCFF' : '#4A5AD0', // 구 보라 제거: 라벤더 1색 체계
       text: {
         primary: themeColors.text,
         secondary: themeColors.textSecondary,
@@ -162,9 +164,9 @@ export const Shadows = {
         width: 0,
         height: 2,
       },
-      shadowOpacity: 0.12,
-      shadowRadius: 3,
-      elevation: 2,
+      shadowOpacity: 0.06,
+      shadowRadius: 12,
+      elevation: 1,
     },
     modal: {
       shadowColor: '#000',
