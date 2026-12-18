@@ -95,7 +95,7 @@ const LoginPromptModal: React.FC<LoginPromptModalProps> = ({
             {/* 아이콘 */}
             <View style={styles.iconWrapper}>
               <LinearGradient
-                colors={['#8B5CF6', '#7C3AED']}
+                colors={['#5566DD', '#7C3AED']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.iconGradient}
@@ -129,7 +129,7 @@ const LoginPromptModal: React.FC<LoginPromptModalProps> = ({
                 style={styles.loginButtonWrapper}
               >
                 <LinearGradient
-                  colors={['#8B5CF6', '#7C3AED']}
+                  colors={['#5566DD', '#7C3AED']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.loginButton}

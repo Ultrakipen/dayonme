@@ -22,14 +22,14 @@ export const CHALLENGE_COLORS = {
   darkGlass: 'rgba(15, 15, 30, 0.4)',
   glassBorder: 'rgba(255, 255, 255, 0.3)',
   darkGlassBorder: 'rgba(255, 255, 255, 0.1)',
-  gradientStart: '#667EEA',
-  gradientEnd: '#764BA2',
+  gradientStart: '#5566DD',
+  gradientEnd: '#4A5AD0',
   shadowColor: 'rgba(99, 102, 241, 0.35)'
 };
 
 // 챌린지 ID 기반 그라디언트 색상 팔레트
 export const GRADIENT_PALETTES = [
-  ['#667EEA', '#764BA2'], // 보라-핑크
+  ['#5566DD', '#4A5AD0'], // 보라-핑크
   ['#F093FB', '#F5576C'], // 핑크-레드
   ['#4FACFE', '#00F2FE'], // 파랑-하늘
   ['#43E97B', '#38F9D7'], // 초록-민트

@@ -1439,7 +1439,7 @@ const ChallengeCommentSystem: React.FC<ChallengeCommentSystemProps> = ({
             activeOpacity={0.8}
           >
             <LinearGradient
-              colors={['#667eea', '#764ba2']}
+              colors={['#5566DD', '#4A5AD0']}
               style={styles.scrollToTopGradient}
             >
               <MaterialCommunityIcons

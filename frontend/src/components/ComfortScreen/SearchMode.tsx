@@ -37,7 +37,7 @@ const SearchMode: React.FC<SearchModeProps> = ({
     card: isDark ? '#2D2D44' : '#F5F5F5',
     text: isDark ? '#FFFFFF' : '#1A1A1A',
     textSecondary: isDark ? '#A0A0A0' : '#666666',
-    primary: '#6366F1',
+    primary: '#5566DD',
     border: isDark ? '#3D3D5C' : '#E0E0E0',
   };
 

@@ -1653,10 +1653,10 @@ const styles = StyleSheet.create({
     shadowColor: '#5566DD',
   },
   activeParticipatingTabButton: {
-    backgroundColor: '#764BA2',         // 밝은 Secondary 컬러로 명확한 대비
+    backgroundColor: '#4A5AD0',         // 밝은 Secondary 컬러로 명확한 대비
     shadowOpacity: 0.15,
     elevation: 4,
-    shadowColor: '#764BA2',
+    shadowColor: '#4A5AD0',
   },
   simpleTabText: {
     fontSize: scaleFontSize(13),

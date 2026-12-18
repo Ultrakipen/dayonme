@@ -121,7 +121,7 @@ const localEmotions: LocalEmotion[] = EMOTION_AVATARS.map(({ label, emoji, emoji
 // 기본 감정 색상 매핑 (백엔드에서 색상이 없을 경우 사용)
 const getEmotionColor = (emotionName: string): string => {
   const localEmotion = localEmotions.find(emotion => emotion.label === emotionName);
-  return localEmotion?.color || '#6366f1';
+  return localEmotion?.color || '#5566DD';
 };
 
 // 감정 아이콘 매핑 (백엔드 아이콘이 Material Icons인 경우 이모지로 변환)
@@ -354,7 +354,7 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
             .filter(backendEmotion => !localEmotions.some(local => local.label === backendEmotion.name))
             .map(emotion => ({
               ...emotion,
-              color: emotion.color || '#6366f1',
+              color: emotion.color || '#5566DD',
               displayIcon: getEmotionIcon(emotion)
             }));
           

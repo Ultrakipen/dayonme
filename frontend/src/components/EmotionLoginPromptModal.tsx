@@ -287,7 +287,7 @@ const EmotionLoginPromptModal: React.FC<EmotionLoginPromptModalProps> = ({
                     {/* 회원가입 버튼 (주 액션) */}
                     <TouchableOpacity onPress={onRegister} activeOpacity={0.8}>
                       <LinearGradient
-                        colors={['#667eea', '#764ba2']}
+                        colors={['#5566DD', '#4A5AD0']}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 0 }}
                         style={styles.primaryButton}

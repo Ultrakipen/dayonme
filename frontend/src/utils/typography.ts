@@ -78,7 +78,7 @@ export const ACCESSIBLE_COLORS = {
   textPrimaryVariant: '#1E293B', // 약간 더 어두운 텍스트
 
   // 기존 보라색 계열 유지
-  primary: '#8B5CF6',
+  primary: '#5566DD',
   primaryDark: '#7C3AED',
 
   // 배경
@@ -97,8 +97,8 @@ export const ACCESSIBLE_COLORS = {
   glassmorphism: 'rgba(255, 255, 255, 0.25)',
 
   // 그라디언트
-  gradientStart: '#667EEA',
-  gradientEnd: '#764BA2',
+  gradientStart: '#5566DD',
+  gradientEnd: '#4A5AD0',
 
   // 보조 색상
   secondary: '#EC4899',

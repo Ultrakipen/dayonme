@@ -54,12 +54,12 @@ export const DARK_COLORS = {
 // 공통 색상 (라이트/다크 테마 공통)
 export const COMMON_COLORS = {
     // 액센트 색상 - 우리만의 보라색 팔레트
-    PRIMARY: '#8B5CF6', // 메인 보라색
+    PRIMARY: '#5566DD', // 메인 보라색
     PRIMARY_LIGHT: '#A78BFA', // 밝은 보라색
     PRIMARY_DARK: '#7C3AED', // 진한 보라색
     
     // 아이콘 선택 색상
-    ICON_SELECTED: '#8B5CF6', // 선택된 상태 보라색
+    ICON_SELECTED: '#5566DD', // 선택된 상태 보라색
     
     // 상태 색상
     SUCCESS: '#10B981',

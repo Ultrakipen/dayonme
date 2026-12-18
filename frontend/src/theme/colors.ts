@@ -16,7 +16,7 @@ export const Colors = {
   
   // Gradient Colors (그라데이션)
   gradient: {
-    primary: ['#667eea', '#764ba2'],
+    primary: ['#5566DD', '#4A5AD0'],
     secondary: ['#f093fb', '#f5576c'],
     warm: ['#ffecd2', '#fcb69f'],
     cool: ['#a8edea', '#fed6e3'],

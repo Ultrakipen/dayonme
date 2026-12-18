@@ -1147,7 +1147,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                     emotion_id: apiEmotion.emotion_id,
                     label: apiEmotion.name,
                     icon: apiEmotion.icon || localEmotion?.icon || 'emoticon',
-                    color: apiEmotion.color || localEmotion?.color || '#6366f1'
+                    color: apiEmotion.color || localEmotion?.color || '#5566DD'
                 };
             });
 
@@ -2233,7 +2233,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                         emotion_id: emotion.emotion_id,
                         name: emotion.name,
                         icon: emotion.icon || localEmotion?.icon || '😊',
-                        color: emotion.color || localEmotion?.color || '#6366f1'
+                        color: emotion.color || localEmotion?.color || '#5566DD'
                     };
                 }) || [],
                 image_url: apiPost.image_url,

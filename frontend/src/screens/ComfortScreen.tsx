@@ -2091,9 +2091,16 @@ const ComfortScreen: React.FC = () => {
                   />
                   <Text style={[styles.headerTitle, { color: modernTheme.text.primary }]}>위로와 공감</Text>
                 </View>
-                <Text style={[styles.headerSubtitle, { color: modernTheme.text.secondary }]}>마음을 돌보는 따듯한 이야기</Text>
               </View>
-              <View style={styles.headerRight}>
+              <View style={[styles.headerRight, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+                <TouchableOpacity
+                  style={styles.headerIconButton}
+                  onPress={enterSearchMode}
+                  accessibilityRole="button"
+                  accessibilityLabel="검색"
+                >
+                  <MaterialCommunityIcons name="magnify" size={28} color={modernTheme.text.primary} />
+                </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.headerIconButton}
                   onPress={() => navigation.navigate('ProfileMain' as never)}
@@ -2103,13 +2110,9 @@ const ComfortScreen: React.FC = () => {
               </View>
             </View>
             
-            {/* 검색 및 필터 섹션 */}
-            <View style={[
-              styles.filtersSection,
-              {
-                backgroundColor: isDark ? modernTheme.bg.secondary : 'transparent',
-              }
-            ]}>
+            {/* 검색어가 있을 때만 현재 검색어 표시 (검색 진입은 헤더 돋보기) */}
+            {searchQuery ? (
+            <View style={[styles.filtersSection, { backgroundColor: 'transparent' }]}>
               {/* 검색 버튼 */}
               <TouchableOpacity
                 style={[
@@ -2158,39 +2161,8 @@ const ComfortScreen: React.FC = () => {
                 ) : null}
               </TouchableOpacity>
 
-              {/* 필터 칩 */}
-              <View style={styles.filterChipsContainer}>
-                {FILTER_OPTIONS.map((filter) => (
-                  <TouchableOpacity
-                    key={filter.key}
-                    style={[
-                      styles.filterChip,
-                      {
-                        backgroundColor: selectedFilter === filter.key
-                          ? COLORS.primary
-                          : modernTheme.bg.card,
-                        borderColor: selectedFilter === filter.key
-                          ? COLORS.primary
-                          : modernTheme.bg.border
-                      }
-                    ]}
-                    onPress={() => handleFilterChange(filter.key)}
-                  >
-                    <MaterialCommunityIcons
-                      name={filter.icon as any}
-                      size={normalizeIcon(14)}
-                      color={selectedFilter === filter.key ? COLORS.onPrimary : COLORS.primary}
-                    />
-                    <Text style={[
-                      styles.filterChipText,
-                      { color: selectedFilter === filter.key ? COLORS.onPrimary : COLORS.primary }
-                    ]}>
-                      {filter.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
             </View>
+            ) : null}
 
         </View>
       </View>
@@ -3089,7 +3061,7 @@ const ComfortScreen: React.FC = () => {
                 {/* 게시물 목록 헤더 */}
                 <View style={styles.postsListHeader}>
                   <View style={styles.postsListTitleSection}>
-                    <Text style={styles.postsListTitle} numberOfLines={1}>💝 마음을 나누는 이야기</Text>
+                    <Text style={styles.postsListTitle} numberOfLines={1}>마음을 나누는 이야기</Text>
                     <Text style={styles.postsListCount}>{posts.length}개</Text>
                   </View>
                   <View style={styles.postsSortSection}>

@@ -1887,7 +1887,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    backgroundColor: 'linear-gradient(135deg, #5566DD 0%, #4A5AD0 100%)',
   },
   titleInput: {
     borderRadius: 12,
@@ -1912,7 +1912,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     paddingVertical: 14,
     borderRadius: 30,
-    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    background: 'linear-gradient(135deg, #5566DD 0%, #4A5AD0 100%)',
     backgroundColor: '#5566DD',
     borderWidth: 0,
     shadowColor: 'rgba(85, 102, 221, 0.4)',

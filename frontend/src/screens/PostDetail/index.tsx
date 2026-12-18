@@ -2166,7 +2166,7 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
     // 표시할 이름 결정
     let displayName = '';
     let avatarText = '';
-    let avatarColor = isDark ? '#a78bfa' : '#8b5cf6';
+    let avatarColor = isDark ? '#a78bfa' : '#5566DD';
     let emotionEmoji: string | null = null;
     let emotionEmojiCode: string | null = null;
 
@@ -2182,7 +2182,7 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
       // 일반 사용자: 항상 실제 닉네임 사용
       displayName = commentUser?.nickname || '사용자';
       avatarText = displayName[0] || 'U';
-      avatarColor = isPostAuthor ? (isDark ? '#10b981' : '#059669') : (isDark ? '#a78bfa' : '#8b5cf6');
+      avatarColor = isPostAuthor ? (isDark ? '#10b981' : '#059669') : (isDark ? '#a78bfa' : '#5566DD');
     }
     
     // 내 댓글인지 확인

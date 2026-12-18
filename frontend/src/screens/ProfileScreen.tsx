@@ -723,10 +723,8 @@ const ProfileScreen: React.FC = () => {
               ].map((item, index) => (
                 <LinearGradient
                   key={`${index}-${isDark}`}
-                  colors={isDark
-                    ? [item.gradient[0] + '30', item.gradient[1] + '20']
-                    : item.gradient
-                  }
+                  // 4장 모두 같은 라벤더 톤(분홍·주황 그라데이션 제거)
+                  colors={[theme.colors.tint, theme.colors.tint]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={{
@@ -737,11 +735,11 @@ const ProfileScreen: React.FC = () => {
                     marginBottom: 8,
                     overflow: 'hidden',
                     ...(!isDark && {
-                      shadowColor: item.gradient[0],
-                      shadowOffset: { width: 0, height: 3 },
-                      shadowOpacity: 0.12,
+                      shadowColor: '#3C3C78',
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.05,
                       shadowRadius: 8,
-                      elevation: 3,
+                      elevation: 0,
                     }),
                     ...(isDark && {
                       borderWidth: 1,

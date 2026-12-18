@@ -168,7 +168,7 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
   if (!user) {
     return (
       <View style={[styles.container, { backgroundColor: theme?.colors?.background || '#fff', justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color={theme?.colors?.primary || '#6366F1'} />
+        <ActivityIndicator size="large" color={theme?.colors?.primary || '#5566DD'} />
       </View>
     );
   }
@@ -177,7 +177,7 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
   const textColor = theme?.colors?.text?.primary || '#000000';
   const secondaryColor = theme?.colors?.text?.secondary || '#666666';
   const tertiaryColor = theme?.colors?.text?.tertiary || '#999999';
-  const primaryColor = theme?.colors?.primary || '#6366F1';
+  const primaryColor = theme?.colors?.primary || '#5566DD';
   const surfaceColor = theme?.colors?.surface || '#F5F5F5';
   const borderColor = theme?.colors?.border || '#E0E0E0';
   const cardBg = isDark ? '#1C1C1E' : '#FFFFFF';

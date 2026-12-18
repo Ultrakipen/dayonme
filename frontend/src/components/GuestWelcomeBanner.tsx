@@ -100,7 +100,7 @@ const GuestWelcomeBanner: React.FC<GuestWelcomeBannerProps> = ({
             onPress={onLoginPress}
             style={[
               styles.loginButton,
-              { backgroundColor: isDarkMode ? '#7C3AED' : '#8B5CF6' },
+              { backgroundColor: isDarkMode ? '#7C3AED' : '#5566DD' },
             ]}
           >
             <Text style={styles.loginButtonText}>시작하기</Text>

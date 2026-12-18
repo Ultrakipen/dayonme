@@ -34,43 +34,7 @@ export const ChallengeFilters = memo<ChallengeFiltersProps>(({
   const { theme, isDark } = useModernTheme();
 
   return (
-    <View style={[
-      styles.container,
-      {
-        backgroundColor: isDark ? theme.bg.secondary : 'transparent',
-        borderWidth: 0,
-        borderColor: 'transparent',
-        shadowOpacity: 0,
-      }
-    ]}>
-      {/* 검색 버튼 */}
-      <TouchableOpacity
-        style={[
-          styles.searchButton,
-          {
-            backgroundColor: theme.bg.card,
-            borderColor: theme.bg.border,
-            shadowOpacity: isDark ? 0.2 : 0.08,
-          }
-        ]}
-        onPress={onSearchPress}
-        activeOpacity={0.7}
-      >
-        <View style={styles.searchButtonContent}>
-          <MaterialCommunityIcons
-            name="magnify"
-            size={normalizeIcon(18)}
-            color={theme.text.secondary}
-          />
-          <Text style={[
-            styles.searchPlaceholder,
-            { color: theme.text.secondary }
-          ]}>
-            {searchQuery || '챌린지 검색...'}
-          </Text>
-        </View>
-      </TouchableOpacity>
-
+    <View style={styles.container}>
       {/* 필터 칩 */}
       <View style={styles.filterChipsContainer}>
         {FILTER_OPTIONS.map((filter) => (
@@ -115,8 +79,8 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
     marginTop: 6,
     marginBottom: 3,
-    paddingVertical: 6,
-    paddingHorizontal: 14,
+    paddingVertical: 4,
+    paddingHorizontal: 4,
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 0,
     elevation: 0,
@@ -157,7 +121,7 @@ const styles = StyleSheet.create({
   filterChipsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap', // 글자 크기를 키우거나 서체가 넓어져도 첫/끝 칩이 잘리지 않게 두 줄로 내려온다
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     alignItems: 'center',
     gap: 4,
     paddingVertical: 4,

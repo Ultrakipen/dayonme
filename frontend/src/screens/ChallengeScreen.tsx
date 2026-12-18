@@ -1445,11 +1445,16 @@ const executeSearch = useCallback((query: string) => {
                   감정 챌린지
                 </Text>
               </View>
-              <Text style={[styles.headerSubtitle, { color: theme.text.secondary }]}>
-                감정과 행복을 나누는 챌린지
-              </Text>
             </View>
-            <View style={styles.headerRight}>
+            <View style={[styles.headerRight, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+              <TouchableOpacity
+                style={styles.headerIconButton}
+                onPress={enterSearchMode}
+                accessibilityRole="button"
+                accessibilityLabel="챌린지 검색"
+              >
+                <MaterialCommunityIcons name="magnify" size={28} color={theme.text.primary} />
+              </TouchableOpacity>
               <TouchableOpacity
                 style={styles.headerIconButton}
                 onPress={() => navigation.navigate('ProfileMain' as never)}

@@ -784,7 +784,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     ...Platform.select({
       ios: {
-        shadowColor: '#8B5CF6',
+        shadowColor: '#5566DD',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.1,
         shadowRadius: 8,

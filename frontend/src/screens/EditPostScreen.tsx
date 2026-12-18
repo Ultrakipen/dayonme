@@ -126,7 +126,7 @@ const EditPostScreen: React.FC<EditPostScreenProps> = ({ navigation, route }) =>
         id: emotion.emotion_id,
         label: emotion.name,
         icon: emotion.icon || 'emoticon',
-        color: emotion.color || '#6366f1'
+        color: emotion.color || '#5566DD'
       }));
     }
     return FALLBACK_EMOTION_OPTIONS;
