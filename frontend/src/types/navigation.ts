@@ -21,6 +21,7 @@ export type HomeStackParamList = {
     isEditMode?: boolean;
     postId?: number;
     existingPost?: any;
+    initialEmotionName?: string; // 홈 기분 선택에서 전달(미리 선택할 감정 라벨)
   }; // 나의 하루 공유하기 화면 추가
   MyDayDetail: { postId: number; highlightCommentId?: number }; // 나의 하루 상세보기 화면 추가
   WriteComfortPost: {

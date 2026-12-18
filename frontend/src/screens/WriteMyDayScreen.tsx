@@ -256,6 +256,7 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
   // 편집 모드 파라미터 확인
   const editPostId = route.params?.editPostId || route.params?.postId;
   const mode = route.params?.mode;
+  const initialEmotionName = route.params?.initialEmotionName;
   const paramIsEditMode = route.params?.isEditMode;
   const isEditMode = paramIsEditMode || (mode === 'edit' && !!editPostId);
   const existingPost = route.params?.existingPost;
@@ -373,7 +374,7 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
           // 편집 모드가 아닐 때만 첫 번째 감정을 자동 선택
           if (!isEditMode && mergedEmotions.length > 0) {
             console.log('🎯 첫 번째 감정 자동 선택:', mergedEmotions[0]);
-            setSelectedEmotion(mergedEmotions[0]);
+            setSelectedEmotion((mergedEmotions as ExtendedEmotion[]).find((e) => !!initialEmotionName && e.name === initialEmotionName) || mergedEmotions[0]);
           }
         } else {
           // 백엔드 데이터가 없으면 로컬 폴백 사용
@@ -390,7 +391,7 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
           // 편집 모드가 아닐 때만 첫 번째 감정을 자동 선택
           if (!isEditMode && fallbackEmotions.length > 0) {
             console.log('🎯 폴백 첫 번째 감정 자동 선택:', fallbackEmotions[0]);
-            setSelectedEmotion(fallbackEmotions[0]);
+            setSelectedEmotion((fallbackEmotions as ExtendedEmotion[]).find((e) => !!initialEmotionName && e.name === initialEmotionName) || fallbackEmotions[0]);
           }
         }
       } catch (error) {
@@ -409,7 +410,7 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
         // 편집 모드가 아닐 때만 첫 번째 감정을 자동 선택
         if (!isEditMode && fallbackEmotions.length > 0) {
           console.log('🎯 에러 폴백 첫 번째 감정 자동 선택:', fallbackEmotions[0]);
-          setSelectedEmotion(fallbackEmotions[0]);
+          setSelectedEmotion((fallbackEmotions as ExtendedEmotion[]).find((e) => !!initialEmotionName && e.name === initialEmotionName) || fallbackEmotions[0]);
         }
       } finally {
         setIsLoadingEmotions(false);
