@@ -20,28 +20,34 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 // 탭 라벨은 글자 크기 설정을 1.3배까지는 그대로 따르고 그 이상은 막는다. 제한을 완전히 풀면(2.0배) 라벨마다 줄어드는 정도가 달라 어색해지는 것을 실험으로 확인함
-const renderTabLabel = (title: string) => ({ color }: { color: string }) => {
+const renderTabLabel = (title: string) => ({ color, focused }: { color: string; focused?: boolean }) => {
   const sizes = getResponsiveSizes();
   return (
     <Text
       maxFontSizeMultiplier={1.3}
       numberOfLines={1}
-      style={{ color, fontSize: sizes.FONT_SIZE, fontWeight: '700', letterSpacing: -0.2, marginTop: sizes.MARGIN_TOP_LABEL, marginBottom: sizes.MARGIN_BOTTOM }}
+      style={{ color, fontSize: sizes.FONT_SIZE, fontWeight: focused ? '700' : '500', letterSpacing: -0.2, marginTop: sizes.MARGIN_TOP_LABEL, marginBottom: sizes.MARGIN_BOTTOM }}
     >
       {title}
     </Text>
   );
 };
+// 활성 탭은 알약형 배경으로 강조 (색에만 의존하지 않도록 형태로도 구분)
+const TabIcon = ({ name, color, focused, tint }: { name: string; color: string; focused: boolean; tint: string }) => (
+  <View style={{ width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? tint : 'transparent' }}>
+    <MaterialCommunityIcons name={name} color={color} size={24} />
+  </View>
+);
 const Stack = createStackNavigator();
 
 // 인스타그램 스타일 탭바 크기 (2026 모바일 트렌드)
 const getResponsiveSizes = () => {
   return {
-    TAB_BAR_HEIGHT: 50,           // 탭바 높이
-    TAB_ITEM_HEIGHT: 50,          // 아이템 높이
+    TAB_BAR_HEIGHT: 58,           // 탭바 높이
+    TAB_ITEM_HEIGHT: 58,          // 아이템 높이
     ICON_SIZE_ACTIVE: 24,         // 활성 아이콘 크기
     ICON_SIZE_INACTIVE: 24,       // 비활성 아이콘 크기
-    FONT_SIZE: 11,                // 폰트 크기
+    FONT_SIZE: 12,                // 폰트 크기
     PADDING_BOTTOM: 8,            // 하단 패딩
     PADDING_TOP: 0,               // 상단 패딩
     SHADOW_OFFSET: -2,            // 그림자 오프셋
@@ -87,11 +93,22 @@ const MainTabs = () => {
     return sizes.TAB_BAR_HEIGHT + basePadding;
   };
 
+  const baseTabStyle = {
+    backgroundColor: theme.colors.background,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+    paddingBottom: getBottomPadding(),
+    paddingTop: sizes.PADDING_TOP,
+    height: getTabBarHeight(),
+    elevation: 0,
+    shadowOpacity: 0,
+  };
+
   // 로딩 중일 때
   if (isLoading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: isDark ? '#000000' : '#ffffff' }}>
-        <ActivityIndicator size="large" color="#405DE6" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: theme.colors.background }}>
+        <ActivityIndicator size="large" color={theme.colors.primary} />
       </View>
     );
   }
@@ -103,23 +120,9 @@ const MainTabs = () => {
     <Tab.Navigator
       screenOptions={{
         // 진하고 뚜렷한 감정 앱 컬러 팔레트
-        tabBarActiveTintColor: theme.colors.primary,
-        tabBarInactiveTintColor: isDark ? '#9ca3af' : '#9ca3af',
-        tabBarStyle: {
-          backgroundColor: isDark ? '#1f2937' : '#FFFFFF', // 순백으로 변경 (대비 향상)
-          borderTopWidth: 0,
-          // 화면 비율에 따라 동적으로 계산된 여백
-          paddingBottom: getBottomPadding(),
-          paddingTop: sizes.PADDING_TOP,
-          // 화면 비율에 따라 동적으로 계산된 높이
-          height: getTabBarHeight(),
-          // 부드럽고 자연스러운 그림자
-          elevation: 16,
-          shadowColor: isDark ? '#000' : theme.colors.primary,
-          shadowOffset: { width: 0, height: sizes.SHADOW_OFFSET },
-          shadowOpacity: isDark ? 0.3 : 0.12,
-          shadowRadius: sizes.SHADOW_RADIUS,
-        },
+        tabBarActiveTintColor: theme.colors.accentText,
+        tabBarInactiveTintColor: theme.colors.text.tertiary,
+        tabBarStyle: baseTabStyle,
         tabBarItemStyle: {
           height: sizes.TAB_ITEM_HEIGHT,
           paddingTop: sizes.PADDING_ITEM_TOP,
@@ -131,7 +134,7 @@ const MainTabs = () => {
         },
         tabBarLabelStyle: {
           fontSize: sizes.FONT_SIZE,
-          fontWeight: '700', // Bold로 강화
+          fontWeight: '500',
           marginTop: sizes.MARGIN_TOP_LABEL,
           marginBottom: sizes.MARGIN_BOTTOM,
           letterSpacing: -0.2, // 글자 간격 조정
@@ -149,27 +152,12 @@ const MainTabs = () => {
             if (routeName === 'PostDetail' || routeName === 'WriteMyDay' || routeName === 'EditPost') {
               return { display: 'none' };
             }
-            return {
-              backgroundColor: isDark ? '#1f2937' : '#FFFFFF',
-              borderTopWidth: 0,
-              paddingBottom: getBottomPadding(),
-              paddingTop: sizes.PADDING_TOP,
-              height: getTabBarHeight(),
-              elevation: 16,
-              shadowColor: isDark ? '#000' : theme.colors.primary,
-              shadowOffset: { width: 0, height: sizes.SHADOW_OFFSET },
-              shadowOpacity: isDark ? 0.3 : 0.12,
-              shadowRadius: sizes.SHADOW_RADIUS,
-            };
+            return baseTabStyle;
           })(),
           tabBarIcon: ({ color, size, focused }: { color: string; size: number; focused: boolean }) => {
             try {
               return (
-                <MaterialCommunityIcons
-                  name={focused ? 'home' : 'home-outline'}
-                  color={color}
-                  size={focused ? sizes.ICON_SIZE_ACTIVE : sizes.ICON_SIZE_INACTIVE}
-                />
+                <TabIcon name={focused ? 'home' : 'home-outline'} color={color} focused={focused} tint={theme.colors.tint} />
               );
             } catch (error) {
               // Icon rendering error - silently handle and return null
@@ -198,25 +186,10 @@ const MainTabs = () => {
             if (routeName === 'PostDetail' || routeName === 'WriteComfortPost') {
               return { display: 'none' };
             }
-            return {
-              backgroundColor: isDark ? '#1f2937' : '#FFFFFF',
-              borderTopWidth: 0,
-              paddingBottom: getBottomPadding(),
-              paddingTop: sizes.PADDING_TOP,
-              height: getTabBarHeight(),
-              elevation: 16,
-              shadowColor: isDark ? '#000' : theme.colors.primary,
-              shadowOffset: { width: 0, height: sizes.SHADOW_OFFSET },
-              shadowOpacity: isDark ? 0.3 : 0.12,
-              shadowRadius: sizes.SHADOW_RADIUS,
-            };
+            return baseTabStyle;
           })(),
           tabBarIcon: ({ color, size, focused }: { color: string; size: number; focused: boolean }) => (
-            <MaterialCommunityIcons
-              name={focused ? 'heart' : 'heart-outline'}
-              color={color}
-              size={focused ? sizes.ICON_SIZE_ACTIVE : sizes.ICON_SIZE_INACTIVE}
-            />
+            <TabIcon name={focused ? 'heart' : 'heart-outline'} color={color} focused={focused} tint={theme.colors.tint} />
           ),
         })}
         listeners={({ navigation }: { navigation: NavigationProp<MainTabParamList> }) => ({
@@ -240,25 +213,10 @@ const MainTabs = () => {
             if (routeName === 'PostDetail' || routeName === 'ChallengeDetail') {
               return { display: 'none' };
             }
-            return {
-              backgroundColor: isDark ? '#1f2937' : '#FFFFFF',
-              borderTopWidth: 0,
-              paddingBottom: getBottomPadding(),
-              paddingTop: sizes.PADDING_TOP,
-              height: getTabBarHeight(),
-              elevation: 16,
-              shadowColor: isDark ? '#000' : theme.colors.primary,
-              shadowOffset: { width: 0, height: sizes.SHADOW_OFFSET },
-              shadowOpacity: isDark ? 0.3 : 0.12,
-              shadowRadius: sizes.SHADOW_RADIUS,
-            };
+            return baseTabStyle;
           })(),
           tabBarIcon: ({ color, size, focused }: { color: string; size: number; focused: boolean }) => (
-            <MaterialCommunityIcons
-              name={focused ? 'trophy' : 'trophy-outline'}
-              color={color}
-              size={focused ? sizes.ICON_SIZE_ACTIVE : sizes.ICON_SIZE_INACTIVE}
-            />
+            <TabIcon name={focused ? 'trophy' : 'trophy-outline'} color={color} focused={focused} tint={theme.colors.tint} />
           ),
         })}
         listeners={({ navigation }: { navigation: NavigationProp<MainTabParamList> }) => ({
@@ -278,11 +236,7 @@ const MainTabs = () => {
           headerShown: false,
           tabBarLabel: renderTabLabel('감정 리뷰'),
           tabBarIcon: ({ color, size, focused }: { color: string; size: number; focused: boolean }) => (
-            <MaterialCommunityIcons
-              name={focused ? 'chart-line' : 'chart-line-variant'}
-              color={color}
-              size={focused ? sizes.ICON_SIZE_ACTIVE : sizes.ICON_SIZE_INACTIVE}
-            />
+            <TabIcon name={focused ? 'chart-line' : 'chart-line-variant'} color={color} focused={focused} tint={theme.colors.tint} />
           ),
         }}
         listeners={({ navigation }: { navigation: NavigationProp<MainTabParamList> }) => ({
@@ -300,11 +254,7 @@ const MainTabs = () => {
           headerShown: false,
           tabBarLabel: renderTabLabel('프로필'),
           tabBarIcon: ({ color, size, focused }: { color: string; size: number; focused: boolean }) => (
-            <MaterialCommunityIcons
-              name={focused ? 'account' : 'account-outline'}
-              color={color}
-              size={focused ? sizes.ICON_SIZE_ACTIVE : sizes.ICON_SIZE_INACTIVE}
-            />
+            <TabIcon name={focused ? 'account' : 'account-outline'} color={color} focused={focused} tint={theme.colors.tint} />
           ),
         }}
         listeners={({ navigation }: { navigation: NavigationProp<MainTabParamList> }) => ({
