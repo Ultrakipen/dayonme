@@ -2700,6 +2700,9 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
         }
 
         if (myRecentPosts.length === 0) {
+            return null;
+        }
+        if (myRecentPosts.length === 0) {
             return (
                 <Box 
                     className="mb-1"
@@ -3095,8 +3098,8 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
     const MemoizedProfileImage = useMemo(() => (
         <Box
             style={{
-                width: normalizeIcon(48),
-                height: normalizeIcon(48),
+                width: normalizeIcon(40),
+                height: normalizeIcon(40),
                 borderRadius: normalizeSpace(14),
                 backgroundColor: user?.profile_image_url ? 'transparent' : modernTheme.colors.tint,
                 justifyContent: 'center',
@@ -3200,21 +3203,10 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                         <Box
                             ref={headerSectionRef}
                         className="mb-1"
-                        style={{
-                            backgroundColor: colors.cardBackground,
-                            borderWidth: 1,
-                            borderColor: colors.border,
-                            borderRadius: 14,
-                            shadowColor: '#000',
-                            shadowOffset: { width: 0, height: 1 },
-                            shadowOpacity: isDark ? 0.2 : 0.08,
-                            shadowRadius: 8,
-                            elevation: 2,
-                            marginHorizontal: 16
-                        }}
+                        style={{ marginHorizontal: 16 }}
                     >
                         {/* 헤더 영역 - 2행 구조 (인스타그램 스타일 최적화) */}
-                        <VStack className="px-4" style={{ paddingVertical: normalizeSpace(8), gap: normalizeSpace(12) }}>
+                        <VStack style={{ paddingHorizontal: 4, paddingVertical: 2 }}>
                             {/* 1행: 프로필 사진 + 환영 인사말 + 아이콘들 */}
                             <HStack style={{ alignItems: 'center', gap: normalizeSpace(12) }}>
                                 {/* 프로필 사진 (메모이제이션) */}
@@ -3230,7 +3222,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                                         letterSpacing: -0.3,
                                         lineHeight: 20,
                                     }}
-                                    numberOfLines={2}
+                                    numberOfLines={1}
                                 >
                                     {greetingText}
                                 </Text>
@@ -3361,11 +3353,6 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                         </VStack>
                     </Box>
 
-                    {/* 명언 카드 섹션 */}
-                    <DailyQuoteCard
-                        style={{ marginBottom: 5 }}
-                        onPress={() => navigation.navigate('ProfileEdit' as never)}
-                    />
                     </>
                 ) : null}
 
@@ -3459,7 +3446,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                             testID="emotion-surface"
                             style={{
                                 backgroundColor: colors.cardBackground,
-                                borderWidth: isDark ? 0 : 1,
+                                borderWidth: 1,
                                 borderColor: colors.border,
                                 borderRadius: 14,
                                 shadowColor: '#000',
@@ -3470,7 +3457,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                                 marginHorizontal: 16
                             }}
                         >
-                            <Box className="px-4 py-1 border-b border-gray-100">
+                            <Box className="px-4">
                                 <HStack className="justify-between items-center">
                                     <HStack className="items-center">
                                         <Text
@@ -3492,10 +3479,10 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                                         <Pressable
                                             onPress={() => setIsEmotionSectionCollapsed(!isEmotionSectionCollapsed)}
                                             style={{
-                                                borderRadius: 22,
+                                                borderRadius: 18,
                                                 backgroundColor: modernTheme.bg.secondary,
-                                                width: 44,
-                                                height: 44,
+                                                width: 36,
+                                                height: 36,
                                                 justifyContent: 'center',
                                                 alignItems: 'center',
                                                 padding: 4
@@ -3514,10 +3501,10 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                                             accessibilityRole="button"
                                             accessibilityLabel="더보기"
                                             style={{
-                                                borderRadius: 22,
+                                                borderRadius: 18,
                                                 backgroundColor: modernTheme.bg.secondary,
-                                                width: 44,
-                                                height: 44,
+                                                width: 36,
+                                                height: 36,
                                                 justifyContent: 'center',
                                                 alignItems: 'center'
                                             }}
@@ -3668,8 +3655,14 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                         </Box>
                     ) : null
                 }
-                ListFooterComponent={
-                    (hasMorePosts && page > 1) || isLoadingMore ? (
+                ListFooterComponent={<>
+                    {(isAuthenticated || user) && (
+                        <DailyQuoteCard
+                            style={{ marginTop: 8, marginBottom: 5 }}
+                            onPress={() => navigation.navigate('ProfileEdit' as never)}
+                        />
+                    )}
+                    {(hasMorePosts && page > 1) || isLoadingMore ? (
                         <View style={{
                             paddingVertical: normalizeSpace(20),
                             alignItems: 'center'
@@ -3683,8 +3676,8 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                                 더 많은 게시물 불러오는 중...
                             </Text>
                         </View>
-                    ) : null
-                }
+                    ) : null}
+                </>}
             />
 
             {/* Floating Action Buttons */}
