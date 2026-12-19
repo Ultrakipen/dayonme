@@ -914,7 +914,10 @@ const MyDayDetailScreen: React.FC<MyDayDetailScreenProps> = ({ navigation, route
         {/* 댓글 섹션 */}
         <Box style={[styles.commentSection, { backgroundColor: theme.bg.card, shadowColor: isDark ? '#000000' : '#000', shadowOpacity: isDark ? 0.1 : 0.04 }]}>
           <HStack style={styles.commentHeader}>
-            <Text style={[styles.commentTitle, { color: isDark ? '#FFFFFF' : '#1A1A1A' }]}>댓글 {comments.length}개</Text>
+            <View accessible accessibilityLabel={`댓글 ${comments.length}개`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <MaterialCommunityIcons name="comment-outline" size={20} color={isDark ? '#FFFFFF' : '#1A1A1A'} />
+              <Text style={[styles.commentTitle, { color: isDark ? '#FFFFFF' : '#1A1A1A' }]}>{comments.length}</Text>
+            </View>
             <TouchableOpacity
               onPress={toggleAllCommentsCollapse}
               style={[styles.collapseButton, { backgroundColor: theme.bg.secondary }]}

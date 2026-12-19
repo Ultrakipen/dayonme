@@ -147,98 +147,76 @@ export const GoalChallengeCard = memo<GoalChallengeCardProps>(({
         activeOpacity={0.9}
         style={styles.challengeCardContent}
       >
-        {/* 헤더 - 상태 정보 (한 줄 배치) */}
-        <View style={styles.challengeCardHeader}>
-          {/* 참여중/진행중 배지 - 종료되지 않은 챌린지만 표시 */}
-          {(() => {
-            const ddayResult = getDday(challenge.end_date);
-            const isActuallyActive = challenge.status === 'active' && ddayResult !== '종료';
-
-            if (isActuallyActive) {
-              return challenge.is_participating ? (
-                <Animated.View style={[
-                  styles.participatingBadge,
-                  { transform: [{ scale: participatingPulse }] }
-                ]}>
-                  <MaterialCommunityIcons name="check-circle" size={normalizeIcon(10)} color="white" />
-                  <Text style={styles.participatingBadgeText}>참여중</Text>
-                </Animated.View>
-              ) : (
-                <View style={styles.activeBadge}>
-                  <Text style={[
-                    styles.activeBadgeText,
-                    { color: theme.text.secondary }
-                  ]}>
-                    진행중
-                  </Text>
-                </View>
-              );
-            }
-            return null;
-          })()}
-
-          {/* D-day 표시 */}
-          {(() => {
-            const ddayResult = getDday(challenge.status === 'upcoming' ? challenge.start_date : challenge.end_date);
-            const isEnded = ddayResult === '종료' || challenge.status === 'completed';
-
-            return (
-              <View style={[
-                styles.ddayContainer,
-                isEnded && { backgroundColor: 'rgba(107, 114, 128, 0.2)', borderColor: 'rgba(107, 114, 128, 0.3)' }
-              ]}>
-                <Text style={[
-                  styles.ddayText,
-                  { color: isEnded ? COLORS.textSecondary : COLORS.warning }
-                ]}>
-                  {isEnded ? '종료됨' : ddayResult}
-                </Text>
+        {/* 상단 상태 알약 + D-day */}
+        {(() => {
+          const endTarget = challenge.status === 'upcoming' ? challenge.start_date : challenge.end_date;
+          const ddayResult = getDday(endTarget);
+          const isEnded = ddayResult === '종료' || challenge.status === 'completed';
+          const dayNum = ddayResult === 'D-Day' ? 0 : ddayResult.startsWith('D-') ? parseInt(ddayResult.slice(2), 10) : NaN;
+          const isActuallyActive = challenge.status === 'active' && !isEnded;
+          const isSoon = isActuallyActive && !isNaN(dayNum) && dayNum <= 7;
+          const pillLabel = isEnded
+            ? '종료'
+            : challenge.status === 'upcoming'
+              ? '시작 전'
+              : challenge.is_participating
+                ? '참여 중'
+                : isSoon
+                  ? '마감 임박'
+                  : '진행 중';
+          const pillBg = isEnded ? theme.colors.pill : isSoon ? theme.colors.warningBg : theme.colors.tint;
+          const pillFg = isEnded ? theme.text.secondary : isSoon ? theme.colors.warningText : theme.colors.accentText;
+          return (
+            <View style={styles.challengeCardHeader}>
+              <View style={[styles.statusPill, { backgroundColor: pillBg }]}>
+                <Text style={[styles.statusPillText, { color: pillFg }]}>{pillLabel}</Text>
               </View>
-            );
-          })()}
-
-          {/* 미니 진행률 배지 */}
-          {challenge.progress !== undefined && (
-            <View style={[
-              styles.miniProgressBadge,
-              { backgroundColor: theme.colors.tint }
-            ]}>
-              <MaterialCommunityIcons name="target" size={normalizeIcon(10)} color={theme.colors.accentText} />
-              <Text style={[styles.miniProgressText, { color: theme.colors.accentText }]}>
-                {challenge.progress}%
+              <Text style={[styles.ddayLabel, { color: theme.text.secondary }]}>
+                {isEnded ? '종료됨' : ddayResult}
               </Text>
+              {challenge.progress !== undefined && (
+                <View style={styles.progressInline}>
+                  <MaterialCommunityIcons name="target" size={normalizeIcon(12)} color={theme.colors.accentText} />
+                  <Text style={[styles.ddayLabel, { color: theme.colors.accentText }]}>{challenge.progress}%</Text>
+                </View>
+              )}
             </View>
-          )}
-        </View>
-        {/* 제목 - 이미지가 있을 때만 표시 */}
-        {challenge.image_urls && challenge.image_urls.length > 0 && (
-          <Text style={[styles.challengeTitle, { color: theme.text.primary }]} numberOfLines={2}>
-            {challenge.title}
+          );
+        })()}
+
+        {/* 제목 */}
+        <Text style={[styles.challengeTitle, { color: theme.text.primary }]} numberOfLines={2}>
+          {challenge.title}
+        </Text>
+
+        {/* 해시태그 */}
+        {Array.isArray(challenge.tags) && challenge.tags.length > 0 && (
+          <Text style={[styles.tagLine, { color: theme.colors.accentText }]} numberOfLines={1}>
+            {challenge.tags.slice(0, 3).map(t => `#${t}`).join(' ')}
           </Text>
         )}
 
-        {/* 이미지 또는 텍스트 카드 표시 */}
-        <View style={styles.cardImageContainer}>
-          {challenge.image_urls && challenge.image_urls.length > 0 ? (
+        {/* 이미지 (있을 때만) */}
+        {challenge.image_urls && challenge.image_urls.length > 0 && (
+          <View style={styles.cardImageContainer}>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingRight: normalize(10) }}
               scrollEnabled={challenge.image_urls.length > 1}
-              snapToInterval={normalize(190)}
               decelerationRate="fast"
-              pagingEnabled={false}
             >
               {challenge.image_urls.map((url, index) => {
                 const isLoading = imageLoadStates[index] === true;
+                const setLoad = (v: boolean) => setImageLoadStates(prev => {
+                  const next = [...prev];
+                  next[index] = v;
+                  return next;
+                });
                 return (
                   <View key={`${challenge.challenge_id}-img-${index}`} style={styles.imageWrapper}>
                     {isLoading && (
-                      <View style={[
-                        styles.skeletonImage,
-                        { backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)' }
-                      ]}>
-                        <ActivityIndicator size="small" color={COLORS.primary} />
+                      <View style={[styles.skeletonImage, { backgroundColor: theme.colors.pill }]}>
+                        <ActivityIndicator size="small" color={theme.colors.accentText} />
                       </View>
                     )}
                     <FastImage
@@ -249,178 +227,49 @@ export const GoalChallengeCard = memo<GoalChallengeCardProps>(({
                       }}
                       style={[styles.cardImage, isLoading && { opacity: 0 }]}
                       resizeMode={FastImage.resizeMode.cover}
-                      onLoadStart={() => {
-                        setImageLoadStates(prev => {
-                          const newStates = [...prev];
-                          newStates[index] = true;
-                          return newStates;
-                        });
-                      }}
-                      onLoad={() => {
-                        setImageLoadStates(prev => {
-                          const newStates = [...prev];
-                          newStates[index] = false;
-                          return newStates;
-                        });
-                      }}
-                      onError={() => {
-                        setImageLoadStates(prev => {
-                          const newStates = [...prev];
-                          newStates[index] = false;
-                          return newStates;
-                        });
-                      }}
+                      onLoadStart={() => setLoad(true)}
+                      onLoad={() => setLoad(false)}
+                      onError={() => setLoad(false)}
                     />
                   </View>
                 );
               })}
             </ScrollView>
-          ) : (
-            <LinearGradient
-              colors={[theme.colors.tint, theme.colors.primary + '24']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.textCard as any}
-            >
-              <MaterialCommunityIcons
-                name="trophy-variant"
-                size={44}
-                color={theme.colors.primary + '1F'}
-                style={styles.textCardDecoIcon}
-                pointerEvents="none"
-              />
-              <Text style={[
-                styles.textCardTitle,
-                { color: theme.text.primary }
-              ]} numberOfLines={4}>
-                {challenge.title}
-              </Text>
-              {Array.isArray(challenge.tags) && challenge.tags.length > 0 && (
-                <View style={styles.textCardTagsContainer}>
-                  {challenge.tags.slice(0, 2).map((tag, index) => (
-                    <Text key={index} style={[styles.textCardTag, { color: theme.colors.accentText }]}>
-                      #{tag}
-                    </Text>
-                  ))}
-                </View>
-              )}
-            </LinearGradient>
-          )}
-        </View>
-
-        {/* 태그 표시 - 이미지가 있을 때만 가로 스크롤 */}
-        {challenge.image_urls && challenge.image_urls.length > 0 && Array.isArray(challenge.tags) && challenge.tags.length > 0 && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.tagsScrollView}
-            contentContainerStyle={styles.tagsContainer}
-          >
-            {challenge.tags.map((tag, index) => (
-              <View key={index} style={[styles.tagBadge, {
-                backgroundColor: theme.colors.tint,
-                borderColor: theme.bg.border
-              }]}>
-                <Text style={[styles.tagText, { color: theme.colors.accentText }]}>
-                  #{tag}
-                </Text>
-              </View>
-            ))}
-          </ScrollView>
+          </View>
         )}
-        {/* 하단 정보 - 한 줄 구성 */}
+
+        {/* 하단 지표 한 줄: 인원 / 공감 / 댓글 (아이콘+숫자) */}
         <View style={styles.challengeCardFooter}>
-          <View style={styles.participantContainer}>
-            <MaterialCommunityIcons
-              name="account-group"
-              size={normalizeIcon(20)}
-              color={theme.colors.accentText}
-            />
-            <Text
-              style={[styles.participantText, { color: theme.text.primary }]}
-              numberOfLines={1}
-            >
+          <View
+            style={styles.metricItem}
+            accessible
+            accessibilityLabel={`참여 ${challenge.participant_count}명`}
+          >
+            <MaterialCommunityIcons name="account-group-outline" size={normalizeIcon(18)} color={theme.text.secondary} />
+            <Text style={[styles.metricText, { color: theme.text.secondary }]}>
               {formatCount(challenge.participant_count)}
             </Text>
           </View>
-
-          <View style={styles.socialInteractionContainer}>
-            <MaterialCommunityIcons
-              name="heart"
-              size={normalizeIcon(20)}
-              color={theme.colors.accentText}
-            />
-            <Text style={[
-              styles.socialInteractionText,
-              { color: theme.text.primary }
-            ]}>
-              {formatCount(challenge.like_count !== undefined ? challenge.like_count : 0)}
-            </Text>
-
-            <MaterialCommunityIcons
-              name="emoticon-happy-outline"
-              size={normalizeIcon(20)}
-              color={theme.colors.accentText}
-            />
-            <Text style={[
-              styles.socialInteractionText,
-              { color: theme.text.primary }
-            ]}>
-              {formatCount(challenge.progress_entry_count !== undefined ? challenge.progress_entry_count : 0)}
-            </Text>
-
-            <MaterialCommunityIcons
-              name="comment-text-outline"
-              size={normalizeIcon(20)}
-              color={theme.colors.accentText}
-            />
-            <Text style={[
-              styles.socialInteractionText,
-              { color: theme.text.primary }
-            ]}>
-              {formatCount(challenge.comment_count !== undefined ? challenge.comment_count : 0)}
+          <View
+            style={styles.metricItem}
+            accessible
+            accessibilityLabel={`공감 ${challenge.like_count ?? 0}`}
+          >
+            <MaterialCommunityIcons name="heart-outline" size={normalizeIcon(18)} color={theme.text.secondary} />
+            <Text style={[styles.metricText, { color: theme.text.secondary }]}>
+              {formatCount(challenge.like_count ?? 0)}
             </Text>
           </View>
-
-          {/* cardActions 영역 숨김 - 참여 버튼 제거 */}
-          {/* <View style={styles.cardActions}>
-            {challenge.is_participating === true ? (
-              <TouchableOpacity
-                style={[styles.joinButton, styles.participatingButton]}
-                onPress={() => navigation.navigate('ChallengeDetail' as never, { challengeId: challenge.challenge_id } as never)}
-              >
-                <LinearGradient
-                  colors={['#10B981', '#059669']}
-                  style={styles.joinButtonGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                >
-                  <MaterialCommunityIcons name="check-circle" size={20} color="white" />
-                  <Text style={[styles.joinButtonText, { marginLeft: 4, fontWeight: '700', fontSize: 14 }]}>
-                    참여중
-                  </Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity
-                style={styles.joinButton}
-                onPress={() => handleJoinChallenge(challenge.challenge_id)}
-                disabled={loadingMore}
-              >
-                <LinearGradient
-                  colors={[theme.colors.primary, theme.colors.primary]}
-                  style={styles.joinButtonGradient}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                >
-                  <MaterialCommunityIcons name="plus" size={18} color={theme.colors.onAccent} />
-                  <Text style={[styles.joinButtonText, { marginLeft: 4, color: theme.colors.onAccent }]}>
-                    {loadingMore ? '참여중...' : '참여하기'}
-                  </Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            )}
-          </View> */}
+          <View
+            style={styles.metricItem}
+            accessible
+            accessibilityLabel={`댓글 ${challenge.comment_count ?? 0}`}
+          >
+            <MaterialCommunityIcons name="comment-outline" size={normalizeIcon(18)} color={theme.text.secondary} />
+            <Text style={[styles.metricText, { color: theme.text.secondary }]}>
+              {formatCount(challenge.comment_count ?? 0)}
+            </Text>
+          </View>
         </View>
       </TouchableOpacity>
 
@@ -447,20 +296,58 @@ GoalChallengeCard.displayName = 'GoalChallengeCard';
 const styles = StyleSheet.create({
   challengeCard: {
     marginBottom: 0,
-    borderRadius: 16,
-    borderWidth: 0.5,
-    shadowColor: COLORS.shadowColor,
-    shadowOffset: { width: 0, height: 8 },
+    borderRadius: 22,
+    borderWidth: 1,
+    overflow: 'hidden',
   },
   challengeCardContent: {
-    padding: 8,
+    padding: 16,
+  },
+  statusPill: {
+    height: 24,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    justifyContent: 'center',
+  },
+  statusPillText: {
+    fontSize: 12,
+    fontWeight: '700',
+    lineHeight: 16,
+    includeFontPadding: false,
+  },
+  ddayLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    lineHeight: 18,
+  },
+  progressInline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    marginLeft: 'auto',
+  },
+  tagLine: {
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 2,
+  },
+  metricItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    minHeight: 24,
+  },
+  metricText: {
+    fontSize: 13,
+    fontWeight: '600',
+    lineHeight: 18,
   },
   challengeCardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'nowrap',
-    marginBottom: 6,
-    gap: 6,
+    marginBottom: 10,
+    gap: 8,
   },
   activeBadge: {
     paddingHorizontal: 8,
@@ -479,17 +366,13 @@ const styles = StyleSheet.create({
   challengeCardFooter: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 0,
-    marginTop: 3,
-    paddingTop: 4,
-    paddingHorizontal: 2,
+    gap: 16,
+    marginTop: 12,
   },
   challengeTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    lineHeight: 22,
-    marginBottom: 8,
+    fontSize: 17,
+    fontWeight: '700',
+    lineHeight: 24,
     letterSpacing: -0.3,
   },
   ddayContainer: {
@@ -543,7 +426,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   cardImageContainer: {
-    marginVertical: 5,
+    marginTop: 10,
   },
   imageWrapper: {
     position: 'relative',

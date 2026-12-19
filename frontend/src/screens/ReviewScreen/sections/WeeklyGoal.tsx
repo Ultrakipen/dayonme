@@ -150,23 +150,24 @@ export const WeeklyGoal: React.FC = React.memo(() => {
   // 목표 없음 - 설정 유도
   if (!loading && !goalData) {
     return (
-      <Card accessible={true} accessibilityLabel="주간 목표 설정">
-        <View style={styles.emptyContainer}>
-          <TwemojiImage emoji="🎯" size={48 * scale} style={{ marginBottom: 12 * scale }} />
-          <Text style={[styles.emptyTitle, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>
-            이번 주 목표를 설정해보세요
-          </Text>
-          <Text style={[styles.emptyDesc, { color: colors.textSecondary, fontSize: FONT_SIZES.bodySmall }]}>
-            작은 목표가 큰 변화를 만들어요
-          </Text>
+      <Card accessibilityLabel="주간 목표 설정" style={{ borderRadius: 22, borderWidth: 1, borderColor: colors.border, padding: 14 * scale, shadowOpacity: 0, elevation: 0 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 * scale }}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.emptyTitle, { color: colors.text, fontSize: FONT_SIZES.body, marginBottom: 2 }]}>
+              이번 주 목표
+            </Text>
+            <Text style={{ color: colors.textSecondary, fontSize: FONT_SIZES.caption }}>
+              작은 목표가 큰 변화를 만들어요
+            </Text>
+          </View>
           <TouchableOpacity
-            style={[styles.setGoalButton, { backgroundColor: colors.primary }]}
+            style={[styles.setGoalButton, { backgroundColor: colors.primary, paddingHorizontal: 16 * scale, paddingVertical: 9 * scale }]}
             onPress={() => setShowModal(true)}
             accessibilityRole="button"
             accessibilityLabel="목표 설정하기"
           >
-            <Text style={[styles.setGoalButtonText, { fontSize: FONT_SIZES.body, color: colors.onAccent }]}>
-              목표 설정하기
+            <Text style={[styles.setGoalButtonText, { fontSize: FONT_SIZES.bodySmall, color: colors.onAccent }]}>
+              설정
             </Text>
           </TouchableOpacity>
         </View>

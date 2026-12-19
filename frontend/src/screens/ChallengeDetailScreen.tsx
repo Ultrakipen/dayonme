@@ -1374,6 +1374,9 @@ const ChallengeDetailScreen = () => {
                     },
                   ]}
                   onPress={() => toggleLike(item.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={likedItems[item.id] ? "공감 취소" : "공감하기"}
+                  accessibilityState={{ selected: !!likedItems[item.id] }}
                 >
                   <MaterialCommunityIcons
                     name={likedItems[item.id] ? "heart" : "heart-outline"}
@@ -1392,7 +1395,7 @@ const ChallengeDetailScreen = () => {
                       { color: theme.text.primary },
                     ]}
                   >
-                    공감 {likeCounts[item.id] > 0 && `${likeCounts[item.id]}`}
+                    {likeCounts[item.id] > 0 ? String(likeCounts[item.id]) : ''}
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -1804,10 +1807,16 @@ const ChallengeDetailScreen = () => {
 
               <View style={styles.commentPreviewStats}>
                 {comment.like_count > 0 && (
-                  <Text style={[styles.statText, { color: theme.text.secondary }]}>♥︎ 공감 {comment.like_count}</Text>
+                  <View style={styles.commentStatItem} accessible accessibilityLabel={`공감 ${comment.like_count}`}>
+                    <MaterialCommunityIcons name="heart-outline" size={scaleSize(14)} color={theme.text.secondary} />
+                    <Text style={[styles.statText, { color: theme.text.secondary }]}>{comment.like_count}</Text>
+                  </View>
                 )}
                 {comment.reply_count > 0 && (
-                  <Text style={[styles.statText, { color: theme.text.secondary }]}>· 💬 답글 {comment.reply_count}</Text>
+                  <View style={styles.commentStatItem} accessible accessibilityLabel={`답글 ${comment.reply_count}`}>
+                    <MaterialCommunityIcons name="comment-outline" size={scaleSize(14)} color={theme.text.secondary} />
+                    <Text style={[styles.statText, { color: theme.text.secondary }]}>{comment.reply_count}</Text>
+                  </View>
                 )}
               </View>
             </TouchableOpacity>
@@ -1817,9 +1826,10 @@ const ChallengeDetailScreen = () => {
         <TouchableOpacity
           style={[styles.addCommentButton, { borderColor: theme.bg.border }]}
           onPress={() => setCommentModalVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="댓글 달기"
         >
-          <MaterialCommunityIcons name="comment-plus-outline" size={scaleSize(20)} color={theme.text.secondary} />
-          <Text style={[styles.addCommentText, { color: theme.text.secondary }]}>댓글 달기</Text>
+          <MaterialCommunityIcons name="comment-plus-outline" size={scaleSize(24)} color={theme.text.secondary} />
         </TouchableOpacity>
       </View>
     );
@@ -3108,7 +3118,11 @@ const ChallengeDetailScreen = () => {
                 </Text>
               </View>
 
-              <View style={styles.infoItem}>
+              <View
+                style={styles.infoItem}
+                accessible
+                accessibilityLabel={`참여 ${challenge.participant_count}명${challenge.max_participants ? ` / 최대 ${challenge.max_participants}명` : ''}`}
+              >
                 <MaterialCommunityIcons
                   name="account-group"
                   size={18}
@@ -3120,9 +3134,8 @@ const ChallengeDetailScreen = () => {
                     { color: theme.text.primary },
                   ]}
                 >
-                  {challenge.participant_count}명 참여
-                  {challenge.max_participants &&
-                    ` / ${challenge.max_participants}명`}
+                  {challenge.participant_count}
+                  {challenge.max_participants ? ` / ${challenge.max_participants}` : ''}
                 </Text>
               </View>
 
@@ -5708,8 +5721,15 @@ const styles = StyleSheet.create({
     lineHeight: scaleFont(20),
     letterSpacing: -0.2,
   },
+  commentStatItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scaleSize(3),
+    marginRight: scaleSize(10),
+  },
   commentPreviewStats: {
     flexDirection: 'row',
+    alignItems: 'center',
     marginTop: scaleVertical(6),
   },
   statText: {

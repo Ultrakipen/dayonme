@@ -44,23 +44,20 @@ export const ChallengeFilters = memo<ChallengeFiltersProps>(({
               styles.filterChip,
               {
                 backgroundColor: sortBy === filter.key
-                  ? theme.colors.primary
+                  ? theme.colors.accent
                   : theme.bg.card,
                 borderColor: sortBy === filter.key
-                  ? theme.colors.primary
+                  ? theme.colors.accent
                   : theme.bg.border
               }
             ]}
             onPress={() => onFilterChange('sortBy', filter.key)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: sortBy === filter.key }}
           >
-            <MaterialCommunityIcons
-              name={filter.icon}
-              size={normalizeIcon(14)}
-              color={sortBy === filter.key ? theme.colors.onAccent : theme.colors.accentText}
-            />
             <Text style={[
               styles.filterChipText,
-              { color: sortBy === filter.key ? theme.colors.onAccent : theme.colors.accentText }
+              { color: sortBy === filter.key ? theme.colors.onAccent : theme.text.secondary }
             ]}>
               {filter.label}
             </Text>
@@ -75,12 +72,9 @@ ChallengeFilters.displayName = 'ChallengeFilters';
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 14,
-    marginHorizontal: 10,
-    marginTop: 6,
-    marginBottom: 3,
-    paddingVertical: 4,
-    paddingHorizontal: 4,
+    marginHorizontal: 16,
+    marginTop: 4,
+    marginBottom: 4,
     shadowOffset: { width: 0, height: 0 },
     shadowRadius: 0,
     elevation: 0,
@@ -123,26 +117,20 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap', // 글자 크기를 키우거나 서체가 넓어져도 첫/끝 칩이 잘리지 않게 두 줄로 내려온다
     justifyContent: 'flex-start',
     alignItems: 'center',
-    gap: 4,
+    gap: 8,
     paddingVertical: 4,
   },
   filterChip: {
+    height: 34,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: 16,
-    borderWidth: 0.5,
-    marginHorizontal: 0,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
-    elevation: 2,
+    paddingHorizontal: 15,
+    borderRadius: 18,
+    borderWidth: 1,
   },
   filterChipText: {
-    fontSize: normalize(13),
+    fontSize: normalize(14),
     fontWeight: '600',
-    marginLeft: 3,
     letterSpacing: -0.3,
     textAlignVertical: 'center',
     includeFontPadding: false,
@@ -150,6 +138,6 @@ const styles = StyleSheet.create({
       ios: 'System',
       android: 'Roboto',
     }),
-    lineHeight: 16,
+    lineHeight: 18,
   },
 });

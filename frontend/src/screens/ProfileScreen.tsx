@@ -33,7 +33,7 @@ import BottomSheetAlert from '../components/common/BottomSheetAlert';
 import Toast from '../components/common/Toast';
 import { sanitizeText, escapeHtml } from '../utils/sanitize';
 import { performanceMonitor } from '../utils/performanceMonitor';
-import { normalizeSpace, normalizeIcon, normalizeTouchable } from '../utils/responsive';
+import { normalize, normalizeSpace, normalizeIcon, normalizeTouchable } from '../utils/responsive';
 import { FONT_SIZES, APP_VERSION } from '../constants';
 import { CACHE_CONFIG, PERFORMANCE } from '../utils/constants';
 
@@ -68,6 +68,56 @@ const IconBadge: React.FC<{ name: string; size: number; bg: string; color: strin
     <Icon name={name} size={Math.round(size * 0.5)} color={color} />
   </View>
 );
+
+const SectionTitle: React.FC<{ text: string; color: string }> = ({ text, color }) => (
+  <RNText accessibilityRole="header" style={{ fontSize: normalize(13), fontWeight: '700', color, marginHorizontal: 24, marginTop: 20, marginBottom: 8 }}>{text}</RNText>
+);
+
+const rowCardStyle = (theme: any) => ({
+  marginHorizontal: 20,
+  backgroundColor: theme.colors.card,
+  borderWidth: 1,
+  borderColor: theme.colors.border,
+  borderRadius: 18,
+  overflow: 'hidden' as const,
+});
+
+const StatCell: React.FC<{ value: string; label: string; textColor: string; subColor: string; icon?: string; iconColor?: string; onPress?: () => void }> = ({ value, label, textColor, subColor, icon, iconColor, onPress }) => (
+  <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} disabled={!onPress} onPress={onPress} activeOpacity={0.7} accessibilityLabel={`${label} ${value}`}>
+    <RNText style={{ fontSize: normalize(20), lineHeight: normalize(28), fontWeight: '700', color: textColor }}>{value}</RNText>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      {icon ? <Icon name={icon} size={14} color={iconColor || subColor} /> : null}
+      <RNText style={{ fontSize: normalize(13), lineHeight: normalize(18), color: subColor }}>{label}</RNText>
+    </View>
+  </TouchableOpacity>
+);
+
+const MiniStat: React.FC<{ icon: string; label: string; value: string; color: string; textColor: string }> = ({ icon, label, value, color, textColor }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }} accessible accessibilityLabel={`${label} ${value}`}>
+    <Icon name={icon} size={18} color={color} />
+    <RNText style={{ fontSize: normalize(14), fontWeight: '700', color: textColor }}>{value}</RNText>
+  </View>
+);
+
+const ListRow: React.FC<{ icon: string; label: string; right?: string; rightNode?: React.ReactNode; a11y?: string; onPress?: () => void; theme: any; last?: boolean; danger?: boolean }> = ({ icon, label, right, rightNode, a11y, onPress, theme, last, danger }) => {
+  const danger_c = theme.colors.error;
+  const fg = danger ? danger_c : theme.colors.text.primary;
+  return (
+    <TouchableOpacity
+      disabled={!onPress}
+      onPress={onPress}
+      activeOpacity={0.7}
+      accessibilityRole={onPress ? 'button' : 'text'}
+      accessibilityLabel={a11y ? `${label} ${a11y}` : right ? `${label} ${right}` : label}
+      style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: theme.colors.border }}
+    >
+      <Icon name={icon} size={20} color={danger ? danger_c : theme.colors.accentText} />
+      <RNText style={{ flex: 1, fontSize: normalize(15), color: fg }}>{label}</RNText>
+      {rightNode || (right ? <RNText style={{ fontSize: normalize(13), color: theme.colors.text.secondary }}>{right}</RNText> : null)}
+      {onPress ? <Icon name="chevron-forward" size={16} color={theme.colors.text.secondary} /> : null}
+    </TouchableOpacity>
+  );
+};
 
 const CARD_ANIM_COUNT = 7;
 
@@ -789,485 +839,130 @@ const ProfileScreen: React.FC = () => {
         }
         showsVerticalScrollIndicator={false}
       >
-        {/* 향상된 모던 헤더 */}
-        <View style={[styles.enhancedHeader, { backgroundColor: theme.colors.background, paddingTop: insets.top + 8 }]}>
+        {/* 목업형 프로필: 제목 + 평평한 프로필 줄 */}
+        <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20 }}>
+          <RNText accessibilityRole="header" style={{ fontSize: normalize(22), lineHeight: normalize(30), fontWeight: '700', letterSpacing: -0.4, color: theme.colors.text.primary }}>프로필</RNText>
+        </View>
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, marginTop: 16, gap: 16 }}>
           <TouchableOpacity
-            style={styles.profileBackButton}
-            onPress={() => navigation.goBack()}
-            accessibilityRole="button"
-            accessibilityLabel="뒤로 가기"
+            onPress={() => setShowImagePicker(true)}
+            activeOpacity={0.8}
+            accessibilityLabel="프로필 이미지 변경"
+            accessibilityHint="탭하여 프로필 사진을 변경하세요"
           >
-            <Icon name="arrow-back" size={20} color={emotionColors.text} />
-          </TouchableOpacity>
-          <View style={styles.headerContainer}>
-            <View style={styles.titleRow}>
-              <RNText style={[styles.mainTitle, { color: isDark ? theme.colors.text.primary : emotionColors.text }]}>내 프로필</RNText>
-              <TouchableOpacity
-                style={styles.encouragementButton}
-                onPress={() => navigation.navigate('Encouragement')}
-                accessibilityLabel="받은 격려 메시지"
-                accessibilityHint="받은 격려 메시지를 확인합니다"
-              >
-                <Icon name="heart" size={24} color={theme.colors.accentText} />
-              </TouchableOpacity>
-            </View>
-            <View style={styles.subtitleContainer}>
-              <View style={[styles.pointDot, { backgroundColor: emotionColors.primary }]} />
-              <RNText style={[styles.subtitle, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>나의 감정 성장 여행</RNText>
-              <RNText style={styles.heartIcon}>✨</RNText>
-            </View>
-          </View>
-        </View>
-
-        {/* 프로필 정보 */}
-        <Animated.View style={[styles.profileCard, { backgroundColor: theme.colors.card }, cardAnimStyle(0)]}>
-          <LinearGradient
-            pointerEvents="none"
-            colors={[theme.colors.primary + '33', theme.colors.primary + '00']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 1 }}
-            style={styles.profileBanner}
-          />
-          <View style={[styles.profileHeader, { marginTop: 28 }]}>
-            <TouchableOpacity
+            <ProfileImage
+              imageUrl={user.profile_image_url}
+              size="large"
               onPress={() => setShowImagePicker(true)}
-              style={styles.profileImageContainer}
-              activeOpacity={0.8}
-              accessibilityLabel="프로필 이미지 변경"
-              accessibilityHint="탭하여 프로필 사진을 변경하세요"
-            >
-              <ProfileImage
-                imageUrl={user.profile_image_url}
-                size="large"
-                onPress={() => setShowImagePicker(true)}
-                editable={true}
-                showBorder={true}
-              />
-              <View style={styles.editIconBadge}>
-                <Icon name="camera" size={16} color={emotionColors.background} />
-              </View>
-            </TouchableOpacity>
-            
-            <View style={styles.profileInfo}>
-              <RNText style={[styles.userName, { color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                {user.nickname || user.username}
-              </RNText>
-
-              {/* 소셜 로그인 사용자가 아닌 경우에만 username 표시 */}
-              {user.username && !user.username.startsWith('naver_') && !user.username.startsWith('kakao_') && !user.username.startsWith('google_') && (
-                <RNText style={[styles.userHandle, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>
-                  @{user.username}
-                </RNText>
-              )}
-
-              <RNText style={[styles.userEmail, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>
-                {maskEmail(user.email)}
-              </RNText>
-              
-              <View style={styles.joinDateContainer}>
-                <Icon name="calendar" size={14} color={emotionColors.textLight} />
-                <RNText style={[styles.joinDate, { color: isDark ? theme.colors.text.secondary : emotionColors.textLight }]}>가입일: {(firstActivity.signup_date || user.created_at) ? new Date((firstActivity.signup_date || user.created_at) as string).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long' }) : '정보 없음'}</RNText>
-              </View>
+              editable={true}
+              showBorder={true}
+            />
+            <View style={styles.editIconBadge}>
+              <Icon name="camera" size={14} color={emotionColors.background} />
             </View>
-          </View>
-
-          {/* 좋아하는 명언 */}
-          {favoriteQuote && (
-            <TouchableOpacity style={[styles.quoteContainer, { backgroundColor: theme.colors.tint }]} onPress={() => {
-              setTempQuote(favoriteQuote);
-              setShowQuoteEditor(true);
-            }}>
-              <View style={styles.quoteHeader}>
-                <Icon name="chatbox-ellipses-outline" size={18} color={emotionColors.primary} />
-                <RNText style={[styles.quoteLabel, { color: isDark ? theme.colors.text.primary : emotionColors.primary }]}>나의 명언</RNText>
-                <Icon name="create-outline" size={14} color={emotionColors.textLight} />
-              </View>
-              <RNText style={[styles.quoteText, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>{favoriteQuote}</RNText>
-            </TouchableOpacity>
-          )}
-        </Animated.View>
-
-        {/* 통계 정보 */}
-        <Animated.View style={[styles.statsCard, { backgroundColor: theme.colors.card }, cardAnimStyle(1)]}>
-          <RNText style={[styles.cardTitle, { color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-            활동 통계
-          </RNText>
-
-          <View style={styles.statsContainer}>
-            <TouchableOpacity
-              style={styles.statItem}
-              onPress={() => navigation.navigate('Encouragement')}
-              activeOpacity={0.7}
-            >
-              <IconBadge name="heart" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <RNText style={[styles.statNumber, { fontSize: FONT_SIZES.h3 + 2, fontWeight: '800', color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                {formatNumber(stats.encouragement_received_count || 0)}
-              </RNText>
-              <RNText style={[styles.statLabel, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>
-                받은 격려
-              </RNText>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.statItem}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel="내가 쓴 글 보기"
-              onPress={() => (navigation as any).navigate('MyPosts')}
-            >
-              <IconBadge name="happy-outline" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <RNText style={[styles.statNumber, { fontSize: FONT_SIZES.h3 + 2, fontWeight: '800', color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                {formatNumber(stats.my_day_post_count)}
-              </RNText>
-              <RNText style={[styles.statLabel, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>
-                나의 하루
-              </RNText>
-            </TouchableOpacity>
-
-            <View style={styles.statItem}>
-              <IconBadge name="heart-outline" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <RNText style={[styles.statNumber, { fontSize: FONT_SIZES.h3 + 2, fontWeight: '800', color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                {formatNumber(stats.my_day_like_received_count)}
-              </RNText>
-              <RNText style={[styles.statLabel, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>
-                좋아요
-              </RNText>
-            </View>
-          </View>
-
-          <View style={[styles.statsContainer, { marginTop: 4, justifyContent: 'center' }]}>
-            <View style={styles.statItem}>
-              <IconBadge name="chatbubble-outline" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <RNText style={[styles.statNumber, { fontSize: FONT_SIZES.h3 + 2, fontWeight: '800', color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                {formatNumber(stats.my_day_comment_received_count)}
-              </RNText>
-              <RNText style={[styles.statLabel, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>
-                댓글
-              </RNText>
-            </View>
-
-            <View style={styles.statItem}>
-              <IconBadge name="trophy-outline" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <RNText style={[styles.statNumber, { fontSize: FONT_SIZES.h3 + 2, fontWeight: '800', color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                {formatNumber(stats.challenge_count)}
-              </RNText>
-              <RNText style={[styles.statLabel, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>
-                챌린지
-              </RNText>
-            </View>
-          </View>
-        </Animated.View>
-
-        {/* 이번 주 활동 현황 */}
-        <Animated.View style={[styles.weeklyActivityCard, { backgroundColor: theme.colors.card }, cardAnimStyle(2)]}>
-          <View style={styles.cardHeader}>
-            <Icon name="calendar" size={22} color={emotionColors.primary} />
-            <RNText style={[styles.cardTitle, { color: isDark ? theme.colors.text.primary : emotionColors.text }]}>이번 주 활동</RNText>
-            <RNText style={[styles.cardSubtitle, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>{new Date().getMonth() + 1}월 {Math.ceil(new Date().getDate() / 7)}주차</RNText>
-          </View>
-
-          <View style={styles.weeklyStats}>
-            <View style={[styles.weeklyItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}>
-              <IconBadge name="create-outline" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <RNText style={[styles.weeklyLabel, { color: isDark ? theme.colors.text.primary : '#000000' }]}>작성한 글</RNText>
-              <RNText style={[styles.weeklyNumber, { fontWeight: '800', color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                {weeklyStats.weeklyPosts}개
-              </RNText>
-            </View>
-
-            <View style={[styles.weeklyItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}>
-              <IconBadge name="heart-outline" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <RNText style={[styles.weeklyLabel, { color: isDark ? theme.colors.text.primary : '#000000' }]}>받은 공감</RNText>
-              <RNText style={[styles.weeklyNumber, { fontWeight: '800', color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                {weeklyStats.weeklyLikes}개
-              </RNText>
-            </View>
-
-            <View style={[styles.weeklyItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}>
-              <IconBadge name="chatbubble-outline" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <RNText style={[styles.weeklyLabel, { color: isDark ? theme.colors.text.primary : '#000000' }]}>받은 댓글</RNText>
-              <RNText style={[styles.weeklyNumber, { fontWeight: '800', color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                {weeklyStats.weeklyComments}개
-              </RNText>
-            </View>
-
-            <View style={[styles.weeklyItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}>
-              <IconBadge name="flame" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <RNText style={[styles.weeklyLabel, { color: isDark ? theme.colors.text.primary : '#000000' }]}>연속 작성</RNText>
-              <RNText style={[styles.weeklyNumber, { fontWeight: '800', color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                {weeklyStats.consecutiveDays > 0 ? `${weeklyStats.consecutiveDays}일` : '오늘부터 시작!'}
-              </RNText>
-            </View>
-          </View>
-        </Animated.View>
-
-        {/* 나만의 특별한 기록 */}
-        <Animated.View style={[styles.recordsCard, { backgroundColor: theme.colors.card }, cardAnimStyle(3)]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
-            <Icon name="ribbon" size={20} color={emotionColors.primary} style={{ marginRight: 8 }} />
-            <RNText style={{ fontSize: FONT_SIZES.h4, fontWeight: '700', color: isDark ? theme.colors.text.primary : emotionColors.text }}>나만의 특별한 기록</RNText>
-          </View>
-
-          <View style={styles.recordsList}>
-            <View style={[styles.recordItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}>
-              <IconBadge name="rocket" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <View style={styles.recordInfo}>
-                <RNText style={[styles.recordTitle, { color: isDark ? theme.colors.text.primary : '#000000' }]}>여정 시작일</RNText>
-                <RNText style={[styles.recordValue, { color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                  {(firstActivity.signup_date || user?.created_at) ? new Date((firstActivity.signup_date || user?.created_at) as string).toLocaleDateString('ko-KR') : '정보 없음'}
-                </RNText>
-              </View>
-            </View>
-
-            <View style={[styles.recordItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}>
-              <IconBadge name="trophy" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <View style={styles.recordInfo}>
-                <RNText style={[styles.recordTitle, { color: isDark ? theme.colors.text.primary : '#000000' }]}>최장 연속 작성</RNText>
-                <RNText style={[styles.recordValue, { color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                  {weeklyStats.consecutiveDays}일
-                </RNText>
-              </View>
-            </View>
-
-            <View style={[styles.recordItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}>
-              <IconBadge name="star" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <View style={styles.recordInfo}>
-                <RNText style={[styles.recordTitle, { color: isDark ? theme.colors.text.primary : '#000000' }]}>인기 게시물</RNText>
-                <RNText style={[styles.recordValue, { color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                  {bestPostLikes > 0 ? `${bestPostLikes}개 공감` : '게시물을 작성해보세요!'}
-                </RNText>
-              </View>
-            </View>
-
-            <View style={[styles.recordItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}>
-              <IconBadge name="calendar" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              <View style={styles.recordInfo}>
-                <RNText style={[styles.recordTitle, { color: isDark ? theme.colors.text.primary : '#000000' }]}>활동 최초 D+</RNText>
-                <RNText style={[styles.recordValue, { color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-                  {firstActivity.days_since_first_activity}일
-                </RNText>
-              </View>
-            </View>
-          </View>
-        </Animated.View>
-
-        {/* 나의 배지 */}
-        {badges.length > 0 && (
-          <Animated.View style={[styles.badgeCard, { backgroundColor: theme.colors.card }, cardAnimStyle(4)]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
-              <Icon name="medal-outline" size={20} color={emotionColors.gold} style={{ marginRight: 8 }} />
-              <RNText style={{ fontSize: FONT_SIZES.h4, fontWeight: '700', color: isDark ? theme.colors.text.primary : emotionColors.text }}>나의 배지</RNText>
-              <View style={{ flex: 1 }} />
-              <RNText style={{ fontSize: FONT_SIZES.bodySmall, fontWeight: '500', color: emotionColors.textSecondary }}>{badges.length}개 획득</RNText>
-            </View>
-            <View style={styles.badgeGrid}>
-              {badges.map((badge) => (
-                <View key={badge.id} style={[styles.badgeItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}>
-                  <RNText style={styles.badgeIcon}>{badge.icon}</RNText>
-                  <RNText style={[styles.badgeName, { color: isDark ? theme.colors.text.primary : '#333' }]} numberOfLines={1}>{badge.name}</RNText>
-                </View>
-              ))}
-            </View>
-          </Animated.View>
-        )}
-
-        {/* 챌린지 현황 */}
-        <Animated.View style={[styles.challengeCard, { backgroundColor: theme.colors.card }, cardAnimStyle(5)]}>
-          <View style={styles.cardHeader}>
-            <Icon name="trophy-outline" size={22} color={emotionColors.primary} />
-            <RNText style={[styles.cardTitle, { color: isDark ? theme.colors.text.primary : emotionColors.text }]}>챌린지 현황</RNText>
-          </View>
-
-          <View style={styles.challengeStats}>
-            <View style={[styles.challengeStatItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}>
-              <View style={styles.challengeIconContainer}>
-                <IconBadge name="add-circle-outline" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              </View>
-              <RNText style={[styles.challengeStatNumber, { fontSize: FONT_SIZES.h3 + 2, fontWeight: '800', color: isDark ? theme.colors.text.primary : '#000000' }]}>
-                {challengeStats.createdChallenges}
-              </RNText>
-              <RNText style={[styles.challengeStatLabel, { color: isDark ? theme.colors.text.secondary : '#555555' }]}>만든{'\n'}챌린지</RNText>
-            </View>
-
-            <View style={[styles.challengeStatItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}>
-              <View style={styles.challengeIconContainer}>
-                <IconBadge name="people-outline" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              </View>
-              <RNText style={[styles.challengeStatNumber, { fontSize: FONT_SIZES.h3 + 2, fontWeight: '800', color: isDark ? theme.colors.text.primary : '#000000' }]}>
-                {challengeStats.joinedChallenges}
-              </RNText>
-              <RNText style={[styles.challengeStatLabel, { color: isDark ? theme.colors.text.secondary : '#555555' }]}>참여한{'\n'}챌린지</RNText>
-            </View>
-
-            <View style={[styles.challengeStatItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}>
-              <View style={styles.challengeIconContainer}>
-                <IconBadge name="checkmark-circle-outline" size={40} bg={theme.colors.tint} color={theme.colors.accentText} />
-              </View>
-              <RNText style={[styles.challengeStatNumber, { fontSize: FONT_SIZES.h3 + 2, fontWeight: '800', color: isDark ? theme.colors.text.primary : '#000000' }]}>
-                {challengeStats.completedChallenges}
-              </RNText>
-              <RNText style={[styles.challengeStatLabel, { color: isDark ? theme.colors.text.secondary : '#555555' }]}>완료한{'\n'}챌린지</RNText>
-            </View>
-          </View>
-        </Animated.View>
-
-
-        {/* 감정 태그 선호도 */}
-        {emotionTags.length > 0 && (
-          <Animated.View style={[styles.emotionTagsCard, { backgroundColor: theme.colors.card }, cardAnimStyle(6)]}>
-            <View style={styles.emotionHeader}>
-              <Icon name="heart" size={22} color={emotionColors.primary} />
-              <RNText style={[styles.cardTitle, { color: isDark ? theme.colors.text.primary : emotionColors.text }]}>감정 태그 선호도</RNText>
-              <RNText style={[styles.emotionSubtitle, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>
-                {totalEmotionCount}회 기록
-              </RNText>
-            </View>
-
-            <View style={styles.simpleEmotionContainer}>
-              {emotionTags.slice(0, 5).map((tag, index) => (
-                <View
-                  key={tag.emotion_id || tag.name}
-                  style={[
-                    styles.simpleEmotionTag,
-                    index < 3 && styles.topSimpleTag,
-                    { backgroundColor: index < 3 ? theme.colors.tint : (isDark ? theme.bg.secondary : '#F8F9FA') }
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.emotionDot,
-                      index < 3 && styles.topEmotionDot,
-                      { backgroundColor: tag.color }
-                    ]}
-                  />
-                  <View style={styles.emotionInfo}>
-                    <RNText style={[
-                      styles.simpleEmotionName,
-                      index < 3 && styles.topEmotionName,
-                      { color: isDark ? theme.colors.text.primary : '#000000' }
-                    ]}>
-                      {tag.name}
-                    </RNText>
-                    <RNText style={[
-                      styles.simpleEmotionCount,
-                      index < 3 && styles.topEmotionCount,
-                      { color: isDark ? theme.colors.text.secondary : '#333333' }
-                    ]}>
-                      {tag.count}번
-                    </RNText>
-                  </View>
-                  {index < 3 && (
-                    <View style={[styles.rankBadge, { backgroundColor: isDark ? '#374151' : '#E5E7EB' }]}>
-                      <RNText style={[styles.rankText, { color: isDark ? '#FFFFFF' : '#333333' }]}>{index + 1}</RNText>
-                    </View>
-                  )}
-                </View>
-              ))}
-            </View>
-
-            <View style={[styles.emotionStats, { backgroundColor: theme.colors.tint }]}>
-              <View style={styles.statRow}>
-                <RNText style={[styles.emotionStatLabel, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>가장 자주 사용한 감정</RNText>
-                <RNText style={[styles.statValue, { color: isDark ? theme.colors.text.primary : '#000000' }]}>
-                  {emotionTags[0]?.name || '없음'}
-                </RNText>
-              </View>
-              <View style={styles.statRow}>
-                <RNText style={[styles.emotionStatLabel, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>총 감정 기록</RNText>
-                <RNText style={[styles.statValue, { color: isDark ? theme.colors.text.primary : '#000000' }]}>
-                  {totalEmotionCount}회
-                </RNText>
-              </View>
-              <View style={styles.statRow}>
-                <RNText style={[styles.emotionStatLabel, { color: isDark ? theme.colors.text.secondary : emotionColors.textSecondary }]}>다양한 감정 사용</RNText>
-                <RNText style={[styles.statValue, { color: isDark ? theme.colors.text.primary : '#000000' }]}>
-                  {emotionTags.length}개 종류
-                </RNText>
-              </View>
-            </View>
-          </Animated.View>
-        )}
-
-        {/* 설정 및 기타 옵션 */}
-        <View style={[styles.settingsCard, { backgroundColor: theme.colors.card }]}>
-          <RNText style={[styles.cardTitle, { color: isDark ? theme.colors.text.primary : emotionColors.text }]}>
-            설정 ⚙️
-          </RNText>
-
-          <View style={styles.settingsContainer}>
-            {/* 전체 설정 */}
-            <TouchableOpacity
-              style={[styles.settingItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}
-              onPress={() => navigation.navigate('Settings')}
-              activeOpacity={0.7}
-              accessibilityLabel="전체 설정"
-            >
-              <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.tint }]}>
-                <Icon name="settings-outline" size={20} color={emotionColors.primary} />
-              </View>
-              <RNText style={[styles.settingText, { color: isDark ? theme.colors.text.primary : '#1A1A1A' }]}>전체 설정</RNText>
-              <Icon name="chevron-forward" size={16} color={isDark ? emotionColors.textSecondary : '#999999'} />
-            </TouchableOpacity>
-
-            {/* 관심 글 */}
-            <TouchableOpacity
-              style={[styles.settingItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}
-              onPress={() => navigation.navigate('Bookmarks')}
-              activeOpacity={0.7}
-              accessibilityLabel="관심 글"
-            >
-              <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.tint }]}>
-                <Icon name="bookmark-outline" size={20} color={theme.colors.accentText} />
-              </View>
-              <RNText style={[styles.settingText, { color: isDark ? theme.colors.text.primary : '#1A1A1A' }]}>관심 글</RNText>
-              <Icon name="chevron-forward" size={16} color={isDark ? emotionColors.textSecondary : '#999999'} />
-            </TouchableOpacity>
-
-            {/* 차단 관리 */}
-            <TouchableOpacity
-              style={[styles.settingItem, { backgroundColor: isDark ? theme.bg.secondary : '#F8F9FA' }]}
-              onPress={() => navigation.navigate('BlockManagement')}
-              activeOpacity={0.7}
-              accessibilityLabel="차단 관리"
-            >
-              <View style={[styles.settingIconContainer, { backgroundColor: isDark ? 'rgba(255, 59, 48, 0.15)' : 'rgba(255, 59, 48, 0.1)' }]}>
-                <Icon name="ban-outline" size={20} color={emotionColors.error} />
-              </View>
-              <RNText style={[styles.settingText, { color: isDark ? theme.colors.text.primary : '#1A1A1A' }]}>차단 관리</RNText>
-              <Icon name="chevron-forward" size={16} color={isDark ? emotionColors.textSecondary : '#999999'} />
-            </TouchableOpacity>
-
-            {/* 관리자 대시보드 */}
-            {(user?.role === 'admin' || user?.is_admin) && (
-              <TouchableOpacity
-                style={[styles.settingItem, { backgroundColor: isDark ? 'rgba(85, 102, 221, 0.08)' : 'rgba(85, 102, 221, 0.06)' }]}
-                onPress={() => navigation.navigate('AdminDashboard')}
-                activeOpacity={0.7}
-                accessibilityLabel="관리자 대시보드"
-              >
-                <View style={[styles.settingIconContainer, { backgroundColor: isDark ? 'rgba(85, 102, 221, 0.2)' : 'rgba(85, 102, 221, 0.12)' }]}>
-                  <Icon name="shield-checkmark" size={20} color={theme.colors.primary} />
-                </View>
-                <RNText style={[styles.settingText, { color: theme.colors.primary, fontWeight: '700' }]}>관리자</RNText>
-                <Icon name="chevron-forward" size={16} color={theme.colors.primary} />
-              </TouchableOpacity>
-            )}
-
-            {/* 로그아웃 */}
-            <TouchableOpacity
-              style={[styles.settingItem, styles.logoutItem, { backgroundColor: isDark ? 'rgba(255, 59, 48, 0.08)' : '#FFF5F5' }]}
-              onPress={handleLogout}
-              activeOpacity={0.7}
-              accessibilityLabel="로그아웃"
-            >
-              <View style={[styles.settingIconContainer, { backgroundColor: isDark ? 'rgba(255, 59, 48, 0.2)' : 'rgba(255, 59, 48, 0.12)' }]}>
-                <Icon name="log-out-outline" size={20} color={emotionColors.error} />
-              </View>
-              <RNText style={[styles.logoutText, { color: emotionColors.error }]}>로그아웃</RNText>
-              <Icon name="chevron-forward" size={16} color={isDark ? emotionColors.textSecondary : '#999999'} />
-            </TouchableOpacity>
+          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <RNText numberOfLines={1} style={{ fontSize: normalize(20), lineHeight: normalize(28), fontWeight: '700', color: theme.colors.text.primary }}>
+              {user.nickname || user.username}
+            </RNText>
+            <RNText style={{ fontSize: normalize(13), lineHeight: normalize(18), color: theme.colors.text.secondary }}>
+              {(firstActivity.signup_date || user.created_at) ? `${new Date((firstActivity.signup_date || user.created_at) as string).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })} 가입` : '가입일 정보 없음'}
+            </RNText>
+            <RNText numberOfLines={1} style={{ fontSize: normalize(12), lineHeight: normalize(17), color: theme.colors.text.secondary }}>
+              {maskEmail(user.email)}
+            </RNText>
           </View>
         </View>
+
+        {favoriteQuote ? (
+          <TouchableOpacity
+            style={{ marginHorizontal: 20, marginTop: 12, padding: 12, borderRadius: 18, backgroundColor: theme.colors.tint }}
+            accessibilityLabel="나의 명언 수정"
+            onPress={() => { setTempQuote(favoriteQuote); setShowQuoteEditor(true); }}
+          >
+            <RNText style={{ fontSize: normalize(13), lineHeight: normalize(19), color: theme.colors.text.primary }}>“{favoriteQuote}”</RNText>
+          </TouchableOpacity>
+        ) : null}
+
+        {/* 3칸 통계 */}
+        <View style={{ marginHorizontal: 20, marginTop: 16, paddingVertical: 14, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border, borderRadius: 22, flexDirection: 'row' }}>
+          <StatCell value={formatNumber(stats.my_day_post_count)} label="나의 하루" textColor={theme.colors.text.primary} subColor={theme.colors.text.secondary} onPress={() => (navigation as any).navigate('MyPosts')} />
+          <View style={{ width: 1, backgroundColor: theme.colors.border }} />
+          <StatCell value={formatNumber(stats.my_day_like_received_count)} label="받은 공감" icon="heart-outline" iconColor={theme.colors.accentText} textColor={theme.colors.text.primary} subColor={theme.colors.text.secondary} />
+          <View style={{ width: 1, backgroundColor: theme.colors.border }} />
+          <StatCell value={formatNumber(stats.encouragement_received_count || 0)} label="받은 응원" textColor={theme.colors.text.primary} subColor={theme.colors.text.secondary} onPress={() => navigation.navigate('Encouragement')} />
+        </View>
+
+        {/* 이번 주 활동: 아이콘 + 숫자 */}
+        <View style={{ marginHorizontal: 20, marginTop: 12, paddingVertical: 12, paddingHorizontal: 16, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border, borderRadius: 22 }}>
+          <RNText style={{ fontSize: normalize(13), fontWeight: '700', color: theme.colors.text.secondary, marginBottom: 8 }}>이번 주 활동</RNText>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <MiniStat icon="create-outline" label="작성한 글" value={`${weeklyStats.weeklyPosts}`} color={theme.colors.accentText} textColor={theme.colors.text.primary} />
+            <MiniStat icon="heart-outline" label="받은 공감" value={`${weeklyStats.weeklyLikes}`} color={theme.colors.accentText} textColor={theme.colors.text.primary} />
+            <MiniStat icon="chatbubble-outline" label="받은 댓글" value={`${weeklyStats.weeklyComments}`} color={theme.colors.accentText} textColor={theme.colors.text.primary} />
+            <MiniStat icon="flame-outline" label="연속 작성" value={weeklyStats.consecutiveDays > 0 ? `${weeklyStats.consecutiveDays}일` : '0'} color={theme.colors.accentText} textColor={theme.colors.text.primary} />
+          </View>
+        </View>
+
+        {/* 내 활동 */}
+        <SectionTitle text="내 활동" color={theme.colors.text.secondary} />
+        <View style={rowCardStyle(theme)}>
+          <ListRow icon="document-text-outline" label="내가 쓴 글" onPress={() => (navigation as any).navigate('MyPosts')} theme={theme} />
+          <ListRow icon="bookmark-outline" label="관심 글" onPress={() => navigation.navigate('Bookmarks')} theme={theme} />
+          <ListRow icon="heart-outline" label="받은 응원 메시지" right={`${formatNumber(stats.encouragement_received_count || 0)}`} onPress={() => navigation.navigate('Encouragement')} theme={theme} />
+          <ListRow icon="chatbubble-outline" label="받은 댓글" right={`${formatNumber(stats.my_day_comment_received_count)}`} theme={theme} />
+          <ListRow icon="trophy-outline" label="챌린지" a11y={`만든 ${challengeStats.createdChallenges}, 참여 ${challengeStats.joinedChallenges}, 완료 ${challengeStats.completedChallenges}`} rightNode={(<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>{[['pencil-outline', challengeStats.createdChallenges], ['people-outline', challengeStats.joinedChallenges], ['checkmark-circle-outline', challengeStats.completedChallenges]].map(([n, v]) => (<View key={String(n)} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Icon name={String(n)} size={16} color={theme.colors.text.secondary} /><RNText style={{ fontSize: normalize(13), color: theme.colors.text.secondary }}>{String(v)}</RNText></View>))}</View>)} theme={theme} last />
+        </View>
+
+        {/* 나의 기록 */}
+        <SectionTitle text="나의 기록" color={theme.colors.text.secondary} />
+        <View style={rowCardStyle(theme)}>
+          <ListRow icon="rocket-outline" label="여정 시작일" right={(firstActivity.signup_date || user?.created_at) ? new Date((firstActivity.signup_date || user?.created_at) as string).toLocaleDateString('ko-KR') : '정보 없음'} theme={theme} />
+          <ListRow icon="flame-outline" label="최장 연속 작성" right={`${weeklyStats.consecutiveDays}일`} theme={theme} />
+          <ListRow icon="star-outline" label="인기 게시물" right={bestPostLikes > 0 ? `공감 ${bestPostLikes}` : '-'} theme={theme} />
+          <ListRow icon="calendar-outline" label="활동 시작 D+" right={`${firstActivity.days_since_first_activity ?? 0}일`} theme={theme} last />
+        </View>
+
+        {badges.length > 0 && (
+          <>
+            <SectionTitle text={`나의 배지 ${badges.length}`} color={theme.colors.text.secondary} />
+            <View style={[rowCardStyle(theme), { padding: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }]}>
+              {badges.map((badge) => (
+                <View key={badge.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: theme.colors.tint }}>
+                  <RNText style={{ fontSize: normalize(14) }}>{badge.icon}</RNText>
+                  <RNText numberOfLines={1} style={{ fontSize: normalize(12), color: theme.colors.text.primary }}>{badge.name}</RNText>
+                </View>
+              ))}
+            </View>
+          </>
+        )}
+
+        {emotionTags.length > 0 && (
+          <>
+            <SectionTitle text={`감정 태그 · ${totalEmotionCount}회`} color={theme.colors.text.secondary} />
+            <View style={[rowCardStyle(theme), { padding: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }]}>
+              {emotionTags.slice(0, 5).map((tag) => (
+                <View key={tag.emotion_id || tag.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: theme.colors.tint }}>
+                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: tag.color }} />
+                  <RNText style={{ fontSize: normalize(12), color: theme.colors.text.primary }}>{tag.name} {tag.count}</RNText>
+                </View>
+              ))}
+            </View>
+          </>
+        )}
+
+        {/* 설정 */}
+        <SectionTitle text="설정" color={theme.colors.text.secondary} />
+        <View style={rowCardStyle(theme)}>
+          <ListRow icon="settings-outline" label="전체 설정" onPress={() => navigation.navigate('Settings')} theme={theme} />
+          <ListRow icon="ban-outline" label="차단 관리" onPress={() => navigation.navigate('BlockManagement')} theme={theme} />
+          {(user?.role === 'admin' || user?.is_admin) && (
+            <ListRow icon="shield-checkmark-outline" label="관리자" onPress={() => navigation.navigate('AdminDashboard')} theme={theme} />
+          )}
+          <ListRow icon="log-out-outline" label="로그아웃" danger onPress={handleLogout} theme={theme} last />
+        </View>
+        <View style={{ height: 32 }} />
 
       </ScrollView>
       </View>

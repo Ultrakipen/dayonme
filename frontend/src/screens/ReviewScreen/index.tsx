@@ -15,9 +15,11 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useNavigation } from '@react-navigation/native';
 import reviewService from '../../services/api/reviewService';
 import { FONT_SIZES } from '../../constants';
-import { getScale } from '../../utils/responsive';
+import { getScale, normalize } from '../../utils/responsive';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TwemojiImage } from '../../components/common/TwemojiImage';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 // ===== 지연 로딩 컴포넌트 (성능 최적화) =====
 // 탭 1: 오늘
@@ -75,9 +77,9 @@ interface SectionItem {
 
 // ===== 탭 설정 =====
 const TABS: Tab[] = [
-  { key: 'today', label: '오늘', icon: '✨' },
-  { key: 'insights', label: '인사이트', icon: '📊' },
-  { key: 'community', label: '커뮤니티', icon: '💬' },
+  { key: 'today', label: '오늘', icon: 'sparkles-outline' },
+  { key: 'insights', label: '인사이트', icon: 'stats-chart-outline' },
+  { key: 'community', label: '커뮤니티', icon: 'chatbubbles-outline' },
 ];
 
 // ===== 탭별 섹션 구성 (통합된 12개) =====
@@ -121,6 +123,7 @@ const ReviewScreen: React.FC = () => {
   const { colors, isDark } = useModernTheme();
   const { isAuthenticated } = useAuth();
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const { width: SCREEN_WIDTH } = useWindowDimensions();
 
   const [activeTab, setActiveTab] = useState<TabKey>('today');
@@ -304,7 +307,7 @@ const ReviewScreen: React.FC = () => {
   const keyExtractor = useCallback((item: SectionItem) => item.id, []);
 
   // ===== 탭 인디케이터 위치 계산 =====
-  const tabWidth = (SCREEN_WIDTH - 40 * scale) / TABS.length;
+  const tabWidth = (SCREEN_WIDTH - 48 * scale) / TABS.length;
   const indicatorTranslateX = tabIndicatorAnim.interpolate({
     inputRange: [0, 1, 2],
     outputRange: [0, tabWidth, tabWidth * 2],
@@ -313,29 +316,32 @@ const ReviewScreen: React.FC = () => {
 
   // ===== 헤더 컴포넌트 =====
   const ListHeader = useMemo(() => (
-    <View style={styles.header}>
+    <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
       {/* 제목 */}
-      <Text style={[styles.headerTitle, { color: colors.text }]}>일상 돌아보기</Text>
-      <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>
-        {periodText.prefix} ({periodText.range})
-      </Text>
+      <View style={styles.titleRow}>
+        <Text accessibilityRole="header" style={[styles.headerTitle, { color: colors.text }]}>감정 리뷰</Text>
+        <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>
+          {periodText.prefix} · {periodText.range}
+        </Text>
+      </View>
 
       {/* 기간 선택자 (인사이트 탭에서만 표시) */}
       {activeTab === 'insights' && (
-        <View style={styles.periodSelector}>
+        <View style={[styles.tabBar, { backgroundColor: colors.border, marginBottom: 8 * scale }]}>
           {(['week', 'month', 'year'] as const).map((p) => (
             <TouchableOpacity
               key={p}
               style={[
                 styles.periodButton,
-                { borderColor: colors.border },
-                period === p && { backgroundColor: colors.primary }
+                period === p && { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }
               ]}
               onPress={() => setPeriod(p)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: period === p }}
             >
               <Text style={[
                 styles.periodText,
-                { color: period === p ? colors.background : colors.text }
+                { color: period === p ? colors.text : colors.textSecondary, fontWeight: period === p ? '700' : '500' }
               ]}>
                 {p === 'week' ? '주간' : p === 'month' ? '월간' : '연간'}
               </Text>
@@ -345,15 +351,18 @@ const ReviewScreen: React.FC = () => {
       )}
 
       {/* 탭 바 */}
-      <View style={[styles.tabBar, { backgroundColor: isDark ? colors.surface : '#F0F0F0' }]}>
+      <View style={[styles.tabBar, { backgroundColor: colors.border }]}>
         {/* 탭 인디케이터 */}
         <Animated.View
           style={[
             styles.tabIndicator,
             {
-              backgroundColor: colors.primary,
-              width: tabWidth - 8 * scale,
-              transform: [{ translateX: Animated.add(indicatorTranslateX, new Animated.Value(4 * scale)) }],
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              borderWidth: 1,
+              left: 4 * scale,
+              width: tabWidth,
+              transform: [{ translateX: indicatorTranslateX }],
             }
           ]}
         />
@@ -368,13 +377,11 @@ const ReviewScreen: React.FC = () => {
             accessibilityState={{ selected: activeTab === tab.key }}
             accessibilityLabel={`${tab.label} 탭`}
           >
-            <View style={{ opacity: activeTab === tab.key ? 1 : 0.6 }}>
-              <TwemojiImage emoji={tab.icon} size={FONT_SIZES.bodyLarge * scale} />
-            </View>
+            <Icon name={tab.icon} size={16 * scale} color={activeTab === tab.key ? colors.accentText : colors.textSecondary} />
             <Text style={[
               styles.tabLabel,
               {
-                color: activeTab === tab.key ? (isDark ? '#FFFFFF' : colors.background) : colors.textSecondary,
+                color: activeTab === tab.key ? colors.text : colors.textSecondary,
                 fontWeight: activeTab === tab.key ? '700' : '500',
               }
             ]}>
@@ -384,14 +391,14 @@ const ReviewScreen: React.FC = () => {
         ))}
       </View>
     </View>
-  ), [colors, isDark, activeTab, period, periodText, tabWidth, indicatorTranslateX, scale, styles]);
+  ), [colors, isDark, activeTab, period, periodText, tabWidth, indicatorTranslateX, scale, styles, insets.top]);
 
   // ===== 비로그인 사용자 UI =====
   if (!isAuthenticated) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <View style={styles.guestHeader}>
-          <Text style={[styles.guestHeaderTitle, { color: colors.text }]}>일상 돌아보기</Text>
+        <View style={[styles.guestHeader, { paddingTop: insets.top + 12 }]}>
+          <Text style={[styles.guestHeaderTitle, { color: colors.text }]}>감정 리뷰</Text>
         </View>
 
         <View style={styles.guestContent}>
@@ -491,17 +498,23 @@ const createStyles = (scale: number, screenWidth: number) => StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingTop: 50 * scale,
+    paddingTop: 16 * scale,
     paddingBottom: 8 * scale,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    marginBottom: 12 * scale,
+  },
   headerTitle: {
-    fontSize: FONT_SIZES.h1,
+    fontSize: normalize(22),
+    lineHeight: normalize(30),
     fontWeight: '700',
-    marginBottom: 2 * scale,
+    letterSpacing: -0.4,
   },
   headerSubtitle: {
     fontSize: FONT_SIZES.caption,
-    marginBottom: 16 * scale,
   },
   periodSelector: {
     flexDirection: 'row',
@@ -509,10 +522,11 @@ const createStyles = (scale: number, screenWidth: number) => StyleSheet.create({
     marginBottom: 16 * scale,
   },
   periodButton: {
-    paddingHorizontal: 14 * scale,
-    paddingVertical: 6 * scale,
-    borderRadius: 16 * scale,
-    borderWidth: 1,
+    flex: 1,
+    height: 32 * scale,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10 * scale,
   },
   periodText: {
     fontSize: FONT_SIZES.caption,
@@ -520,21 +534,22 @@ const createStyles = (scale: number, screenWidth: number) => StyleSheet.create({
   },
   tabBar: {
     flexDirection: 'row',
-    borderRadius: 16 * scale,
+    borderRadius: 14 * scale,
     padding: 4 * scale,
     position: 'relative',
+    marginBottom: 4 * scale,
   },
   tabIndicator: {
     position: 'absolute',
     top: 4 * scale,
     bottom: 4 * scale,
-    borderRadius: 12 * scale,
+    borderRadius: 10 * scale,
   },
   tabButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10 * scale,
+    height: 36 * scale,
     gap: 6 * scale,
     zIndex: 1,
   },
@@ -558,12 +573,12 @@ const createStyles = (scale: number, screenWidth: number) => StyleSheet.create({
   },
   // 비로그인 UI
   guestHeader: {
-    paddingTop: 50 * scale,
+    paddingTop: 16 * scale,
     paddingHorizontal: 20 * scale,
     paddingBottom: 16 * scale,
   },
   guestHeaderTitle: {
-    fontSize: FONT_SIZES.h1,
+    fontSize: normalize(22),
     fontWeight: '700',
   },
   guestContent: {

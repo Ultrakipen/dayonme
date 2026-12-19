@@ -117,10 +117,9 @@ export const QuickMoodPulse: React.FC = React.memo(() => {
   }, [selectedMood, scaleAnim, loadGlobalStats]);
 
   return (
-    <Card accessible={true} accessibilityLabel="빠른 기분 체크">
+    <Card accessibilityLabel="빠른 기분 체크" style={{ borderRadius: 22, borderWidth: 1, borderColor: colors.border, padding: 14 * scale, shadowOpacity: 0, elevation: 0 }}>
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TwemojiImage emoji="⚡" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
           <Text
             style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}
             accessibilityRole="header"
@@ -130,7 +129,7 @@ export const QuickMoodPulse: React.FC = React.memo(() => {
         </View>
         <Text style={[styles.subtitle, { color: colors.textSecondary, fontSize: FONT_SIZES.caption }]}>
           {selectedMood !== null
-            ? '같은 감정 클릭 시 취소 · 다른 감정 선택 가능'
+            ? '같은 감정을 다시 누르면 취소'
             : '감정을 선택해보세요'}
         </Text>
       </View>
@@ -147,7 +146,7 @@ export const QuickMoodPulse: React.FC = React.memo(() => {
                 {
                   backgroundColor: isSelected
                     ? `${mood.color}20`
-                    : isDark ? colors.border : '#f5f5f5',
+                    : colors.surface,
                   borderColor: isSelected ? mood.color : 'transparent',
                   borderWidth: isSelected ? 2 : 0,
                 }
@@ -164,7 +163,7 @@ export const QuickMoodPulse: React.FC = React.memo(() => {
                   isSelected && { transform: [{ scale: scaleAnim }] }
                 ]}
               >
-                <EmotionIcon emotionId={MOOD_ICON_ID[mood.label]} size={40 * scale} />
+                <EmotionIcon emotionId={MOOD_ICON_ID[mood.label]} size={30 * scale} />
               </Animated.View>
               <Text style={[
                 styles.moodLabel,
@@ -204,7 +203,7 @@ export const QuickMoodPulse: React.FC = React.memo(() => {
 
 const styles = StyleSheet.create({
   header: {
-    marginBottom: 16,
+    marginBottom: 10,
   },
   title: {
     fontWeight: '700',
@@ -216,21 +215,22 @@ const styles = StyleSheet.create({
   moodGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
-    marginBottom: 12,
+    gap: 6,
+    justifyContent: 'flex-start',
+    marginBottom: 8,
     overflow: 'visible',
   },
   moodButton: {
-    width: '18%',
+    width: '23%',
     // aspectRatio 0.85는 칸을 내용(이모지+라벨)보다 작게 고정해 내용이 상자 밖으로 삐져나왔고, 글자가 커지면 카드가 그만큼 짧아 마지막 줄이 잘렸다.
     // 높이를 내용에 맞추고(필요 높이는 기본 크기에서 약 212px) 아래 값은 최소 하한으로만 둔다.
-    minHeight: 77,
-    borderRadius: 16,
+    minHeight: 62,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 6,
-    paddingTop: 14,
-    paddingBottom: 6,
+    padding: 4,
+    paddingTop: 8,
+    paddingBottom: 4,
     overflow: 'visible',
   },
   moodEmojiContainer: {

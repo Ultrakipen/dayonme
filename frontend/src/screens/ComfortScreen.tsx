@@ -57,6 +57,7 @@ import ImageCarousel from '../components/ImageCarousel';
 import ClickableNickname from '../components/ClickableNickname';
 import ClickableAvatar from '../components/ClickableAvatar';
 import EmotionLoginPromptModal from '../components/EmotionLoginPromptModal';
+import EmotionIcon from '../components/common/EmotionIcon';
 import { TYPOGRAPHY, ACCESSIBLE_COLORS } from '../utils/typography';
 import { COLORS } from '../constants/designSystem';
 import { EMOTION_AVATARS as SHARED_EMOTION_AVATARS } from '../constants/emotions';
@@ -70,13 +71,13 @@ const getLayoutConstants = (screenWidth: number) => {
   const CONTAINER_WIDTH = screenWidth * 0.95;
   const HORIZONTAL_PADDING = (screenWidth - CONTAINER_WIDTH) / 2;
   const CARD_WIDTH = (CONTAINER_WIDTH - 12 * 4) / 3;
-  const POST_CARD_WIDTH = (screenWidth - (12 * 2) - 12) / 2;
+  const POST_CARD_WIDTH = (screenWidth - (16 * 2) - 12) / 2;
   return { CONTAINER_WIDTH, HORIZONTAL_PADDING, CARD_WIDTH, POST_CARD_WIDTH };
 };
 
 // 고정 상수 (React Native 0.80 호환성: 모듈 레벨에서 Dimensions 호출 금지)
 const COLUMN_GAP = 12;
-const GRID_PADDING = 12;
+const GRID_PADDING = 16;
 
 // API 및 UI 관련 상수 (매직 넘버 상수화)
 const API_CONSTANTS = {
@@ -2074,40 +2075,26 @@ const ComfortScreen: React.FC = () => {
   // 2025년 트렌드 헤더 컴포넌트 - 메모이제이션으로 불필요한 재렌더링 방지
   const ModernHeader = useMemo(() => (
     <View style={styles.modernHeader}>
-      <View style={[styles.headerGradient, {
-        backgroundColor: modernTheme.bg.primary,
-        borderBottomWidth: isDark ? 0 : 0.5,
-        borderBottomColor: isDark ? 'transparent' : modernTheme.bg.border,
-      }]}>
+      <View style={[styles.headerGradient, { backgroundColor: modernTheme.bg.primary }]}>
         <View style={styles.headerContent}>
             <View style={styles.headerTop}>
               <View style={styles.headerLeft}>
-                <View style={styles.headerTitleRow}>
-                  <MaterialCommunityIcons
-                    name="heart-multiple-outline"
-                    size={22}
-                    color={modernTheme.text.primary}
-                    style={styles.headerIcon}
-                  />
-                  <Text style={[styles.headerTitle, { color: modernTheme.text.primary }]}>위로와 공감</Text>
-                </View>
-              </View>
-              <View style={[styles.headerRight, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
-                <TouchableOpacity
-                  style={styles.headerIconButton}
-                  onPress={enterSearchMode}
-                  accessibilityRole="button"
-                  accessibilityLabel="검색"
+                <Text
+                  maxFontSizeMultiplier={1.3}
+                  numberOfLines={1}
+                  style={[styles.headerTitle, { color: modernTheme.text.primary }]}
                 >
-                  <MaterialCommunityIcons name="magnify" size={28} color={modernTheme.text.primary} />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.headerIconButton}
-                  onPress={() => navigation.navigate('ProfileMain' as never)}
-                >
-                  {HeaderProfileImage}
-                </TouchableOpacity>
+                  위로와 공감
+                </Text>
               </View>
+              <TouchableOpacity
+                style={[styles.headerIconButton, { backgroundColor: modernTheme.colors.card, borderColor: modernTheme.colors.border }]}
+                onPress={enterSearchMode}
+                accessibilityRole="button"
+                accessibilityLabel="검색"
+              >
+                <MaterialCommunityIcons name="magnify" size={22} color={modernTheme.text.primary} />
+              </TouchableOpacity>
             </View>
             
             {/* 검색어가 있을 때만 현재 검색어 표시 (검색 진입은 헤더 돋보기) */}
@@ -2375,7 +2362,7 @@ const ComfortScreen: React.FC = () => {
       >
           <Animated.View style={[
             cardStyles.instagramCardContainer,
-            { backgroundColor: themeColors.surface },
+            { backgroundColor: modernTheme.colors.card, borderColor: modernTheme.colors.border },
           isHighlighted && {
             borderWidth: highlightAnim.interpolate({
               inputRange: [0, 1],
@@ -2403,43 +2390,34 @@ const ComfortScreen: React.FC = () => {
         ]}>
           {/* 헤더 */}
           <View style={cardStyles.instagramCardHeader}>
-            <View style={cardStyles.instagramAuthor}>
-              {/* Profile image or avatar */}
-              {/* 프로필 사진 또는 감정 이모지 */}
-              <ClickableAvatar
-                key={`avatar-${item.post_id}-${item.user_id}`}
-                userId={item.user_id}
-                nickname={item.user?.nickname || '사용자'}
-                isAnonymous={item.is_anonymous}
-                avatarUrl={item.user?.profile_image_url}
-                avatarText={randomEmotion.emoji}
-                avatarEmojiCode={randomEmotion.emojiCode}
-                avatarColor={randomEmotion.color}
-                size={44}
-              />
-              <View style={cardStyles.instagramAuthorInfo}>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Text style={[cardStyles.instagramAuthorName, { color: themeColors.onSurface }]}>
-                    {item.is_anonymous ? randomEmotion.label : item.user?.nickname || '사용자'}
-                  </Text>
-                  {isMyPost && item.is_anonymous && (
-                    <Text style={[cardStyles.authorBadge, { color: themeColors.onSurfaceVariant }]}> [나]</Text>
-                  )}
-                </View>
-                <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[cardStyles.instagramPostDate, { color: themeColors.onSurfaceVariant }]}>
-                  {timeAgo}
+            {/* 감정 파스텔 알약 + 시간 */}
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 6, rowGap: 2 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, height: 30, paddingLeft: 6, paddingRight: 10, borderRadius: 15, backgroundColor: `${randomEmotion.color}38` }}>
+                <EmotionIcon emotionId={randomEmotion.id} size={22} />
+                <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={{ fontSize: 13, fontWeight: '700', color: modernTheme.text.primary }}>
+                  {randomEmotion.label}
                 </Text>
               </View>
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontSize: 13, color: modernTheme.text.tertiary }}>
+                {timeAgo}
+              </Text>
+              {isMyPost && item.is_anonymous && (
+                <View style={{ paddingHorizontal: 7, paddingVertical: 1, borderRadius: 8, backgroundColor: modernTheme.colors.accent }}>
+                  <Text maxFontSizeMultiplier={1.3} style={{ fontSize: 12, fontWeight: '700', color: modernTheme.colors.onAccent }}>나</Text>
+                </View>
+              )}
             </View>
 
-            {/* 옵션 메뉴 버튼 - 비로그인 사용자는 볼 수 없음 */}
+            {/* 옵션 메뉴 버튼 - 비로그인 사용자는 볼 수 없음 (작고 흐리게) */}
             {user && (
               <TouchableOpacity
                 onPress={() => toggleMenu(item.post_id)}
                 style={cardStyles.instagramMenuButton}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityRole="button"
+                accessibilityLabel="더보기 메뉴"
               >
-                <MaterialCommunityIcons name="dots-horizontal" size={18} color={themeColors.onSurfaceVariant} />
+                <MaterialCommunityIcons name="dots-horizontal" size={18} color={modernTheme.text.tertiary} />
               </TouchableOpacity>
             )}
 
@@ -2526,8 +2504,8 @@ const ComfortScreen: React.FC = () => {
             <HighlightedText
               text={optimizedTitle}
               highlight={searchQuery}
-              style={[cardStyles.instagramTitle, { color: themeColors.onSurface }]}
-              numberOfLines={1}
+              style={[cardStyles.instagramTitle, { color: modernTheme.text.primary }]}
+              numberOfLines={2}
             />
 
             {/* 이미지 또는 확장된 내용 */}
@@ -2558,7 +2536,7 @@ const ComfortScreen: React.FC = () => {
               </View>
             ) : (
               <Text
-                style={[cardStyles.instagramContentText, { color: themeColors.onSurfaceVariant }]}
+                style={[cardStyles.instagramContentText, { fontSize: 15, lineHeight: 23, color: modernTheme.text.secondary }]}
                 numberOfLines={3}
                 ellipsizeMode="tail"
               >
@@ -2571,7 +2549,7 @@ const ComfortScreen: React.FC = () => {
               <HighlightedText
                 text={optimizedContent}
                 highlight={searchQuery}
-                style={[cardStyles.instagramContentTextWithImage, { color: themeColors.onSurfaceVariant }]}
+                style={[cardStyles.instagramContentTextWithImage, { fontSize: 15, lineHeight: 23, color: modernTheme.text.secondary }]}
                 numberOfLines={2}
               />
             )}
@@ -2620,54 +2598,63 @@ const ComfortScreen: React.FC = () => {
           })()}
 
           {/* 상호작용 버튼 */}
-          <View style={cardStyles.instagramActions}>
+          {(() => {
+            const pc = modernTheme.colors;
+            const pillBox = { height: 36, paddingHorizontal: 9, borderRadius: 18, backgroundColor: pc.pill, flexDirection: 'row' as const, alignItems: 'center' as const, gap: 4 };
+            return (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 10 }}>
             <TouchableOpacity
-              style={cardStyles.instagramActionButton}
+              style={pillBox}
               onPress={() => {
                 animateHeart();
                 handleLike(item.post_id);
               }}
-              accessible={true}
-              accessibilityLabel={`좋아요 ${item.like_count || 0}개`}
-              accessibilityHint={isLiked ? "좋아요 취소" : "좋아요 누르기"}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`공감 ${item.like_count || 0}개`}
+              accessibilityHint={isLiked ? "공감 취소" : "공감하기"}
+              accessibilityState={{ selected: isLiked }}
             >
               <Animated.View style={{ transform: [{ scale: heartScaleAnim }] }}>
                 <MaterialCommunityIcons
                   name={isLiked ? "heart" : "heart-outline"}
-                  size={17}
-                  color={isLiked ? themeColors.error : themeColors.onSurfaceVariant}
+                  size={18}
+                  color={isLiked ? pc.accentText : modernTheme.text.secondary}
                 />
               </Animated.View>
-              <Text style={[cardStyles.instagramActionText, { color: themeColors.onSurfaceVariant }]}>
+              <Text maxFontSizeMultiplier={1.3} style={{ fontSize: 14, fontWeight: isLiked ? '700' : '500', color: isLiked ? pc.accentText : modernTheme.text.secondary }}>
                 {item.like_count || 0}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={cardStyles.instagramActionButton}
+              style={pillBox}
               onPress={() => handlePostPress(item)}
-              accessible={true}
+              activeOpacity={0.7}
+              accessibilityRole="button"
               accessibilityLabel={`댓글 ${item.comment_count || 0}개`}
               accessibilityHint="탭하여 댓글 보기"
             >
-              <MaterialCommunityIcons name="comment-outline" size={17} color={themeColors.onSurfaceVariant} />
-              <Text style={[cardStyles.instagramActionText, { color: themeColors.onSurfaceVariant }]}>
+              <MaterialCommunityIcons name="chat-outline" size={18} color={modernTheme.text.secondary} />
+              <Text maxFontSizeMultiplier={1.3} style={{ fontSize: 14, fontWeight: '500', color: modernTheme.text.secondary }}>
                 {item.comment_count || 0}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={cardStyles.instagramActionButton}
+              style={{ marginLeft: 'auto', width: 36, height: 36, borderRadius: 18, backgroundColor: pc.pill, alignItems: 'center', justifyContent: 'center' }}
               onPress={() => handleBookmark(item.post_id)}
-              accessible={true}
-              accessibilityLabel={isBookmarked ? "북마크됨" : "북마크하기"}
-              accessibilityHint={isBookmarked ? "북마크 해제" : "북마크 추가"}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={isBookmarked ? "북마크 해제" : "북마크"}
             >
               <MaterialCommunityIcons
                 name={isBookmarked ? "bookmark" : "bookmark-outline"}
-                size={17}
-                color={isBookmarked ? themeColors.primary : themeColors.onSurfaceVariant}
+                size={18}
+                color={isBookmarked ? pc.accentText : modernTheme.text.secondary}
               />
             </TouchableOpacity>
           </View>
+            );
+          })()}
         </Animated.View>
       </TouchableOpacity>
     );
@@ -2994,19 +2981,59 @@ const ComfortScreen: React.FC = () => {
               })}
             ListHeaderComponent={() => (
               <View>
-                {/* 베스트 게시물 컴팩트 버튼 */}
-                {bestPosts.length > 0 && (
-                  <TouchableOpacity
-                    style={styles.bestCompactButton}
-                    onPress={() => navigation.navigate('BestPosts')}
-                    activeOpacity={0.7}
-                  >
-                    <View style={styles.bestCompactContent}>
-                      <Text style={styles.bestCompactTitle}>🏆 이번주 베스트 보기</Text>
-                      <MaterialCommunityIcons name="chevron-right" size={20} color={COLORS.primary} />
-                    </View>
-                  </TouchableOpacity>
-                )}
+                {/* 정렬 칩 한 줄: 최신순 / 인기순 / 이번 주 베스트 */}
+                <View style={styles.chipRow}>
+                  {([
+                    { key: 'latest', label: '최신순' },
+                    { key: 'popular', label: '인기순' },
+                  ] as const).map((chip) => {
+                    const active = postsSortOrder === chip.key;
+                    return (
+                      <TouchableOpacity
+                        key={chip.key}
+                        style={[
+                          styles.sortChip,
+                          {
+                            backgroundColor: active ? modernTheme.colors.accent : modernTheme.colors.card,
+                            borderColor: active ? modernTheme.colors.accent : modernTheme.colors.border,
+                          },
+                        ]}
+                        onPress={() => handlePostsSortChange(chip.key)}
+                        activeOpacity={0.7}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        accessibilityLabel={chip.label}
+                      >
+                        <Text
+                          maxFontSizeMultiplier={1.3}
+                          style={{
+                            fontSize: 14,
+                            fontWeight: active ? '700' : '500',
+                            color: active ? modernTheme.colors.onAccent : modernTheme.text.secondary,
+                          }}
+                        >
+                          {chip.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                  {bestPosts.length > 0 && (
+                    <TouchableOpacity
+                      style={[
+                        styles.sortChip,
+                        { backgroundColor: modernTheme.colors.card, borderColor: modernTheme.colors.border },
+                      ]}
+                      onPress={() => navigation.navigate('BestPosts')}
+                      activeOpacity={0.7}
+                      accessibilityRole="button"
+                      accessibilityLabel="이번 주 베스트 보기"
+                    >
+                      <Text maxFontSizeMultiplier={1.3} style={{ fontSize: 14, fontWeight: '500', color: modernTheme.text.secondary }}>
+                        이번 주 베스트
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
 
                 {/* 나의 최근 게시물 섹션 */}
                 {myRecentPosts.length > 0 && (
@@ -3058,49 +3085,7 @@ const ComfortScreen: React.FC = () => {
                   </View>
                 )}
 
-                {/* 게시물 목록 헤더 */}
-                <View style={styles.postsListHeader}>
-                  <View style={styles.postsListTitleSection}>
-                    <Text style={styles.postsListTitle} numberOfLines={1}>마음을 나누는 이야기</Text>
-                    <Text style={styles.postsListCount}>{posts.length}개</Text>
-                  </View>
-                  <View style={styles.postsSortSection}>
-                    <TouchableOpacity
-                      style={[
-                        styles.sortButton,
-                        postsSortOrder === 'latest' && styles.sortButtonActive
-                      ]}
-                      onPress={() => handlePostsSortChange('latest')}
-                    >
-                      <MaterialCommunityIcons
-                        name="clock-outline"
-                        size={14}
-                        color={postsSortOrder === 'latest' ? COLORS.onPrimary : COLORS.onSurfaceVariant}
-                      />
-                      <Text style={[
-                        styles.sortButtonText,
-                        postsSortOrder === 'latest' && styles.sortButtonTextActive
-                      ]}>최신순</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[
-                        styles.sortButton,
-                        postsSortOrder === 'popular' && styles.sortButtonActive
-                      ]}
-                      onPress={() => handlePostsSortChange('popular')}
-                    >
-                      <MaterialCommunityIcons
-                        name="heart"
-                        size={14}
-                        color={postsSortOrder === 'popular' ? COLORS.onPrimary : COLORS.onSurfaceVariant}
-                      />
-                      <Text style={[
-                        styles.sortButtonText,
-                        postsSortOrder === 'popular' && styles.sortButtonTextActive
-                      ]}>인기순</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
+                <View style={{ height: 4 }} />
               </View>
             )}
             ListFooterComponent={() =>
@@ -3266,27 +3251,19 @@ const createStyles = (COLORS: any, isDark: boolean, layout: { CONTAINER_WIDTH: n
   },
 
   // 현대적 헤더
-  modernHeader: {
-    shadowColor: COLORS.shadow,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: isDark ? 0.1 : 0.18,
-    shadowRadius: 16,
-    elevation: 10,
-  },
+  modernHeader: {},
   headerGradient: {
-    paddingTop: Platform.OS === 'ios' ? 0 : 12,
-    paddingBottom: 16,
+    paddingTop: 12,
+    paddingBottom: 8,
   },
   headerContent: {
-    width: CONTAINER_WIDTH,
-    alignSelf: 'center',
+    width: '100%',
+    paddingHorizontal: 16,
   },
   headerTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 8,
-    paddingTop: 3,
+    alignItems: 'center',
   },
   headerLeft: {
     flex: 1,
@@ -3300,9 +3277,10 @@ const createStyles = (COLORS: any, isDark: boolean, layout: { CONTAINER_WIDTH: n
     marginRight: 8,
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 22,
+    lineHeight: 30,
     fontWeight: '700',
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
   },
   headerSubtitle: {
     fontSize: 14,
@@ -3317,6 +3295,7 @@ const createStyles = (COLORS: any, isDark: boolean, layout: { CONTAINER_WIDTH: n
     width: 44,
     height: 44,
     borderRadius: 22,
+    borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -3713,7 +3692,24 @@ const createStyles = (COLORS: any, isDark: boolean, layout: { CONTAINER_WIDTH: n
     fontWeight: '600',
   },
 
-  // 게시물 목록 헤더 (95% 너비, 중앙정렬)
+  // 정렬 칩 한 줄
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 12,
+  },
+  sortChip: {
+    height: 36,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // (구) 게시물 목록 헤더 - 미사용
   postsListHeader: {
     flexDirection: 'row',
     flexWrap: 'wrap', // 글자가 커져 한 줄에 안 들어가면 정렬 버튼이 아래 줄로 내려온다(기본 크기에서는 한 줄)
@@ -3807,22 +3803,20 @@ const createStyles = (COLORS: any, isDark: boolean, layout: { CONTAINER_WIDTH: n
     minHeight: 200,
   },
   instagramCardContainer: {
-    backgroundColor: COLORS.surface,
-    borderRadius: 12,
-    padding: 10,
+    borderRadius: 22,
+    padding: 13,
     borderWidth: 1,
-    borderColor: COLORS.outline + '30',
-    shadowColor: COLORS.shadow,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: isDark ? 0.08 : 0.12,
-    shadowRadius: 10,
-    elevation: 5,
+    shadowColor: '#3C3C78',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: isDark ? 0 : 0.07,
+    shadowRadius: 14,
+    elevation: isDark ? 0 : 1,
     marginBottom: 12,
   },
   instagramCardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginBottom: 8,
   },
   instagramAuthor: {
@@ -3872,11 +3866,9 @@ const createStyles = (COLORS: any, isDark: boolean, layout: { CONTAINER_WIDTH: n
     marginLeft: 5,
   },
   instagramMenuButton: {
-    padding: 12,
     zIndex: 10,
-    elevation: 10,
-    minWidth: 44,
-    minHeight: 44,
+    width: 30,
+    height: 30,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -3924,11 +3916,11 @@ const createStyles = (COLORS: any, isDark: boolean, layout: { CONTAINER_WIDTH: n
     // flex: 1 제거 - 태그와 겹치는 문제 방지
   },
   instagramTitle: {
-    fontSize: normalize(14, 13, 16), // 게시물 제목
+    fontSize: normalize(17, 16, 18), // 게시물 제목
     fontWeight: '700',
     color: COLORS.onSurface,
-    lineHeight: normalize(20, 18, 22),
-    marginBottom: 6,
+    lineHeight: normalize(24, 22, 26),
+    marginBottom: 4,
   },
   instagramImageContainer: {
     marginBottom: 8,

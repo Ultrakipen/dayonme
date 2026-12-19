@@ -999,9 +999,24 @@ const MyChallengesScreenFixed = ({ route }: any) => {
 
       {/* 컴팩트 통계 */}
       <View style={styles.compactStats}>
-        <Text style={[styles.compactStatText, { color: isDark ? theme.colors.text.secondary : COLORS.textSecondary }]}>
-          생성 {createdChallenges.length} · 참여 {participatingChallenges.length}
-        </Text>
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}
+          accessible
+          accessibilityLabel={`만든 챌린지 ${createdChallenges.length}개, 참여 중 ${participatingChallenges.length}개`}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <MaterialCommunityIcons name="pencil-outline" size={16} color={isDark ? theme.colors.text.secondary : COLORS.textSecondary} />
+            <Text style={[styles.compactStatText, { color: isDark ? theme.colors.text.secondary : COLORS.textSecondary }]}>
+              {createdChallenges.length}
+            </Text>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <MaterialCommunityIcons name="account-check-outline" size={16} color={isDark ? theme.colors.text.secondary : COLORS.textSecondary} />
+            <Text style={[styles.compactStatText, { color: isDark ? theme.colors.text.secondary : COLORS.textSecondary }]}>
+              {participatingChallenges.length}
+            </Text>
+          </View>
+        </View>
       </View>
     </Animated.View>
   );

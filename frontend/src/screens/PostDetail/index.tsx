@@ -3325,13 +3325,16 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
               alignItems: 'center',
               marginBottom: normalizeSpace(16)
             }}>
-              <RNText style={{
-                fontSize: normalize(14),
-                fontWeight: '700',
-                color: isDark ? '#FFFFFF' : '#1A1A1A'
-              }}>
-                댓글 {totalCommentCount}개
-              </RNText>
+              <View accessible accessibilityLabel={`댓글 ${totalCommentCount}개`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <MaterialCommunityIcons name="comment-outline" size={normalizeIcon(20)} color={isDark ? '#FFFFFF' : '#1A1A1A'} />
+                <RNText style={{
+                  fontSize: normalize(14),
+                  fontWeight: '700',
+                  color: isDark ? '#FFFFFF' : '#1A1A1A'
+                }}>
+                  {totalCommentCount}
+                </RNText>
+              </View>
 
               <TouchableOpacity
                 onPress={toggleAllCommentsCollapse}
@@ -3644,12 +3647,16 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
                 flexDirection: 'row',
                 alignItems: 'center',
                 backgroundColor: user ? (isDark ? '#262626' : '#F8F9FA') : (isDark ? '#374151' : '#F3F4F6'),
-                borderRadius: 16,
+                justifyContent: 'center',
+                minWidth: 44,
+                minHeight: 44,
+                borderRadius: 22,
                 paddingHorizontal: 12,
-                paddingVertical: 5,
                 borderWidth: 1,
                 borderColor: user ? colors.border : (isDark ? '#6B7280' : '#D1D5DB'),
               }}
+              accessibilityRole="button"
+              accessibilityLabel={user ? '댓글 달기' : '로그인 필요'}
               onPress={() => {
                 if (!user) {
                   showAlert.show(
@@ -3671,10 +3678,7 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
                 }, 100);
               }}
             >
-              <MaterialCommunityIcons name={user ? "pencil" : "lock"} size={normalizeIcon(16)} color={user ? colors.textSecondary : (isDark ? '#E5E7EB' : '#4B5563')} />
-              <RNText style={{ marginLeft: normalizeSpace(6), color: user ? colors.textSecondary : (isDark ? '#E5E7EB' : '#4B5563'), fontSize: normalize(12), fontWeight: '500' }}>
-                {user ? '댓글 달기' : '로그인 필요'}
-              </RNText>
+              <MaterialCommunityIcons name={user ? "comment-edit-outline" : "lock-outline"} size={normalizeIcon(20)} color={user ? colors.textSecondary : (isDark ? '#E5E7EB' : '#4B5563')} />
             </TouchableOpacity>
           </HStack>
         ) : user ? (

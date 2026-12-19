@@ -44,6 +44,7 @@ import { GoalChallengeCard } from '../components/challenge/cards/GoalChallengeCa
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS, getGradientColors } from '../constants/designSystem';
 import { showAlert } from '../contexts/AlertContext';
 import { getDday as getDdayUtil, formatDateShort } from '../utils/dateUtils';
+import { getDday } from '../utils/challenge';
 import { sanitizeErrorMessage } from '../utils/sanitize';
 import { HotSection } from '../components/challenge/sections/HotSection';
 import { AllSection } from '../components/challenge/sections/AllSection';
@@ -1228,6 +1229,16 @@ const executeSearch = useCallback((query: string) => {
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [route?.params?.refresh]) // navigation 제거
   );
+  const participatingBanner = useMemo(() => {
+    const list = (challenges as any[]) || [];
+    for (const c of list) {
+      if (c && c.is_participating && c.status === 'active') {
+        const d = getDday(c.end_date);
+        if (d !== '종료') return { challenge: c as Challenge, dday: d };
+      }
+    }
+    return null;
+  }, [challenges]);
   if (loading) {
     return (
       <SafeAreaView edges={["top"]} style={[styles.container, { backgroundColor: theme.bg.primary }]}>
@@ -1414,61 +1425,44 @@ const executeSearch = useCallback((query: string) => {
         backgroundColor={theme.bg.primary}
         translucent={false}
       />
-      {/* 상단 은은한 색 번짐 (헤더 뒤 배경) */}
-      <LinearGradient
-        pointerEvents="none"
-        colors={[theme.colors.primary + '26', theme.colors.primary + '00']}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 180 }}
-      />
-      {/* 위로와 공감 페이지와 동일한 단일 색상 헤더 */}
-      <View
-        style={[
-          styles.headerGradient,
-          {
-            backgroundColor: 'transparent',
-            borderBottomWidth: isDark ? 0 : 0.5,
-            borderBottomColor: isDark ? 'transparent' : theme.bg.border,
-          }
-        ]}
-      >
-        <View style={styles.headerContent}>
-          <View style={styles.headerTop}>
-            <View style={styles.headerLeft}>
-              <View style={styles.headerTitleRow}>
-                <MaterialCommunityIcons
-                  name="trophy-variant-outline"
-                  size={22}
-                  color={theme.text.primary}
-                  style={styles.headerIcon}
-                />
-                <Text style={[styles.headerTitle, { color: theme.text.primary }]}>
-                  감정 챌린지
-                </Text>
-              </View>
-            </View>
-            <View style={[styles.headerRight, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
-              <TouchableOpacity
-                style={styles.headerIconButton}
-                onPress={enterSearchMode}
-                accessibilityRole="button"
-                accessibilityLabel="챌린지 검색"
-              >
-                <MaterialCommunityIcons name="magnify" size={28} color={theme.text.primary} />
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.headerIconButton}
-                onPress={() => navigation.navigate('ProfileMain' as never)}
-              >
-                {HeaderProfileImage}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
+      {/* 헤더: 제목 한 줄 + 원형 검색 버튼 */}
+      <View style={styles.headerRow}>
+        <Text style={[styles.headerTitle, { color: theme.text.primary }]} numberOfLines={1}>
+          감정 챌린지
+        </Text>
+        <TouchableOpacity
+          style={[styles.headerSearchButton, { backgroundColor: theme.bg.card, borderColor: theme.bg.border }]}
+          onPress={enterSearchMode}
+          accessibilityRole="button"
+          accessibilityLabel="챌린지 검색"
+        >
+          <MaterialCommunityIcons name="magnify" size={22} color={theme.text.primary} />
+        </TouchableOpacity>
       </View>
+      {/* 참여 중 요약 배너 */}
+      {activeTab !== 'my' && !!isAuthenticated && participatingBanner && (
+        <View style={[styles.bannerWrap, { backgroundColor: theme.colors.tint }]}>
+          <View style={styles.bannerTextWrap}>
+            <Text style={[styles.bannerCaption, { color: theme.colors.accentText }]}>
+              참여 중 · {participatingBanner.dday}
+            </Text>
+            <Text style={[styles.bannerTitle, { color: theme.text.primary }]} numberOfLines={1}>
+              {participatingBanner.challenge.title}
+            </Text>
+          </View>
+          <TouchableOpacity
+            style={[styles.bannerButton, { backgroundColor: theme.colors.accent }]}
+            onPress={() => handleChallengePress(participatingBanner.challenge)}
+            accessibilityRole="button"
+            accessibilityLabel={`${participatingBanner.challenge.title} 기록하기`}
+          >
+            <Text style={[styles.bannerButtonText, { color: theme.colors.onAccent }]}>기록하기</Text>
+          </TouchableOpacity>
+        </View>
+      )}
       {/* 탭 네비게이션 */}
       {(() => {
         const shouldShowMyTab = !!isAuthenticated && !!user;
-        if (__DEV__) console.log('🔍 ChallengeTabs showMyTab:', { isAuthenticated, hasUser: !!user, shouldShowMyTab });
         return (
           <ChallengeTabs
             activeTab={activeTab}
@@ -2056,10 +2050,63 @@ const styles = StyleSheet.create({
   headerIcon: {
     marginRight: 8,
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 12,
+  },
   headerTitle: {
-    fontSize: 20,
+    flex: 1,
+    fontSize: 22,
+    lineHeight: 30,
     fontWeight: '700',
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
+  },
+  headerSearchButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  bannerWrap: {
+    marginHorizontal: 20,
+    marginTop: 10,
+    paddingVertical: 12,
+    paddingLeft: 16,
+    paddingRight: 12,
+    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  bannerTextWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  bannerCaption: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '700',
+  },
+  bannerTitle: {
+    marginTop: 2,
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '700',
+  },
+  bannerButton: {
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    justifyContent: 'center',
+  },
+  bannerButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
   },
   headerSubtitle: {
     fontSize: 13,
