@@ -3222,7 +3222,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                                         letterSpacing: -0.3,
                                         lineHeight: 20,
                                     }}
-                                    numberOfLines={1}
+                                    numberOfLines={2}
                                 >
                                     {greetingText}
                                 </Text>
