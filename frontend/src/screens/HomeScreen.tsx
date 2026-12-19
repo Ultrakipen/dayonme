@@ -3421,6 +3421,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
 
                 {/* 기분 선택 → 한 줄 남기기 (비로그인은 로그인 화면으로) */}
                 <MoodComposer
+                    compact={isAuthenticated}
                     disabled={isAuthenticated && isCheckingTodayPost}
                     ctaLabel={isAuthenticated && hasPostedToday ? '오늘 기록 확인·수정' : '한 줄 남기기'}
                     onWrite={(label) => {
