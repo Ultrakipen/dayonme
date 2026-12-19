@@ -42,13 +42,13 @@ const NotificationScreen = (props: NotificationScreenProps = {}) => {
     text: theme.text.primary,
     textSecondary: theme.text.secondary,
     border: theme.bg.border,
-    primary: isDark ? '#60a5fa' : '#3b82f6',
-    headerBg: theme.bg.card,
+    primary: theme.colors.accentText,
+    headerBg: theme.bg.primary,
     headerIcon: theme.text.primary,
-    readAction: isDark ? '#0EA5E9' : '#0095F6',
-    deleteAction: isDark ? '#EF4444' : '#FF3B30',
+    readAction: theme.colors.accent,
+    deleteAction: theme.colors.error,
     markAllButton: theme.colors.primary,
-    iconBackground: isDark ? '#3B4BF9' : '#EEF2FF',
+    iconBackground: theme.colors.tint,
   }), [theme, isDark]);
   const [notifications, setNotifications] = useState<Notification[]>(props.testNotifications || []);
   const [loading, setLoading] = useState(props.testLoading !== undefined ? props.testLoading : true);
@@ -370,17 +370,11 @@ const fetchNotifications = useCallback(async (refresh = false) => {
             {
               backgroundColor: theme.bg.card,
               borderColor: theme.bg.border,
-              ...Platform.select({
-                ios: {
-                  shadowColor: isDark ? '#000000' : '#000',
-                  shadowOffset: { width: 0, height: verticalScale(2) },
-                  shadowOpacity: isDark ? 0.1 : 0.08,
-                  shadowRadius: moderateScale(8),
-                },
-                android: {
-                  elevation: 2,
-                },
-              }),
+              elevation: isDark ? 0 : 1,
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 1 },
+              shadowOpacity: isDark ? 0 : 0.06,
+              shadowRadius: 6,
             },
             item.is_read ? styles.readCard : styles.unreadCard
           ]}
@@ -393,7 +387,7 @@ const fetchNotifications = useCallback(async (refresh = false) => {
             ]}>
               <Icon
                 name={getIcon(item.notification_type)}
-                size={moderateScale(28)}
+                size={moderateScale(22)}
                 color={item.is_read ? theme.text.secondary : colors.primary}
               />
             </View>
@@ -474,17 +468,6 @@ const fetchNotifications = useCallback(async (refresh = false) => {
             backgroundColor: colors.headerBg,
             borderBottomColor: theme.bg.border,
             paddingTop: Math.max(StatusBar.currentHeight || 0, insets.top) + SPACING.sm,
-            ...Platform.select({
-              ios: {
-                shadowColor: isDark ? '#000000' : '#000',
-                shadowOffset: { width: 0, height: verticalScale(2) },
-                shadowOpacity: isDark ? 0.1 : 0.08,
-                shadowRadius: moderateScale(8),
-              },
-              android: {
-                elevation: 4,
-              },
-            }),
           }
         ]}>
           <TouchableOpacity
@@ -519,7 +502,7 @@ const fetchNotifications = useCallback(async (refresh = false) => {
 
         {!error && notifications.length === 0 && (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyIcon}>🔔</Text>
+            <Icon name="notifications-outline" size={moderateScale(56)} color={theme.text.tertiary} style={{ marginBottom: SPACING.md }} />
             <Text style={[styles.emptyTitle, { color: theme.text.primary }]}>알림이 없습니다</Text>
             <Text style={[styles.emptySubtitle, { color: theme.text.secondary }]}>새로운 알림이 도착하면 여기에 표시됩니다</Text>
           </View>
@@ -564,7 +547,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + SPACING.sm : moderateScale(48),
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   backButton: {
     padding: SPACING.xs,
@@ -575,10 +558,10 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
-    fontSize: FONT_SIZES.h4,
+    fontSize: 22,
     fontWeight: '700',
-    textAlign: 'center',
-    marginHorizontal: SPACING.md,
+    textAlign: 'left',
+    marginHorizontal: SPACING.xs,
     letterSpacing: 0,
   },
   headerRight: {
@@ -588,7 +571,9 @@ const styles = StyleSheet.create({
   markAllButton: {
     paddingVertical: moderateScale(8),
     paddingHorizontal: moderateScale(14),
-    borderRadius: moderateScale(20),
+    minHeight: 36,
+    justifyContent: 'center',
+    borderRadius: moderateScale(18),
   },
   markAllText: {
     fontSize: FONT_SIZES.bodySmall,
@@ -602,24 +587,22 @@ const styles = StyleSheet.create({
   },
   notificationCard: {
     marginBottom: SPACING.sm,
-    borderRadius: moderateScale(16),
+    borderRadius: 18,
     borderWidth: 1,
   },
   readCard: {
-    opacity: 0.85,
+    opacity: 0.8,
   },
-  unreadCard: {
-    borderWidth: 1.5,
-  },
+  unreadCard: {},
   notificationContent: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: SPACING.md,
   },
   iconContainer: {
-    width: moderateScale(52),
-    height: moderateScale(52),
-    borderRadius: moderateScale(26),
+    width: moderateScale(44),
+    height: moderateScale(44),
+    borderRadius: moderateScale(22),
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: SPACING.sm,
@@ -669,7 +652,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: moderateScale(2),
-    borderRadius: moderateScale(12),
+    borderRadius: 18,
   },
   swipeActionText: {
     fontSize: FONT_SIZES.tiny,

@@ -2977,8 +2977,11 @@ const ChallengeDetailScreen = () => {
                 opacity: fadeAnim,
                 transform: [{ scale: scaleAnim }],
                 backgroundColor: theme.bg.card,
-                shadowColor: isDark ? '#000000' : '#000000',
-                shadowOpacity: isDark ? 0.1 : 0.15,
+                borderWidth: 1,
+                borderColor: theme.bg.border,
+                shadowColor: '#000000',
+                shadowOpacity: isDark ? 0 : 0.07,
+                elevation: isDark ? 0 : 1,
               },
             ]}
           >
@@ -3331,12 +3334,6 @@ const ChallengeDetailScreen = () => {
                     size={scaleSize(20)}
                     color={colors.primary}
                   />
-                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.commentViewButtonTextCompact, {
-                    color: theme.text.primary,
-                    flexShrink: 1
-                  }]}>
-                    응원댓글
-                  </Text>
                   <View style={[styles.commentBadgeCompact, { backgroundColor: theme.colors.primary }]}>
                     <Text style={[styles.commentBadgeText, { color: theme.colors.onAccent }]}>{comments.length}</Text>
                   </View>
@@ -3356,21 +3353,26 @@ const ChallengeDetailScreen = () => {
                 style={[
                   styles.actionButton,
                   challenge.is_participating
-                    ? { ...styles.leaveButton, backgroundColor: theme.bg.card, borderColor: '#FF3B30' }
-                    : { ...styles.joinButton, backgroundColor: theme.bg.card, borderColor: colors.primary },
+                    ? { ...styles.leaveButton, backgroundColor: theme.bg.card, borderColor: theme.colors.error }
+                    : { ...styles.joinButton, backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
                 ]}
                 onPress={handleParticipation}
                 accessibilityLabel={challenge.is_participating ? "이 챌린지 그만하기" : "참여하기"}
                 accessibilityRole="button"
                 accessibilityHint={challenge.is_participating ? "챌린지 참여를 중단합니다" : "챌린지에 참여합니다"}
               >
+                <MaterialCommunityIcons
+                  name={challenge.is_participating ? "exit-run" : "account-plus-outline"}
+                  size={20}
+                  color={challenge.is_participating ? theme.colors.error : theme.colors.onAccent}
+                />
                 <Text
                   style={[
                     styles.participationButtonText,
                     {
                       color: challenge.is_participating
-                        ? '#FF3B30'
-                        : colors.primary,
+                        ? theme.colors.error
+                        : theme.colors.onAccent,
                     },
                   ]}
                 >
@@ -4896,11 +4898,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   headerTitle: {
-    fontSize: scaleFont(18),
+    fontSize: 22,
     fontWeight: "700",
     flex: 1,
-    textAlign: "center",
-    lineHeight: scaleFont(24),
+    textAlign: "left",
+    lineHeight: 30,
     letterSpacing: -0.2,
   },
   headerMoreButton: {
@@ -4919,14 +4921,14 @@ const styles = StyleSheet.create({
 
   // 챌린지 카드
   challengeCard: {
-    borderRadius: 16,
-    padding: 14,
+    borderRadius: 22,
+    padding: 16,
     marginBottom: 8,
     shadowColor: COLORS.shadowColor,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
+    elevation: 1,
     position: "relative",
   },
   customHeader: {
@@ -5108,9 +5110,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: scaleSize(12),
+    borderRadius: 16,
     overflow: "hidden",
-    minHeight: scaleVertical(40),
+    minHeight: 48,
     gap: scaleSize(8),
   },
   actionButtonGradient: {
@@ -5130,35 +5132,14 @@ const styles = StyleSheet.create({
     lineHeight: scaleFont(20),
   },
   progressButton: {
-    backgroundColor: COLORS.surface,
-    borderWidth: 1.5,
-    borderColor: COLORS.primary + "40",
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
+    borderWidth: 1,
     marginBottom: scaleVertical(4),
   },
   joinButton: {
-    borderWidth: 1.5,
-    borderColor: COLORS.primary,
-    backgroundColor: "rgba(255, 255, 255, 0.95)",
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    borderWidth: 1,
   },
   leaveButton: {
-    borderWidth: 1.5,
-    borderColor: COLORS.danger,
-    backgroundColor: "rgba(255, 255, 255, 0.95)",
-    shadowColor: COLORS.danger,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    borderWidth: 1,
   },
   participationButtonText: {
     fontSize: scaleFont(14),
@@ -5541,14 +5522,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: scaleVertical(8),
     paddingHorizontal: scaleSize(12),
-    borderRadius: scaleSize(12),
-    borderWidth: 1.5,
-    borderColor: COLORS.primary + "40",
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
+    borderRadius: 16,
+    minHeight: 48,
+    borderWidth: 1,
+    gap: 8,
   },
   commentViewButtonTextCompact: {
     fontSize: scaleFont(14),

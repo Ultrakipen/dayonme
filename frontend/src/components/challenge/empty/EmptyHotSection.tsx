@@ -1,17 +1,18 @@
 import React, { memo } from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { CHALLENGE_COLORS as COLORS } from '../../../constants/challenge';
+import { useModernTheme } from '../../../contexts/ModernThemeContext';
 
 interface EmptyHotSectionProps {
   isDarkMode?: boolean;
 }
 
 export const EmptyHotSection = memo<EmptyHotSectionProps>(({ isDarkMode = false }) => {
+  const { theme } = useModernTheme();
   return (
-    <View style={styles.container}>
-      <MaterialCommunityIcons name="fire-off" size={48} color={COLORS.textSecondary} />
-      <Text style={[styles.text, { color: isDarkMode ? COLORS.darkTextSecondary : COLORS.textSecondary }]}>
+    <View style={[styles.container, { backgroundColor: theme.bg.card, borderColor: theme.bg.border }]}>
+      <MaterialCommunityIcons name="fire-off" size={48} color={theme.text.secondary} />
+      <Text style={[styles.text, { color: theme.text.secondary }]}>
         아직 HOT 챌린지가 없습니다
       </Text>
     </View>
@@ -25,6 +26,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 40,
     paddingHorizontal: 20,
+    borderRadius: 22,
+    borderWidth: 1,
   },
   text: {
     fontSize: 15,

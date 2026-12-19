@@ -63,25 +63,25 @@ export const Card: React.FC<CardProps> = ({
         case 'glass':
           return 'rgba(255, 255, 255, 0.1)';
         default:
-          return 'transparent';
+          return colors.border;
       }
     }
-    return 'transparent';
+    return colors.border;
   };
 
   const cardStyle = {
     backgroundColor: getBackgroundColor(),
-    borderRadius: 16 * scale,
+    borderRadius: 22,
     padding: 18 * scale,
     marginBottom: 12 * scale,
-    borderWidth: isDark && variant !== 'default' ? 1 : 0,
+    borderWidth: 1,
     borderColor: getBorderColor(),
     // 2026 트렌드: 미세한 그림자 (라이트 모드에서 카드 구분)
     shadowColor: isDark ? 'transparent' : '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: isDark ? 0 : 0.06,
-    shadowRadius: 12,
-    elevation: isDark ? 0 : 3,
+    shadowOpacity: isDark ? 0 : 0.04,
+    shadowRadius: 10,
+    elevation: isDark ? 0 : 1,
     ...style,
   };
 

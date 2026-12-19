@@ -1,8 +1,6 @@
 import React, { memo } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { CHALLENGE_COLORS as COLORS } from '../../../constants/challenge';
 import { useModernTheme } from '../../../contexts/ModernThemeContext';
 
 type EmptyType = 'created' | 'participating';
@@ -31,22 +29,21 @@ export const EmptyMyChallenge = memo<EmptyMyChallengeProps>(({ type, onButtonPre
           ? '나만의 챌린지를 만들어\n다른 사람들과 함께 도전해보세요!'
           : '관심있는 챌린지를 찾아\n함께 도전해보세요!'}
       </Text>
-      <TouchableOpacity style={styles.button} onPress={onButtonPress}>
-        <LinearGradient
-          colors={[COLORS.primary, COLORS.secondary]}
-          style={styles.gradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-        >
+      <TouchableOpacity
+        style={[styles.button, { backgroundColor: theme.colors.accent }]}
+        onPress={onButtonPress}
+        accessibilityRole="button"
+      >
+        <View style={styles.gradient}>
           <MaterialCommunityIcons
             name={isCreated ? 'plus' : 'magnify'}
             size={20}
-            color="white"
+            color={theme.colors.onAccent}
           />
-          <Text style={styles.buttonText}>
+          <Text style={[styles.buttonText, { color: theme.colors.onAccent }]}>
             {isCreated ? '챌린지 만들기' : '챌린지 둘러보기'}
           </Text>
-        </LinearGradient>
+        </View>
       </TouchableOpacity>
     </View>
   );
@@ -75,13 +72,8 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   button: {
-    borderRadius: 25,
+    borderRadius: 22,
     overflow: 'hidden',
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
   },
   gradient: {
     flexDirection: 'row',
@@ -91,7 +83,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   buttonText: {
-    color: 'white',
     fontSize: 16,
     fontWeight: '700',
   },

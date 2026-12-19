@@ -92,6 +92,7 @@ const TAB_SECTIONS: Record<TabKey, SectionItem[]> = {
     { id: 'microJournal', type: 'MicroJournal' },
   ],
   insights: [
+    { id: 'weekOverview', type: 'WeekOverview' },
     { id: 'aiEmotionAnalysis', type: 'AIEmotionAnalysis' },
     { id: 'personalTemperature', type: 'PersonalTemperature' },
     { id: 'emotionHeatmap', type: 'EmotionHeatmap' },
@@ -117,6 +118,143 @@ const SectionPlaceholder: React.FC = React.memo(() => {
     </View>
   );
 });
+
+// ===== 이번 주 요약 카드 3종 (summary 데이터로 클라이언트 계산, 새 API 없음) =====
+const DAY_NAMES = ['월', '화', '수', '목', '금', '토', '일'];
+const pad2 = (n: number) => (n < 10 ? `0${n}` : `${n}`);
+const toKey = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+const WeekOverview: React.FC<{ summary: ReviewSummary | null; period: 'week' | 'month' | 'year'; periodText: string }> =
+  React.memo(({ summary, period, periodText }) => {
+    const { colors } = useModernTheme();
+    const scale = getScale(360, 0.9, 1.3);
+
+    const ws = useMemo(() => StyleSheet.create({
+      card: {
+        backgroundColor: colors.card,
+        borderColor: colors.border,
+        borderWidth: 1,
+        borderRadius: 22,
+        padding: 16 * scale,
+        marginBottom: 12 * scale,
+      },
+      title: { fontSize: normalize(15), lineHeight: normalize(22), fontWeight: '700', color: colors.text },
+      daysRow: { flexDirection: 'row', marginTop: 14 * scale },
+      dayCol: { flex: 1, alignItems: 'center', gap: 8 * scale },
+      dayCircle: {
+        width: 30 * scale, height: 30 * scale, borderRadius: 15 * scale,
+        alignItems: 'center', justifyContent: 'center', borderWidth: 1.5,
+      },
+      dayName: { fontSize: normalize(12), lineHeight: normalize(16), color: colors.textSecondary },
+      sentence: { marginTop: 14 * scale, fontSize: normalize(14), lineHeight: normalize(21), color: colors.textSecondary },
+      barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 * scale, marginTop: 12 * scale },
+      barName: { width: 44 * scale, fontSize: normalize(14), color: colors.text },
+      barTrack: { flex: 1, height: 10 * scale, borderRadius: 5 * scale, backgroundColor: colors.tint, overflow: 'hidden' },
+      barFill: { height: 10 * scale, borderRadius: 5 * scale, backgroundColor: colors.primary },
+      barCount: { width: 36 * scale, textAlign: 'right', fontSize: normalize(13), color: colors.textSecondary },
+      insightHead: { flexDirection: 'row', alignItems: 'center', gap: 8 * scale },
+      insightLabel: { fontSize: normalize(13), fontWeight: '700', color: colors.accentText },
+      insightBody: { marginTop: 8 * scale, fontSize: normalize(15), lineHeight: normalize(23), color: colors.text },
+    }), [colors, scale]);
+
+    const week = useMemo(() => {
+      const heat = summary?.heatmapData;
+      if (!heat || heat.length === 0) return null;
+      const counts: Record<string, number> = {};
+      heat.forEach(h => { counts[String(h.date).slice(0, 10)] = h.count; });
+      const now = new Date();
+      const todayKey = toKey(now);
+      const offset = (now.getDay() + 6) % 7;
+      const days = DAY_NAMES.map((name, i) => {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset + i);
+        const key = toKey(d);
+        return { name, count: counts[key] || 0, future: key > todayKey, isToday: key === todayKey };
+      });
+      const recorded = days.filter(d => d.count > 0).length;
+      if (recorded === 0) return null;
+      const missed = days.find(d => !d.future && !d.isToday && d.count === 0);
+      const sentence = `이번 주 ${recorded}일 기록했어요.` + (missed ? ` ${missed.name}요일은 기록이 없었어요.` : ' 꾸준히 이어가고 있어요.');
+      return { days, sentence };
+    }, [summary]);
+
+    const top = useMemo(() => {
+      const list = (summary?.emotionStats || []).filter(e => e.count > 0).slice().sort((a, b) => b.count - a.count).slice(0, 3);
+      if (list.length === 0) return null;
+      return { list, max: list[0].count };
+    }, [summary]);
+
+    const insight = useMemo(() => {
+      const ins = summary?.insights;
+      if (!ins || !ins.totalPosts) return null;
+      const parts: string[] = [];
+      if (typeof ins.mostActiveHour === 'number') {
+        const h = ins.mostActiveHour;
+        const zone = h < 6 ? '새벽' : h < 12 ? '오전' : h < 18 ? '오후' : '저녁';
+        parts.push(`${zone} 시간대에 가장 많이 기록했어요.`);
+      }
+      if (typeof ins.positiveRatio === 'number') {
+        const r = Math.round(ins.positiveRatio <= 1 ? ins.positiveRatio * 100 : ins.positiveRatio);
+        parts.push(`긍정적인 감정이 ${r}%였어요.`);
+      }
+      if (ins.topEmotion) parts.push(`${ins.topEmotion}을(를) 가장 자주 느꼈어요.`);
+      if (parts.length === 0) return null;
+      return `${parts.slice(0, 2).join(' ')} 오늘도 잠깐 마음을 돌아보는 건 어때요?`;
+    }, [summary]);
+
+    return (
+      <View>
+        {period === 'week' && week && (
+          <View style={ws.card} accessible accessibilityLabel={`${periodText} 기분 흐름. ${week.sentence}`}>
+            <Text style={ws.title}>{periodText} 기분 흐름</Text>
+            <View style={ws.daysRow}>
+              {week.days.map(d => (
+                <View key={d.name} style={ws.dayCol}>
+                  <View
+                    style={[
+                      ws.dayCircle,
+                      d.count > 0
+                        ? { backgroundColor: colors.primary, borderColor: colors.primary }
+                        : { borderColor: colors.border, borderStyle: 'dashed' },
+                    ]}
+                  >
+                    {d.count > 0 && <Icon name="checkmark" size={16 * scale} color={colors.onAccent} />}
+                  </View>
+                  <Text style={ws.dayName}>{d.name}</Text>
+                </View>
+              ))}
+            </View>
+            <Text style={ws.sentence}>{week.sentence}</Text>
+          </View>
+        )}
+
+        {top && (
+          <View style={ws.card}>
+            <Text style={ws.title}>가장 자주 느낀 감정</Text>
+            {top.list.map(e => (
+              <View key={e.name} style={ws.barRow} accessible accessibilityLabel={`${e.name} ${e.count}회`}>
+                <TwemojiImage emoji={e.icon} size={24 * scale} />
+                <Text style={ws.barName} numberOfLines={1}>{e.name}</Text>
+                <View style={ws.barTrack}>
+                  <View style={[ws.barFill, { width: `${Math.max(8, Math.round((e.count / top.max) * 100))}%` }]} />
+                </View>
+                <Text style={ws.barCount}>{e.count}회</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {insight && (
+          <View style={ws.card}>
+            <View style={ws.insightHead}>
+              <Icon name="sunny-outline" size={20 * scale} color={colors.accentText} />
+              <Text style={ws.insightLabel}>{periodText} 돌아보기</Text>
+            </View>
+            <Text style={ws.insightBody}>{insight}</Text>
+          </View>
+        )}
+      </View>
+    );
+  });
 
 // ===== 메인 컴포넌트 =====
 const ReviewScreen: React.FC = () => {
@@ -252,6 +390,8 @@ const ReviewScreen: React.FC = () => {
           return <MicroJournal />;
 
         // 인사이트 탭
+        case 'WeekOverview':
+          return <WeekOverview summary={summary} period={period} periodText={periodText.prefix} />;
         case 'AIEmotionAnalysis':
           return <AIEmotionAnalysis period={period} />;
         case 'PersonalTemperature':

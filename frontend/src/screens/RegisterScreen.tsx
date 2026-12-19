@@ -362,16 +362,18 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       minHeight: height
     },
     card: {
-      backgroundColor: isDark ? theme.bg.card : 'rgba(255, 255, 255, 0.95)',
-      borderRadius: 32,
-      padding: 36,
+      backgroundColor: theme.bg.card,
+      borderWidth: 1,
+      borderColor: theme.bg.border,
+      borderRadius: 22,
+      padding: 24,
       width: '100%' as const,
       maxWidth: 460,
       shadowColor: COLORS.black,
-      shadowOffset: { width: 0, height: 20 },
-      shadowOpacity: 0.25,
-      shadowRadius: 30,
-      elevation: 20
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: isDark ? 0 : 0.1,
+      shadowRadius: 10,
+      elevation: isDark ? 0 : 5
     },
     themeToggle: {
       position: 'absolute' as const,
@@ -400,7 +402,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       elevation: 4
     },
     textInput: {
-      backgroundColor: theme.bg.secondary,
+      backgroundColor: theme.bg.card,
       borderRadius: 16,
       fontSize: FONT_SIZES.h4,
       fontWeight: '600' as const
@@ -414,17 +416,12 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     button: {
       borderRadius: spacing(16),
       paddingVertical: spacing(16),
-      minHeight: spacing(54),
-      justifyContent: 'center' as const,
-      shadowColor: isDark ? '#000000' : theme.colors.primary,
-      shadowOffset: { width: 0, height: spacing(6) },
-      shadowOpacity: 0.25,
-      shadowRadius: spacing(12),
-      elevation: 10
+      minHeight: Math.max(48, spacing(54)),
+      justifyContent: 'center' as const
     },
     socialButton: {
       flex: 1,
-      borderRadius: spacing(14),
+      borderRadius: 16,
       paddingVertical: spacing(15),
       minHeight: spacing(52),
       flexDirection: 'row' as const,
@@ -432,9 +429,9 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       justifyContent: 'center' as const,
       shadowColor: COLORS.black,
       shadowOffset: { width: 0, height: spacing(3) },
-      shadowOpacity: 0.12,
-      shadowRadius: spacing(8),
-      elevation: 6
+      shadowOpacity: 0,
+      shadowRadius: 0,
+      elevation: 0
     },
     loginLinkContainer: {
       flexDirection: 'row' as const,

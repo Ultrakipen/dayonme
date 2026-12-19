@@ -62,13 +62,13 @@ const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ navigatio
   }>({ visible: false, title: '', message: '', buttons: [] });
 
   const colors = useMemo(() => ({
-    background: theme.colors.background,
-    cardBackground: isDark ? theme.colors.surface : '#FFFFFF',
-    settingItemBg: isDark ? theme.colors.surface : '#F8F9FA',
+    background: theme.bg.primary,
+    cardBackground: theme.bg.card,
+    settingItemBg: theme.bg.card,
     text: theme.colors.text.primary,
     textSecondary: theme.colors.text.secondary,
     border: theme.colors.border,
-    primary: isDark ? '#60a5fa' : '#3b82f6',
+    primary: theme.colors.accentText,
     iconBg: (color: string) => isDark ? `${color}26` : `${color}1A`, // 15% 투명도
   }), [theme, isDark]);
 
@@ -325,13 +325,15 @@ const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ navigatio
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView style={[styles.scrollView, { backgroundColor: theme.colors.background }]} showsVerticalScrollIndicator={false}>
+      <ScrollView style={[styles.scrollView, { backgroundColor: theme.bg.primary }]} showsVerticalScrollIndicator={false}>
         {/* 사용자 정보 카드 */}
         <View style={[
           styles.userCard,
           {
-            backgroundColor: theme.colors.surface,
-            shadowColor: isDark ? '#000000' : 'rgba(0, 0, 0, 0.08)',
+            backgroundColor: theme.bg.card,
+            borderColor: theme.bg.border,
+            borderWidth: 1,
+            shadowColor: '#000000',
           }
         ]}>
           {/* 🖼️ 이미지 최적화: FastImage 사용 */}
@@ -370,8 +372,10 @@ const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ navigatio
             <View style={[
               styles.sectionCard,
               {
-                backgroundColor: theme.colors.surface,
-                shadowColor: isDark ? '#000000' : 'rgba(0, 0, 0, 0.08)',
+                backgroundColor: theme.bg.card,
+                borderColor: theme.bg.border,
+                borderWidth: 1,
+                shadowColor: '#000000',
               }
             ]}>
               {section.items.map((item, itemIndex) => (
@@ -391,12 +395,12 @@ const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ navigatio
                   <Icon
                     name={item.icon}
                     size={24}
-                    color={item.destructive ? theme.colors.error : (isDark ? theme.colors.text.secondary : '#666666')}
+                    color={item.destructive ? theme.colors.error : theme.colors.accentText}
                   />
                   <Text
                     style={[
                       styles.settingTitle,
-                      { color: isDark ? theme.colors.text.primary : '#1A1A1A' },
+                      { color: theme.text.primary },
                       item.destructive && [styles.destructiveText, { color: theme.colors.error }]
                     ]}
                   >
@@ -406,7 +410,7 @@ const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ navigatio
                     <Icon
                       name="chevron-forward"
                       size={18}
-                      color={isDark ? theme.colors.text.tertiary : '#999999'}
+                      color={theme.text.tertiary}
                     />
                   )}
                 </TouchableOpacity>
@@ -431,11 +435,11 @@ const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ navigatio
         }}
       >
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalContainer, { backgroundColor: isDark ? '#1E1E1E' : '#FFFFFF' }]}>
-            <Text style={[styles.modalTitle, { color: isDark ? '#FFFFFF' : '#1A1A1A' }]}>
+          <View style={[styles.modalContainer, { backgroundColor: theme.bg.card }]}>
+            <Text style={[styles.modalTitle, { color: theme.text.primary }]}>
               비밀번호 확인
             </Text>
-            <Text style={[styles.modalMessage, { color: isDark ? '#E5E5E5' : '#666666' }]}>
+            <Text style={[styles.modalMessage, { color: theme.text.secondary }]}>
               계속하려면 비밀번호를 입력해주세요
             </Text>
 
@@ -443,13 +447,13 @@ const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ navigatio
               style={[
                 styles.passwordInput,
                 {
-                  backgroundColor: isDark ? '#0D0D0D' : '#F8F9FA',
-                  color: isDark ? '#FFFFFF' : '#1A1A1A',
-                  borderColor: isDark ? '#2A2A2A' : '#E5E5E5',
+                  backgroundColor: theme.bg.primary,
+                  color: theme.text.primary,
+                  borderColor: theme.bg.border,
                 }
               ]}
               placeholder="비밀번호"
-              placeholderTextColor={isDark ? '#666666' : '#999999'}
+              placeholderTextColor={theme.text.tertiary}
               secureTextEntry
               value={password}
               onChangeText={setPassword}
@@ -459,18 +463,18 @@ const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ navigatio
 
             <View style={styles.modalButtons}>
               <TouchableOpacity
-                style={[styles.modalButton, styles.cancelButton, { backgroundColor: isDark ? '#2A2A2A' : '#F0F0F0' }]}
+                style={[styles.modalButton, styles.cancelButton, { backgroundColor: theme.colors.pill }]}
                 onPress={() => {
                   setPasswordModalVisible(false);
                   setPassword('');
                 }}
                 disabled={loading}
               >
-                <Text style={[styles.modalButtonText, { color: isDark ? '#FFFFFF' : '#1A1A1A' }]}>취소</Text>
+                <Text style={[styles.modalButtonText, { color: theme.text.primary }]}>취소</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.modalButton, styles.confirmButton, { backgroundColor: '#FF3B30' }]}
+                style={[styles.modalButton, styles.confirmButton, { backgroundColor: theme.colors.error }]}
                 onPress={handleWithdrawal}
                 disabled={loading}
               >
@@ -498,7 +502,7 @@ const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ navigatio
           onPress={() => setConfirmModal({ ...confirmModal, visible: false })}
         >
           <TouchableOpacity activeOpacity={1} onPress={(e) => e.stopPropagation()}>
-            <View style={[styles.alertContainer, { backgroundColor: isDark ? '#1E1E1E' : '#FFFFFF' }]}>
+            <View style={[styles.alertContainer, { backgroundColor: theme.bg.card }]}>
               {confirmModal.type && (
                 <View style={[styles.alertIcon, {
                   backgroundColor:
@@ -516,18 +520,18 @@ const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ navigatio
                     }
                     size={32}
                     color={
-                      confirmModal.type === 'error' ? '#FF3B30' :
-                      confirmModal.type === 'warning' ? '#FF9500' :
-                      confirmModal.type === 'success' ? '#34C759' :
-                      '#007AFF'
+                      confirmModal.type === 'error' ? theme.colors.error :
+                      confirmModal.type === 'warning' ? theme.colors.warningText :
+                      confirmModal.type === 'success' ? theme.colors.success :
+                      theme.colors.accent
                     }
                   />
                 </View>
               )}
-              <Text style={[styles.alertTitle, { color: isDark ? '#FFFFFF' : '#1A1A1A' }]}>
+              <Text style={[styles.alertTitle, { color: theme.text.primary }]}>
                 {confirmModal.title}
               </Text>
-              <Text style={[styles.alertMessage, { color: isDark ? '#E5E5E5' : '#666666' }]}>
+              <Text style={[styles.alertMessage, { color: theme.text.secondary }]}>
                 {confirmModal.message}
               </Text>
               <View style={styles.alertButtons}>
@@ -538,8 +542,8 @@ const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ navigatio
                       styles.alertButton,
                       confirmModal.buttons.length === 1 && { flex: 1 },
                       { backgroundColor:
-                        button.style === 'destructive' ? '#FF3B30' :
-                        button.style === 'cancel' ? (isDark ? '#2A2A2A' : '#F0F0F0') :
+                        button.style === 'destructive' ? theme.colors.error :
+                        button.style === 'cancel' ? theme.colors.pill :
                         theme.colors.primary
                       }
                     ]}
@@ -550,7 +554,7 @@ const AccountSettingsScreen: React.FC<AccountSettingsScreenProps> = ({ navigatio
                   >
                     <Text style={[
                       styles.alertButtonText,
-                      { color: button.style === 'cancel' ? (isDark ? '#FFFFFF' : '#1A1A1A') : button.style === 'destructive' ? '#FFFFFF' : theme.colors.onAccent }
+                      { color: button.style === 'cancel' ? theme.text.primary : button.style === 'destructive' ? '#FFFFFF' : theme.colors.onAccent }
                     ]}>
                       {button.text}
                     </Text>
@@ -600,12 +604,12 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     paddingVertical: 32,
     paddingHorizontal: 24,
-    borderRadius: 16,
-    borderWidth: 0,
+    borderRadius: 22,
+    borderWidth: 1,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 1,
     alignItems: 'center',
   },
   profileImageContainer: {
@@ -616,7 +620,7 @@ const styles = StyleSheet.create({
     height: 88,
     borderRadius: 44,
     borderWidth: 3,
-    borderColor: '#5566DD',
+    borderColor: 'transparent',
   },
   profileImagePlaceholder: {
     width: 88,
@@ -652,21 +656,21 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: FONT_SIZES.bodyLarge,
+    fontSize: 14,
     fontWeight: '700',
     marginLeft: 20,
-    marginBottom: 12,
+    marginBottom: 8,
     letterSpacing: -0.3,
     lineHeight: 20,
   },
   sectionCard: {
     marginHorizontal: 20,
-    borderRadius: 16,
-    borderWidth: 0,
+    borderRadius: 18,
+    borderWidth: 1,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 1,
     overflow: 'hidden',
   },
   settingItem: {
@@ -675,7 +679,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 18,
     borderBottomWidth: 0.5,
-    minHeight: 60,
+    minHeight: 56,
   },
   lastItem: {
     borderBottomWidth: 0,

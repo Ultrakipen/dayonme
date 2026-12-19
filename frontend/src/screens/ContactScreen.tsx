@@ -25,14 +25,14 @@ const ContactScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const [loading, setLoading] = useState(false);
 
   const colors = useMemo(() => ({
-    bg: isDark ? theme.bg.primary : '#FFFFFF',
-    headerBg: isDark ? theme.bg.secondary : '#FFFFFF',
-    card: isDark ? theme.bg.secondary : '#F8F9FA',
-    text: isDark ? theme.colors.text.primary : '#1A1A1A',
-    textSecondary: isDark ? theme.colors.text.secondary : '#666666',
-    border: isDark ? theme.colors.border : '#E5E5E5',
-    accent: theme.colors.primary,
-    inputBg: isDark ? theme.bg.secondary : '#F0F0F0',
+    bg: theme.bg.primary,
+    headerBg: theme.bg.primary,
+    card: theme.bg.card,
+    text: theme.text.primary,
+    textSecondary: theme.text.secondary,
+    border: theme.bg.border,
+    accent: theme.colors.accent,
+    inputBg: theme.bg.card,
   }), [isDark, theme]);
 
   const handleSubmit = async () => {
@@ -161,12 +161,12 @@ const styles = StyleSheet.create({
   categoryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   categoryBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1 },
   categoryText: { fontWeight: '500' },
-  input: { borderRadius: 12, padding: 14, marginBottom: 4 },
-  textArea: { borderRadius: 12, padding: 14, minHeight: 160 },
+  input: { borderWidth: 1, minHeight: 48, borderRadius: 16, padding: 14, marginBottom: 4 },
+  textArea: { borderWidth: 1, borderRadius: 16, padding: 14, minHeight: 160 },
   charCount: { textAlign: 'right', marginTop: 4 },
-  infoBox: { flexDirection: 'row', alignItems: 'flex-start', padding: 14, borderRadius: 12, marginTop: 20, borderWidth: 1 },
+  infoBox: { flexDirection: 'row', alignItems: 'flex-start', padding: 14, borderRadius: 18, marginTop: 20, borderWidth: 1 },
   infoText: { flex: 1, marginLeft: 10, lineHeight: 20 },
-  submitBtn: { borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 24, marginBottom: 40 },
+  submitBtn: { borderRadius: 16, minHeight: 48, justifyContent: 'center', padding: 16, alignItems: 'center', marginTop: 24, marginBottom: 40 },
   submitText: { color: '#FFF', fontWeight: '700' },
 });
 

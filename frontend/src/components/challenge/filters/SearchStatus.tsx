@@ -21,8 +21,8 @@ export const SearchStatus = memo<SearchStatusProps>(({
     <View style={[
       styles.container,
       {
-        backgroundColor: theme.bg.secondary,
-        borderBottomColor: theme.bg.border
+        backgroundColor: theme.bg.card,
+        borderColor: theme.bg.border
       }
     ]}>
       <Text style={[
@@ -31,7 +31,7 @@ export const SearchStatus = memo<SearchStatusProps>(({
       ]}>
         '{query}' 검색 결과 ({resultCount}개)
       </Text>
-      <TouchableOpacity onPress={onClear} style={styles.clearButton}>
+      <TouchableOpacity onPress={onClear} style={styles.clearButton} accessibilityRole="button" accessibilityLabel="검색어 지우기">
         <MaterialCommunityIcons
           name="close"
           size={18}
@@ -49,9 +49,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
+    marginHorizontal: 16,
+    marginBottom: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 22,
+    borderWidth: 1,
   },
   text: {
     fontSize: 14,

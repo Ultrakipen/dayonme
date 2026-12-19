@@ -5,6 +5,7 @@ import { useModernTheme } from '../../../hooks/useModernTheme';
 import apiClient from '../../../services/api/client';
 import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
+import Icon from 'react-native-vector-icons/Ionicons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 interface Challenge {
@@ -71,16 +72,16 @@ export const DailyChallenge: React.FC = React.memo(() => {
     <Card accessible={true} accessibilityLabel="오늘의 챌린지 섹션">
       <View style={[styles.header, { marginBottom: 12 * scale }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TwemojiImage emoji="🎯" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
+          <Icon name="flag-outline" size={20 * scale} color={colors.accentText} style={{ marginRight: 8 * scale }} />
           <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>오늘의 챌린지</Text>
         </View>
-        <Text style={[styles.progress, { color: colors.primary, fontSize: FONT_SIZES.bodyLarge }]}>
+        <Text style={[styles.progress, { color: colors.accentText, fontSize: FONT_SIZES.bodyLarge }]}>
           {completedCount}/{totalCount}
         </Text>
       </View>
 
       <View
-        style={[styles.progressBar, { backgroundColor: colors.border, height: 8 * scale, borderRadius: 4 * scale, marginBottom: 16 * scale }]}
+        style={[styles.progressBar, { backgroundColor: colors.tint, height: 6 * scale, borderRadius: 3 * scale, marginBottom: 16 * scale }]}
         accessible={true}
         accessibilityLabel={`진행률 ${Math.round(progress)}퍼센트`}
       >
@@ -90,7 +91,7 @@ export const DailyChallenge: React.FC = React.memo(() => {
             {
               width: `${progress}%`,
               backgroundColor: colors.primary,
-              borderRadius: 4 * scale
+              borderRadius: 3 * scale
             }
           ]}
         />

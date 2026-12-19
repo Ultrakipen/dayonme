@@ -856,11 +856,11 @@ const WriteComfortPostScreen: React.FC<WriteComfortPostScreenProps> = memo(({ na
           }}
         >
           <View style={{
-            backgroundColor: isDark ? 'rgba(45, 45, 45, 0.6)' : theme.colors.card,
-            borderRadius: scale(20),
+            backgroundColor: theme.colors.card,
+            borderRadius: scale(22),
             padding: scale(20),
-            borderWidth: isDark ? 0.5 : 0,
-            borderColor: isDark ? theme.colors.border : 'transparent',
+            borderWidth: 1,
+            borderColor: theme.colors.border,
             shadowColor: '#000000',
             shadowOffset: { width: 0, height: 4 },
             shadowOpacity: isDark ? 0.4 : 0.08,
@@ -895,7 +895,9 @@ const WriteComfortPostScreen: React.FC<WriteComfortPostScreenProps> = memo(({ na
                   paddingHorizontal: scale(16),
                   paddingVertical: scale(12),
                   minHeight: scale(56),
-                  backgroundColor: isDark ? '#000000' : '#f5f5f5',
+                  backgroundColor: theme.colors.card,
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
                 }
               ]}
               maxLength={100}
@@ -1011,12 +1013,14 @@ const WriteComfortPostScreen: React.FC<WriteComfortPostScreenProps> = memo(({ na
               styles.contentInput,
               responsiveStyles.contentInput,
               {
-                borderRadius: scale(12),
+                borderRadius: scale(16),
                 overflow: 'hidden',
                 paddingHorizontal: scale(16),
                 paddingVertical: scale(12),
                 minHeight: scale(180),
-                backgroundColor: isDark ? '#000000' : '#f5f5f5',
+                backgroundColor: theme.colors.card,
+                borderWidth: 1,
+                borderColor: theme.colors.border,
               }
             ]}
             maxLength={2000}
@@ -1435,7 +1439,7 @@ const WriteComfortPostScreen: React.FC<WriteComfortPostScreenProps> = memo(({ na
                 borderRadius: scale(16),
                 padding: scale(2),
                 justifyContent: 'center',
-                backgroundColor: isAnonymous ? theme.colors.primary : (isDark ? '#374151' : '#E5E5E5'),
+                backgroundColor: isAnonymous ? theme.colors.accent : theme.colors.pill,
                 alignItems: isAnonymous ? 'flex-end' : 'flex-start',
                 shadowColor: '#000000',
                 shadowOffset: { width: 0, height: 2 },
@@ -1448,7 +1452,7 @@ const WriteComfortPostScreen: React.FC<WriteComfortPostScreenProps> = memo(({ na
                 width: scale(28),
                 height: scale(28),
                 borderRadius: scale(14),
-                backgroundColor: isDark ? theme.colors.card : '#FFFFFF',
+                backgroundColor: isAnonymous ? theme.colors.onAccent : theme.colors.card,
                 shadowColor: '#000000',
                 shadowOffset: { width: 0, height: 2 },
                 shadowOpacity: isDark ? 0.3 : 0.15,
@@ -1712,7 +1716,7 @@ const WriteComfortPostScreen: React.FC<WriteComfortPostScreenProps> = memo(({ na
         >
           <TouchableOpacity activeOpacity={1} onPress={(e) => e.stopPropagation()}>
             <View style={{
-              backgroundColor: isDark ? '#0a0a0a' : '#FFFFFF',
+              backgroundColor: theme.colors.card,
               borderTopLeftRadius: scale(24),
               borderTopRightRadius: scale(24),
               paddingTop: scale(8),
@@ -1787,7 +1791,7 @@ const WriteComfortPostScreen: React.FC<WriteComfortPostScreenProps> = memo(({ na
                     justifyContent: 'center',
                     marginRight: scale(12),
                   }}>
-                    <MaterialCommunityIcons name="camera" size={scale(22)} color={isDark ? '#4ade80' : '#22c55e'} />
+                    <MaterialCommunityIcons name="camera" size={scale(22)} color={theme.colors.accent} />
                   </View>
                   <StyledText style={{
                     flex: 1,

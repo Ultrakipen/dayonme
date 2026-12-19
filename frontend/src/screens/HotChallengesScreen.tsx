@@ -534,13 +534,14 @@ const hapticOptions = {
             maxWidth: 500,
             transform: [{ scale: scaleValue }],
             backgroundColor: theme.colors.card,
-            borderWidth: isDark ? 1 : 0,
+            borderWidth: 1,
             borderColor: theme.colors.border,
             ...(isDark ? {} : {
               shadowColor: '#000',
-              shadowOffset: { width: 0, height: 4 },
+              shadowOffset: { width: 0, height: 1 },
               shadowOpacity: 0.06,
-              shadowRadius: 12,
+              shadowRadius: 6,
+              elevation: 1,
             }),
           }
         ]}
@@ -561,13 +562,6 @@ const hapticOptions = {
             <View style={styles.badgeRow}>
               <View style={[
                 styles.unifiedHotBadge,
-                !isDark && {
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.2,
-                  shadowRadius: 6,
-                  elevation: 3,
-                }
               ]}>
                 <View style={[styles.unifiedBadgeGradient, { backgroundColor: theme.colors.primary }]}>
                   <MaterialCommunityIcons name="fire" size={icons.sm} color={theme.colors.onAccent} />
@@ -578,7 +572,7 @@ const hapticOptions = {
               {/* 급상승 뱃지 */}
               {challenge.is_trending && (
                 <View style={styles.trendingBadge}>
-                  <MaterialCommunityIcons name="trending-up" size={icons.xs} color="#FF6B6B" />
+                  <MaterialCommunityIcons name="trending-up" size={icons.xs} color={theme.colors.error} />
                   <Text style={styles.trendingText}>급상승</Text>
                 </View>
               )}
@@ -654,10 +648,10 @@ const hapticOptions = {
               <MaterialCommunityIcons
                 name={challenge.status === 'active' ? 'clock-outline' : challenge.status === 'upcoming' ? 'calendar-clock' : 'check-circle'}
                 size={icons.sm}
-                color={challenge.status === 'active' ? theme.colors.accentText : challenge.status === 'upcoming' ? '#FF9500' : (isDark ? 'rgba(255, 255, 255, 0.6)' : '#999999')}
+                color={challenge.status === 'active' ? theme.colors.accentText : challenge.status === 'upcoming' ? theme.colors.warningText : (isDark ? 'rgba(255, 255, 255, 0.6)' : '#999999')}
               />
               <Text style={[styles.metaText, {
-                color: challenge.status === 'active' ? theme.colors.accentText : challenge.status === 'upcoming' ? '#FF9500' : (isDark ? 'rgba(255, 255, 255, 0.6)' : '#999999'),
+                color: challenge.status === 'active' ? theme.colors.accentText : challenge.status === 'upcoming' ? theme.colors.warningText : (isDark ? 'rgba(255, 255, 255, 0.6)' : '#999999'),
               }]}>
                 {getDDayInfo(challenge)}
               </Text>
@@ -666,9 +660,9 @@ const hapticOptions = {
             {/* 좋아요 수 */}
             <View style={styles.metaItem}>
               <MaterialCommunityIcons name="heart" size={icons.sm}
-                color={isDark ? '#FF6B9D' : '#E91E63'} />
+                color={theme.colors.accentText} />
               <Text style={[styles.metaText, {
-                color: isDark ? '#FF6B9D' : '#E91E63',
+                color: theme.colors.accentText,
               }]}>
                 {challenge.like_count || 0}
               </Text>
@@ -694,13 +688,6 @@ const hapticOptions = {
                 styles.joinButton,
                 challenge.is_participating && styles.leaveButton,
                 !isAuthenticated && styles.disabledButton,
-                !isDark && {
-                  shadowColor: '#007AFF',
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.2,
-                  shadowRadius: 5,
-                  elevation: 3,
-                }
               ]}
               onPress={() => handleJoinChallenge(challenge.challenge_id)}
               disabled={loadingMore || !isAuthenticated}
@@ -712,7 +699,7 @@ const hapticOptions = {
                   ? ['#999999', '#777777']
                   : challenge.is_participating
                   ? [COLORS.danger, '#E17055']
-                  : [COLORS.primary, COLORS.secondary]
+                  : [theme.colors.accent, theme.colors.accent]
                 }
                 style={styles.joinButtonGradient}
                 start={{ x: 0, y: 0 }}
@@ -734,10 +721,7 @@ const hapticOptions = {
                   </>
                 ) : (
                   <>
-                    <MaterialCommunityIcons name="plus" size={icons.sm} color="white" />
-                    <Text style={[styles.joinButtonText, { marginLeft: 2 }]}>
-                      참여
-                    </Text>
+                    <MaterialCommunityIcons name="account-plus-outline" size={icons.md || icons.sm} color={theme.colors.onAccent} />
                   </>
                 )}
               </LinearGradient>
@@ -867,8 +851,8 @@ const hapticOptions = {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={['#FF6B6B']}
-            tintColor={'#FF6B6B'}
+            colors={[theme.colors.accent]}
+            tintColor={theme.colors.accent}
           />
         }
         showsVerticalScrollIndicator={false}
@@ -1128,7 +1112,7 @@ const styles = StyleSheet.create({
   hotChallengeCard: {
     alignSelf: 'center',
     marginBottom: spacing.xs,
-    borderRadius: 16,
+    borderRadius: 22,
     overflow: 'hidden',
   },
   hotChallengeCardContent: {
@@ -1347,7 +1331,7 @@ const styles = StyleSheet.create({
     }),
   },
   joinButton: {
-    borderRadius: 12,
+    borderRadius: 16,
     overflow: 'hidden',
   },
   leaveButton: {
@@ -1360,7 +1344,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    paddingVertical: 6,
+    paddingVertical: 10,
+    minHeight: 44,
     minWidth: 80,
     justifyContent: 'center',
   },

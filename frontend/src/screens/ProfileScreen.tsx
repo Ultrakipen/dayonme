@@ -619,7 +619,7 @@ const ProfileScreen: React.FC = () => {
     );
   }
 
-  // 비로그인 사용자 로그인 유도 화면
+  // 비로그인 사용자 로그인 유도 화면 (목업형: 제목 + tint 카드 + 행 목록)
   if (!isAuthenticated || !user) {
     return (
       <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -627,193 +627,49 @@ const ProfileScreen: React.FC = () => {
           backgroundColor={theme.colors.background}
           barStyle={isDark ? 'light-content' : 'dark-content'}
         />
-
-        {/* 다크모드 토글 버튼 (우측 상단) */}
-        <TouchableOpacity
-          style={[styles.themeToggle, {
-            top: normalizeSpace(40),
-            right: normalizeSpace(20),
-            minHeight: normalizeTouchable(44),
-            minWidth: normalizeTouchable(44),
-          }]}
-          onPress={toggleTheme}
-          accessible={true}
-          accessibilityRole="button"
-          accessibilityLabel={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
-          accessibilityHint="테마를 변경합니다"
-        >
-          <MaterialCommunityIcons
-            name={isDark ? 'weather-sunny' : 'weather-night'}
-            size={normalizeIcon(28)}
-            color={theme.colors.primary}
-          />
-        </TouchableOpacity>
-
-        <ScrollView
-          contentContainerStyle={{
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-            paddingHorizontal: 24,
-          }}
-        >
-          {/* 감정 아바타 아이콘 */}
-          <View style={{
-            width: 100,
-            height: 100,
-            borderRadius: 50,
-            backgroundColor: theme.colors.card,
-            justifyContent: 'center',
-            alignItems: 'center',
-            marginBottom: 20,
-            borderWidth: 3,
-            borderColor: theme.colors.primary,
-          }}>
-            <RNText style={{ fontSize: 48 }}>😊</RNText>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
+          <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20 }}>
+            <RNText accessibilityRole="header" style={{ fontSize: normalize(22), lineHeight: normalize(30), fontWeight: '700', letterSpacing: -0.4, color: theme.colors.text.primary }}>프로필</RNText>
           </View>
 
-          {/* 환영 메시지 */}
-          <RNText style={{
-            fontSize: getFontSize(20),
-            fontWeight: '700',
-            color: isDark ? theme.colors.text.primary : '#1F2937',
-            marginBottom: 12,
-            textAlign: 'center',
-          }}>
-            당신의 감정 여행,{'\n'}지금 시작하세요
-          </RNText>
-
-          <RNText style={{
-            fontSize: getFontSize(14),
-            color: isDark ? theme.colors.text.secondary : '#6B7280',
-            marginBottom: 32,
-            textAlign: 'center',
-            lineHeight: 21,
-          }}>
-            나만의 감정을 기록하고{'\n'}특별한 순간을 공유해보세요 ✨
-          </RNText>
-
-          {/* 로그인 버튼 */}
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Auth' as never)}
-            style={{
-              width: '100%',
-              maxWidth: 320,
-              height: 48,
-              backgroundColor: theme.colors.primary,
-              borderRadius: 24,
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginBottom: 12,
-              shadowColor: isDark ? '#000000' : theme.colors.primary,
-              shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.3,
-              shadowRadius: 8,
-              elevation: 6,
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="로그인하기"
-          >
-            <RNText style={{
-              color: theme.colors.onAccent,
-              fontSize: getFontSize(15),
-              fontWeight: '700',
-              letterSpacing: -0.3,
-            }}>
-              로그인하기
+          <View style={{ marginHorizontal: 20, marginTop: 16, padding: 20, borderRadius: 22, backgroundColor: theme.colors.tint, borderWidth: 1, borderColor: theme.colors.border }}>
+            <RNText style={{ fontSize: normalize(18), lineHeight: normalize(26), fontWeight: '700', color: theme.colors.text.primary }}>
+              당신의 감정 여행, 지금 시작하세요
             </RNText>
-          </TouchableOpacity>
-
-          {/* 회원가입 버튼 */}
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Auth' as never, { screen: 'Register' })}
-            style={{
-              width: '100%',
-              maxWidth: 320,
-              height: 48,
-              backgroundColor: theme.colors.card,
-              borderRadius: 24,
-              justifyContent: 'center',
-              alignItems: 'center',
-              borderWidth: 2,
-              borderColor: theme.colors.primary,
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="회원가입하기"
-          >
-            <RNText style={{
-              color: theme.colors.primary,
-              fontSize: getFontSize(15),
-              fontWeight: '700',
-              letterSpacing: -0.3,
-            }}>
-              회원가입하기
+            <RNText style={{ marginTop: 6, fontSize: normalize(14), lineHeight: normalize(21), color: theme.colors.text.secondary }}>
+              나만의 감정을 기록하고 특별한 순간을 공유해보세요.
             </RNText>
-          </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Auth' as never)}
+              activeOpacity={0.8}
+              style={{ marginTop: 16, minHeight: 48, borderRadius: 24, backgroundColor: theme.colors.accent, justifyContent: 'center', alignItems: 'center' }}
+              accessibilityRole="button"
+              accessibilityLabel="로그인하기"
+            >
+              <RNText style={{ color: theme.colors.onAccent, fontSize: normalize(15), fontWeight: '700' }}>로그인하기</RNText>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Auth' as never, { screen: 'Register' })}
+              activeOpacity={0.7}
+              style={{ marginTop: 8, minHeight: 44, justifyContent: 'center', alignItems: 'center' }}
+              accessibilityRole="button"
+              accessibilityLabel="회원가입하기"
+            >
+              <RNText style={{ color: theme.colors.accentText, fontSize: normalize(14), fontWeight: '700' }}>회원가입하기</RNText>
+            </TouchableOpacity>
+          </View>
 
-          {/* 기능 안내 */}
-          <View style={{ marginTop: 28, width: '100%', maxWidth: 320, paddingHorizontal: 8 }}>
-            <RNText style={{
-              fontSize: getFontSize(15),
-              fontWeight: '700',
-              color: isDark ? theme.colors.text.primary : '#374151',
-              marginBottom: 16,
-              textAlign: 'center',
-              lineHeight: 22,
-            }}>
-              당신의 감정 여행,{'\n'}지금 시작해볼까요?
-            </RNText>
+          <SectionTitle text="이런 걸 할 수 있어요" color={theme.colors.text.secondary} />
+          <View style={rowCardStyle(theme)}>
+            <ListRow icon="create-outline" label="나만의 감정 기록장" theme={theme} />
+            <ListRow icon="heart-outline" label="따뜻한 위로와 공감" theme={theme} />
+            <ListRow icon="trophy-outline" label="도전과 성장의 기록" theme={theme} last />
+          </View>
 
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
-              {[
-                { emoji: '🎨', text: '나만의\n감정 기록장', gradient: ['#FF6B9D', '#FFA06B'] },
-                { emoji: '💫', text: '나를 표현하는\n특별한 공간', gradient: isDark ? [theme.colors.primary, theme.colors.primary] : [theme.colors.tint, theme.colors.tint] },
-                { emoji: '🏆', text: '도전과\n성장의 기록', gradient: isDark ? [theme.colors.primary, theme.colors.primary] : [theme.colors.tint, theme.colors.tint] },
-                { emoji: '💬', text: '따뜻한\n위로와 공감', gradient: ['#FBBF24', '#F59E0B'] }
-              ].map((item, index) => (
-                <LinearGradient
-                  key={`${index}-${isDark}`}
-                  // 4장 모두 같은 라벤더 톤(분홍·주황 그라데이션 제거)
-                  colors={[theme.colors.tint, theme.colors.tint]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={{
-                    width: '48%',
-                    minHeight: 88,
-                    borderRadius: 16,
-                    padding: 14,
-                    marginBottom: 8,
-                    overflow: 'hidden',
-                    ...(!isDark && {
-                      shadowColor: '#3C3C78',
-                      shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: 0.05,
-                      shadowRadius: 8,
-                      elevation: 0,
-                    }),
-                    ...(isDark && {
-                      borderWidth: 1,
-                      borderColor: 'rgba(255,255,255,0.1)',
-                    })
-                  }}
-                >
-                  <RNText style={{ fontSize: 26, lineHeight: 30, marginBottom: 8 }}>
-                    {item.emoji}
-                  </RNText>
-                  <RNText
-                    style={{
-                      fontSize: getFontSize(13),
-                      fontWeight: '600',
-                      color: isDark ? theme.colors.text.primary : '#1A1A1A',
-                      lineHeight: 18,
-                    }}
-                    numberOfLines={3}
-                  >
-                    {item.text}
-                  </RNText>
-                </LinearGradient>
-              ))}
-            </View>
+          <SectionTitle text="설정" color={theme.colors.text.secondary} />
+          <View style={rowCardStyle(theme)}>
+            <ListRow icon={isDark ? 'moon-outline' : 'sunny-outline'} label="화면 모드" right={isDark ? '다크' : '라이트'} onPress={toggleTheme} theme={theme} />
+            <ListRow icon="mail-outline" label="고객센터" onPress={() => navigation.navigate('Contact')} theme={theme} last />
           </View>
         </ScrollView>
       </View>
@@ -911,7 +767,7 @@ const ProfileScreen: React.FC = () => {
           <ListRow icon="document-text-outline" label="내가 쓴 글" onPress={() => (navigation as any).navigate('MyPosts')} theme={theme} />
           <ListRow icon="bookmark-outline" label="관심 글" onPress={() => navigation.navigate('Bookmarks')} theme={theme} />
           <ListRow icon="heart-outline" label="받은 응원 메시지" right={`${formatNumber(stats.encouragement_received_count || 0)}`} onPress={() => navigation.navigate('Encouragement')} theme={theme} />
-          <ListRow icon="chatbubble-outline" label="받은 댓글" right={`${formatNumber(stats.my_day_comment_received_count)}`} theme={theme} />
+          <ListRow icon="chatbubble-outline" label="받은 반응" a11y={`공감 ${formatNumber(stats.my_day_like_received_count)}, 댓글 ${formatNumber(stats.my_day_comment_received_count)}`} rightNode={(<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>{[['heart-outline', stats.my_day_like_received_count], ['chatbubble-outline', stats.my_day_comment_received_count]].map(([n, v]) => (<View key={String(n)} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Icon name={String(n)} size={16} color={theme.colors.text.secondary} /><RNText style={{ fontSize: normalize(13), color: theme.colors.text.secondary }}>{formatNumber(v as number | undefined)}</RNText></View>))}</View>)} theme={theme} />
           <ListRow icon="trophy-outline" label="챌린지" a11y={`만든 ${challengeStats.createdChallenges}, 참여 ${challengeStats.joinedChallenges}, 완료 ${challengeStats.completedChallenges}`} rightNode={(<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>{[['pencil-outline', challengeStats.createdChallenges], ['people-outline', challengeStats.joinedChallenges], ['checkmark-circle-outline', challengeStats.completedChallenges]].map(([n, v]) => (<View key={String(n)} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Icon name={String(n)} size={16} color={theme.colors.text.secondary} /><RNText style={{ fontSize: normalize(13), color: theme.colors.text.secondary }}>{String(v)}</RNText></View>))}</View>)} theme={theme} last />
         </View>
 
@@ -955,7 +811,11 @@ const ProfileScreen: React.FC = () => {
         {/* 설정 */}
         <SectionTitle text="설정" color={theme.colors.text.secondary} />
         <View style={rowCardStyle(theme)}>
+          <ListRow icon="notifications-outline" label="알림 설정" onPress={() => navigation.navigate('NotificationSettings')} theme={theme} />
+          <ListRow icon={isDark ? 'moon-outline' : 'sunny-outline'} label="화면 모드" right={isDark ? '다크' : '라이트'} onPress={toggleTheme} theme={theme} />
+          <ListRow icon="text-outline" label="글자 크기" onPress={() => navigation.navigate('Settings')} theme={theme} />
           <ListRow icon="settings-outline" label="전체 설정" onPress={() => navigation.navigate('Settings')} theme={theme} />
+          <ListRow icon="mail-outline" label="고객센터" onPress={() => navigation.navigate('Contact')} theme={theme} />
           <ListRow icon="ban-outline" label="차단 관리" onPress={() => navigation.navigate('BlockManagement')} theme={theme} />
           {(user?.role === 'admin' || user?.is_admin) && (
             <ListRow icon="shield-checkmark-outline" label="관리자" onPress={() => navigation.navigate('AdminDashboard')} theme={theme} />

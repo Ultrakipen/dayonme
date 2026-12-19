@@ -349,7 +349,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   const styles = useMemo(() => ({
     container: {
       flex: 1,
-      backgroundColor: isDark ? COLORS.black : theme.colors.primary
+      backgroundColor: isDark ? theme.bg.primary : theme.colors.primary
     },
     scrollContent: {
       flexGrow: 1,
@@ -360,16 +360,18 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       minHeight: screenHeight * 0.9
     },
     card: {
-      backgroundColor: isDark ? 'rgba(30, 30, 30, 0.98)' : 'rgba(255, 255, 255, 0.96)',
-      borderRadius: spacing(20),
+      backgroundColor: theme.bg.card,
+      borderWidth: 1,
+      borderColor: theme.bg.border,
+      borderRadius: 22,
       padding: spacing(18),
       width: '100%' as const,
       maxWidth: Math.min(screenWidth - spacing(40), 420),
       shadowColor: COLORS.black,
       shadowOffset: { width: 0, height: spacing(8) },
-      shadowOpacity: isDark ? 0.5 : 0.2,
-      shadowRadius: spacing(16),
-      elevation: isDark ? 12 : 18
+      shadowOpacity: isDark ? 0 : 0.12,
+      shadowRadius: spacing(12),
+      elevation: isDark ? 0 : 6
     },
     themeToggle: {
       position: 'absolute' as const,
@@ -381,8 +383,8 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       borderRadius: spacing(12)
     },
     textInput: {
-      backgroundColor: theme.colors.background,
-      borderRadius: spacing(12),
+      backgroundColor: theme.bg.card,
+      borderRadius: 16,
       fontSize: normalizeFontSize(15)
     },
     textInputContent: {
@@ -399,18 +401,13 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       fontWeight: '600' as const
     },
     loginButton: {
-      borderRadius: spacing(14),
+      borderRadius: 16,
       paddingVertical: spacing(13),
-      minHeight: spacing(50),
-      justifyContent: 'center' as const,
-      shadowColor: isDark ? '#000000' : theme.colors.primary,
-      shadowOffset: { width: 0, height: spacing(5) },
-      shadowOpacity: 0.25,
-      shadowRadius: spacing(10),
-      elevation: 10
+      minHeight: Math.max(48, spacing(50)),
+      justifyContent: 'center' as const
     },
     socialButton: {
-      borderRadius: spacing(14),
+      borderRadius: 16,
       paddingVertical: spacing(12),
       minHeight: spacing(48),
       flexDirection: 'row' as const,
@@ -418,9 +415,9 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       justifyContent: 'center' as const,
       shadowColor: COLORS.black,
       shadowOffset: { width: 0, height: spacing(2) },
-      shadowOpacity: 0.1,
-      shadowRadius: spacing(6),
-      elevation: 5
+      shadowOpacity: 0,
+      shadowRadius: 0,
+      elevation: 0
     }
   }), [theme, isDark, screenWidth, screenHeight, spacing, normalizeFontSize]);
 
@@ -450,7 +447,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
             </Pressable>
 
             <View
-              style={{ flex: 1, backgroundColor: isDark ? COLORS.black : theme.colors.primary }}
+              style={{ flex: 1, backgroundColor: isDark ? theme.bg.primary : theme.colors.primary }}
             >
               <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -540,7 +537,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                           style={styles.textInput}
                           contentStyle={styles.textInputContent}
                           outlineStyle={{
-                            borderRadius: spacing(12),
+                            borderRadius: 16,
                             borderWidth: errors.email ? 1.5 : 1,
                             borderColor: errors.email ? COLORS.error : email ? theme.colors.primary : theme.colors.inputBorder
                           }}
@@ -589,7 +586,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                           style={styles.textInput}
                           contentStyle={styles.textInputContent}
                           outlineStyle={{
-                            borderRadius: spacing(12),
+                            borderRadius: 16,
                             borderWidth: errors.password ? 1.5 : 1,
                             borderColor: errors.password ? COLORS.error : password ? theme.colors.primary : theme.colors.inputBorder
                           }}

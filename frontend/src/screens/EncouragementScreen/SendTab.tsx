@@ -204,7 +204,7 @@ const createStyles = (scale: number) => StyleSheet.create({
   templateCard: {
     width: 100 * scale,
     height: 120 * scale,
-    borderRadius: 16 * scale,
+    borderRadius: 18,
     padding: 12 * scale,
     marginRight: 12 * scale,
     justifyContent: 'center',
@@ -239,7 +239,7 @@ const createStyles = (scale: number) => StyleSheet.create({
     textAlign: 'center',
   },
   input: {
-    borderRadius: 12 * scale,
+    borderRadius: 16,
     padding: 12 * scale,
     fontSize: FONT_SIZES.body * scale,
     minHeight: 80 * scale,
@@ -252,8 +252,9 @@ const createStyles = (scale: number) => StyleSheet.create({
     lineHeight: 20 * scale,
   },
   sendButton: {
-    padding: 16 * scale,
-    borderRadius: 12 * scale,
+    minHeight: 48,
+    padding: 14 * scale,
+    borderRadius: 16,
     alignItems: 'center',
     marginVertical: 16 * scale,
   },

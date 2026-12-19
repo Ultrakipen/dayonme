@@ -222,7 +222,7 @@ const MyDayDetailScreen: React.FC<MyDayDetailScreenProps> = ({ navigation, route
     text: theme.text.primary,
     textSecondary: theme.text.secondary,
     border: theme.bg.border,
-    primary: isDark ? '#60a5fa' : '#3b82f6',
+    primary: theme.colors.accent,
   };
 
   // State

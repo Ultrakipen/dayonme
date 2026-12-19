@@ -1440,10 +1440,10 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
             </Text>
 
             <Box style={{
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#F8FAFC',
-              borderRadius: normalize(12, false),
-              borderWidth: 2,
-              borderColor: contentError ? '#ef4444' : (isDark ? 'rgba(255, 255, 255, 0.08)' : '#E5E7EB'),
+              backgroundColor: theme.colors.card,
+              borderRadius: normalize(16, false),
+              borderWidth: 1,
+              borderColor: contentError ? theme.colors.error : theme.colors.border,
             }}>
               <RNTextInput
                 value={content}
@@ -1822,7 +1822,7 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
 
               <Pressable
                 style={{
-                  backgroundColor: '#10B981',
+                  backgroundColor: theme.colors.accent,
                   paddingVertical: SPACING.md,
                   paddingHorizontal: SPACING.xl,
                   borderRadius: normalize(12, false),

@@ -20,7 +20,7 @@ const WelcomeScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
 
   const colors = useMemo(() => ({
-    background: theme.colors.background,
+    background: theme.bg.primary,
     cardBackground: theme.colors.surface,
     text: theme.colors.text.primary,
     textSecondary: theme.colors.text.secondary,
@@ -106,7 +106,7 @@ const WelcomeScreen: React.FC = () => {
           style={[styles.primaryButton, {
             backgroundColor: colors.primary,
             paddingVertical: normalizeSpace(16),
-            borderRadius: normalize(14),
+            borderRadius: 16,
             marginBottom: normalizeSpace(12),
             minHeight: normalizeTouchable(50),
           }]}

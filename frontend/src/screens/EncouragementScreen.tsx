@@ -27,10 +27,9 @@ const EncouragementScreen: React.FC = () => {
       paddingTop: 16 * scale,
       paddingBottom: 0,
       borderBottomWidth: 1,
-      borderBottomColor: '#E0E0E0',
-    },
+          },
     headerTitle: {
-      fontSize: FONT_SIZES.h1 * scale,
+      fontSize: 22,
       fontWeight: '700',
       paddingHorizontal: 20 * scale,
       marginBottom: 16 * scale,
@@ -57,7 +56,7 @@ const EncouragementScreen: React.FC = () => {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { paddingTop: Math.max(StatusBar.currentHeight || 0, insets.top) + 16 * scale, backgroundColor: colors.card }]}>
+      <View style={[styles.header, { paddingTop: Math.max(StatusBar.currentHeight || 0, insets.top) + 16 * scale, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
         <Text style={[styles.headerTitle, { color: colors.text }]}>익명 메시지</Text>
 
         <View style={styles.tabContainer}>

@@ -34,7 +34,6 @@ import { normalizeImageUrl } from '../utils/imageUtils';
 import { normalize } from '../utils/responsive';
 import BottomSheet from '../components/BottomSheet';
 import { ChallengeTabs } from '../components/challenge/tabs/ChallengeTabs';
-import { ChallengeFilters } from '../components/challenge/filters/ChallengeFilters';
 import { SearchStatus } from '../components/challenge/filters/SearchStatus';
 import { CleanHotCard } from '../components/challenge/cards/CleanHotCard';
 import { EmptyHotSection } from '../components/challenge/empty/EmptyHotSection';
@@ -912,6 +911,27 @@ const ChallengeScreenFixed = ({ route }: any) => {
     setSearchFilter(prev => ({ ...prev, [key]: value }));
     setCurrentPage(1);
   }, []);
+  // 칩 한 줄 통합 핸들러 - 기존 탭/정렬/상태 state 조합 설정
+  const handleChipPress = useCallback((key: string) => {
+    if (key === 'hot' || key === 'my') {
+      handleTabChange(key);
+      return;
+    }
+    handleTabChange('all');
+    if (key === 'completed') {
+      setAllStatusFilter('completed');
+      handleFilterChange('sortBy', 'latest');
+      return;
+    }
+    setAllStatusFilter('active');
+    if (key === 'all') {
+      handleFilterChange('sortBy', 'latest');
+    } else {
+      // 이미 선택된 정렬 칩을 다시 누르면 최신순으로 해제
+      const isSame = activeTab === 'all' && allStatusFilter === 'active' && searchFilter.sortBy === key;
+      handleFilterChange('sortBy', isSame ? 'latest' : key);
+    }
+  }, [handleTabChange, handleFilterChange, activeTab, allStatusFilter, searchFilter.sortBy]);
   // 검색 모드 진입
   const enterSearchMode = useCallback(() => {
     setIsSearchMode(true);
@@ -1460,17 +1480,14 @@ const executeSearch = useCallback((query: string) => {
           </TouchableOpacity>
         </View>
       )}
-      {/* 탭 네비게이션 */}
-      {(() => {
-        const shouldShowMyTab = !!isAuthenticated && !!user;
-        return (
-          <ChallengeTabs
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-            showMyTab={shouldShowMyTab}
-          />
-        );
-      })()}
+      {/* 칩 한 줄: 전체 · HOT · 나의 · 인기순 · 마감임박 · 추천 · 끝난 챌린지 */}
+      <ChallengeTabs
+        activeTab={activeTab}
+        sortBy={searchFilter.sortBy}
+        statusFilter={allStatusFilter}
+        onChipPress={handleChipPress}
+        showMyTab={!!isAuthenticated && !!user}
+      />
       {/* 검색 상태 표시 */}
       {searchFilter.query && (
         <SearchStatus
@@ -1500,16 +1517,6 @@ const executeSearch = useCallback((query: string) => {
         }
         showsVerticalScrollIndicator={false}
       >
-        {/* 검색 및 필터 섹션 - my 탭에서는 숨김 */}
-        <View style={{ display: activeTab !== 'my' ? 'flex' : 'none' }}>
-          <ChallengeFilters
-            searchQuery={searchFilter.query}
-            sortBy={searchFilter.sortBy}
-            onSearchPress={enterSearchMode}
-            onFilterChange={handleFilterChange}
-          />
-        </View>
-
         {/* HOT 탭 - 항상 렌더링하되 숨김 처리로 깜빡임 방지 */}
         <View style={{ display: activeTab === 'hot' ? 'flex' : 'none' }}>
           <HotSection

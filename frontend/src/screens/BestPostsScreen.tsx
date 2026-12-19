@@ -119,7 +119,7 @@ const BestPostsScreen: React.FC = () => {
     text: modernTheme.text.primary,
     textSecondary: modernTheme.text.secondary,
     border: modernTheme.bg.border,
-    primary: isDark ? '#60a5fa' : '#3b82f6',
+    primary: modernTheme.colors.accent,
     iconColor: isDark ? '#FFFFFF' : '#1a1a1a',
   }), [modernTheme, isDark]);
 

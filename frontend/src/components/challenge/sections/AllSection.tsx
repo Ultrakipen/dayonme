@@ -58,44 +58,6 @@ export const AllSection = memo<AllSectionProps>(({
   const showCompletedSortWarning = allStatusFilter === 'completed' && (sortBy === 'ending_soon' || sortBy === 'recommended');
   return (
     <View style={styles.challengesSection}>
-      {/* 상태 칩 한 줄: 진행 중 / 끝난 챌린지 + 내 챌린지 아이콘 */}
-      <View style={styles.statusRow}>
-        {([['active', '진행 중'], ['completed', '끝난 챌린지']] as const).map(([key, label]) => {
-          const selected = allStatusFilter === key;
-          return (
-            <TouchableOpacity
-              key={key}
-              style={[
-                styles.statusChip,
-                {
-                  backgroundColor: selected ? modernTheme.colors.accent : modernTheme.bg.card,
-                  borderColor: selected ? modernTheme.colors.accent : modernTheme.bg.border,
-                },
-              ]}
-              onPress={() => onFilterChange(key)}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              accessibilityLabel={key === 'active' ? '진행 챌린지' : '끝난 챌린지'}
-            >
-              <Text style={[styles.statusChipText, { color: selected ? modernTheme.colors.onAccent : modernTheme.text.secondary }]}>
-                {label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-        {isAuthenticated && (
-          <TouchableOpacity
-            style={[styles.myChallengeIcon, { backgroundColor: modernTheme.bg.card, borderColor: modernTheme.bg.border }]}
-            onPress={onViewMyChallenges}
-            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-            accessibilityLabel="내 챌린지 보기"
-            accessibilityRole="button"
-          >
-            <MaterialCommunityIcons name="account-heart-outline" size={20} color={modernTheme.colors.accentText} />
-          </TouchableOpacity>
-        )}
-      </View>
-
       {showCompletedSortWarning ? (
         <View style={[styles.warningContainer, { backgroundColor: modernTheme.bg.card }]}>
           <MaterialCommunityIcons

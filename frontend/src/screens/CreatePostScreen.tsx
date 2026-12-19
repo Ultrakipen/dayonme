@@ -333,8 +333,8 @@ const CreatePostScreen: React.FC<CreatePostScreenProps> = ({ navigation }) => {
             </HStack>
             
             {selectedEmotions.length > 0 && (
-              <Surface style={{ padding: 12, borderRadius: 12, backgroundColor: isDark ? theme.bg.secondary : '#f3e8ff' }}>
-                <Text style={{ fontSize: FONT_SIZES.bodySmall, color: isDark ? theme.text.primary : '#6b21a8', fontWeight: '500' }}>
+              <Surface style={{ padding: 12, borderRadius: 12, backgroundColor: theme.colors.tint }}>
+                <Text style={{ fontSize: FONT_SIZES.bodySmall, color: theme.text.primary, fontWeight: '500' }}>
                   선택된 감정: {getSelectedEmotionLabel()}
                 </Text>
               </Surface>

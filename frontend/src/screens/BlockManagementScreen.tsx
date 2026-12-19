@@ -391,7 +391,7 @@ const BlockManagementScreen: React.FC = () => {
         overshootRight={false}
         onSwipeableOpen={handleSwipeableOpen}
       >
-        <View style={[styles.userCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border, shadowColor: isDark ? '#000000' : 'rgba(0, 0, 0, 0.08)' }]}>
+        <View style={[styles.userCard, { backgroundColor: theme.bg.card, borderColor: theme.colors.border, shadowColor: isDark ? '#000000' : 'rgba(0, 0, 0, 0.08)' }]}>
           <View style={styles.userInfo}>
             {user.profile_image_url && !imageError ? (
               <Image
@@ -486,7 +486,7 @@ const BlockManagementScreen: React.FC = () => {
         overshootRight={false}
         onSwipeableOpen={handleSwipeableOpen}
       >
-        <View style={[styles.contentCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border, shadowColor: isDark ? '#000000' : 'rgba(0, 0, 0, 0.08)' }]}>
+        <View style={[styles.contentCard, { backgroundColor: theme.bg.card, borderColor: theme.colors.border, shadowColor: isDark ? '#000000' : 'rgba(0, 0, 0, 0.08)' }]}>
           <View style={styles.contentHeader}>
             <View style={styles.contentTypeContainer}>
               <View
@@ -562,7 +562,7 @@ const BlockManagementScreen: React.FC = () => {
   );
 
   const SkeletonItem = () => (
-    <View style={[styles.userCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}>
+    <View style={[styles.userCard, { backgroundColor: theme.bg.card, borderColor: theme.colors.border }]}>
       <View style={styles.userInfo}>
         <View style={[styles.avatar, { backgroundColor: theme.colors.border }]} />
         <View style={styles.userDetails}>
@@ -604,10 +604,10 @@ const BlockManagementScreen: React.FC = () => {
     const statusBadge = getStatusBadge(report.status);
 
     return (
-      <View style={[styles.contentCard, { backgroundColor: theme.colors.card, borderColor: theme.colors.border, shadowColor: isDark ? '#000000' : 'rgba(0, 0, 0, 0.08)' }]}>
+      <View style={[styles.contentCard, { backgroundColor: theme.bg.card, borderColor: theme.colors.border, shadowColor: isDark ? '#000000' : 'rgba(0, 0, 0, 0.08)' }]}>
         <View style={styles.contentHeader}>
           <View style={styles.contentTypeContainer}>
-            <View style={[styles.contentIconContainer, { backgroundColor: '#5856D6' }]}>
+            <View style={[styles.contentIconContainer, { backgroundColor: theme.colors.accent }]}>
               <Icon name="flag" size={moderateScale(18)} color={theme.colors.alwaysWhite || '#FFF'} />
             </View>
             <View style={styles.contentInfo}>
@@ -679,8 +679,8 @@ const BlockManagementScreen: React.FC = () => {
         ios: {
           shadowColor: isDark ? '#000000' : '#000000',
           shadowOffset: { width: 0, height: verticalScale(2) },
-          shadowOpacity: 0.08,
-          shadowRadius: moderateScale(8),
+          shadowOpacity: isDark ? 0 : 0.06,
+          shadowRadius: moderateScale(6),
         },
         android: {
           elevation: 4,
@@ -770,17 +770,17 @@ const BlockManagementScreen: React.FC = () => {
       letterSpacing: -0.2,
     },
     userCard: {
-      borderRadius: moderateScale(16),
+      borderRadius: 18,
       padding: SPACING.md,
       marginBottom: SPACING.sm,
       ...Platform.select({
         ios: {
           shadowOffset: { width: 0, height: verticalScale(2) },
-          shadowOpacity: 0.08,
-          shadowRadius: moderateScale(8),
+          shadowOpacity: isDark ? 0 : 0.06,
+          shadowRadius: moderateScale(6),
         },
         android: {
-          elevation: 2,
+          elevation: isDark ? 0 : 1,
         },
       }),
       borderWidth: 1,
@@ -853,17 +853,17 @@ const BlockManagementScreen: React.FC = () => {
       lineHeight: FONT_SIZES.tiny * 1.4,
     },
     contentCard: {
-      borderRadius: moderateScale(16),
+      borderRadius: 18,
       padding: SPACING.md,
       marginBottom: SPACING.sm,
       ...Platform.select({
         ios: {
           shadowOffset: { width: 0, height: verticalScale(2) },
-          shadowOpacity: 0.08,
-          shadowRadius: moderateScale(8),
+          shadowOpacity: isDark ? 0 : 0.06,
+          shadowRadius: moderateScale(6),
         },
         android: {
-          elevation: 2,
+          elevation: isDark ? 0 : 1,
         },
       }),
       borderWidth: 1,
@@ -889,7 +889,7 @@ const BlockManagementScreen: React.FC = () => {
       alignItems: 'center',
     },
     postIcon: {
-      backgroundColor: '#0095F6',
+      backgroundColor: theme.colors.accent,
     },
     commentIcon: {
       backgroundColor: '#FF9500',
@@ -963,7 +963,7 @@ const BlockManagementScreen: React.FC = () => {
           shadowRadius: moderateScale(4),
         },
         android: {
-          elevation: 2,
+          elevation: isDark ? 0 : 1,
         },
       }),
     },
@@ -1014,10 +1014,10 @@ const BlockManagementScreen: React.FC = () => {
 
   return (
     <SwipeContext.Provider value={{ openSwipeableRef }}>
-      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={theme.colors.background} translucent={false} />
+      <View style={[styles.container, { backgroundColor: theme.bg.primary }]}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={theme.bg.primary} translucent={false} />
 
-        <View style={[styles.header, { backgroundColor: theme.colors.background, borderBottomWidth: 1, borderBottomColor: theme.colors.border }]}>
+        <View style={[styles.header, { backgroundColor: theme.bg.primary, borderBottomWidth: 1, borderBottomColor: theme.colors.border }]}>
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}
