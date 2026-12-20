@@ -3663,7 +3663,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                             onPress={() => navigation.navigate('ProfileEdit' as never)}
                         />
                     )}
-                    {(hasMorePosts && page > 1) || isLoadingMore ? (
+                    {isLoadingMore ? (
                         <View style={{
                             paddingVertical: normalizeSpace(20),
                             alignItems: 'center'

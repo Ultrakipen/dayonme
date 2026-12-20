@@ -4,9 +4,10 @@ import { useModernTheme } from '../../hooks/useModernTheme';
 import { Card } from '../../components/common/Card';
 import encouragementService, { AnonymousEncouragement } from '../../services/api/encouragementService';
 import { FONT_SIZES } from '../../constants';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 export const ReceivedTab: React.FC = () => {
-  const { colors } = useModernTheme();
+  const { colors, theme } = useModernTheme();
   const { width: screenWidth } = useWindowDimensions();
 
   const scale = useMemo(() => {
@@ -111,29 +112,35 @@ export const ReceivedTab: React.FC = () => {
     >
       <Card style={[
         styles.messageCard,
-        !item.is_read && { borderLeftWidth: 3, borderLeftColor: colors.primary }
+        { borderColor: !item.is_read ? theme.colors.accent : colors.border }
       ]}>
         <View style={styles.messageHeader}>
-          <Text style={[styles.messageEmoji]}>💌</Text>
-          <Text style={[styles.messageTime, { color: colors.textSecondary }]}>
-            {formatDate(item.sent_at)}
-          </Text>
+          <View style={[styles.iconCircle, { backgroundColor: colors.tint }]}>
+            <MaterialCommunityIcons name="email-outline" size={18} color={colors.accentText} />
+          </View>
+          <View style={styles.headerRight}>
+            {!item.is_read && (
+              <View style={[styles.unreadBadge, { backgroundColor: theme.colors.accent }]}>
+                <Text style={[styles.unreadText, { color: colors.onAccent }]}>NEW</Text>
+              </View>
+            )}
+            <Text style={[styles.messageTime, { color: colors.textSecondary }]}>
+              {formatDate(item.sent_at)}
+            </Text>
+          </View>
         </View>
         <Text style={[styles.messageText, { color: colors.text }]}>
           {item.message}
         </Text>
-        {!item.is_read && (
-          <View style={[styles.unreadBadge, { backgroundColor: colors.primary }]}>
-            <Text style={[styles.unreadText, { color: colors.onAccent }]}>NEW</Text>
-          </View>
-        )}
       </Card>
     </TouchableOpacity>
   );
 
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
-      <Text style={styles.emptyEmoji}>💭</Text>
+      <View style={[styles.emptyIconCircle, { backgroundColor: colors.tint }]}>
+        <MaterialCommunityIcons name="thought-bubble-outline" size={32} color={colors.accentText} />
+      </View>
       <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
         아직 받은 메시지가 없어요
       </Text>
@@ -147,11 +154,14 @@ export const ReceivedTab: React.FC = () => {
     <View style={styles.container}>
       {unreadCount > 0 && (
         <View style={styles.headerActions}>
-          <Text style={[styles.unreadInfo, { color: colors.primary }]}>
+          <Text style={[styles.unreadInfo, { color: colors.accentText }]}>
             읽지 않은 메시지 {unreadCount}개
           </Text>
-          <TouchableOpacity onPress={handleMarkAllAsRead}>
-            <Text style={[styles.markAllRead, { color: colors.textSecondary }]}>
+          <TouchableOpacity
+            onPress={handleMarkAllAsRead}
+            style={[styles.markAllPill, { backgroundColor: colors.card, borderColor: colors.border }]}
+          >
+            <Text style={[styles.markAllRead, { color: colors.accentText }]}>
               모두 읽음
             </Text>
           </TouchableOpacity>
@@ -167,7 +177,8 @@ export const ReceivedTab: React.FC = () => {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            colors={[colors.primary]}
+            colors={[theme.colors.accent]}
+            tintColor={theme.colors.accent}
           />
         }
         onEndReached={handleLoadMore}
@@ -191,11 +202,19 @@ const createStyles = (scale: number) => StyleSheet.create({
     paddingVertical: 12 * scale,
   },
   unreadInfo: {
-    fontSize: FONT_SIZES.sm * scale,
-    fontWeight: '600',
+    fontSize: Math.max(13, FONT_SIZES.sm * scale),
+    fontWeight: '700',
+  },
+  markAllPill: {
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    borderWidth: 1,
+    justifyContent: 'center',
   },
   markAllRead: {
-    fontSize: FONT_SIZES.sm * scale,
+    fontSize: Math.max(13, FONT_SIZES.sm * scale),
+    fontWeight: '600',
   },
   listContent: {
     padding: 16 * scale,
@@ -203,7 +222,29 @@ const createStyles = (scale: number) => StyleSheet.create({
   },
   messageCard: {
     marginBottom: 12 * scale,
-    position: 'relative',
+    borderRadius: 22,
+    borderWidth: 1,
+    padding: 16,
+  },
+  iconCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  emptyIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
   },
   messageHeader: {
     flexDirection: 'row',
@@ -211,27 +252,20 @@ const createStyles = (scale: number) => StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8 * scale,
   },
-  messageEmoji: {
-    fontSize: 20 * scale,
-  },
   messageTime: {
-    fontSize: FONT_SIZES.xs * scale,
+    fontSize: Math.max(13, FONT_SIZES.xs * scale),
   },
   messageText: {
     fontSize: FONT_SIZES.md * scale,
     lineHeight: 22 * scale,
   },
   unreadBadge: {
-    position: 'absolute',
-    top: 8 * scale,
-    right: 8 * scale,
-    paddingHorizontal: 6 * scale,
-    paddingVertical: 2 * scale,
-    borderRadius: 4 * scale,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
   },
   unreadText: {
-    color: '#fff',
-    fontSize: Math.max(12, 12 * scale),
+    fontSize: 13,
     fontWeight: '700',
   },
   emptyContainer: {
@@ -240,17 +274,13 @@ const createStyles = (scale: number) => StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 60 * scale,
   },
-  emptyEmoji: {
-    fontSize: 48 * scale,
-    marginBottom: 16 * scale,
-  },
   emptyText: {
     fontSize: FONT_SIZES.md * scale,
     fontWeight: '600',
     marginBottom: 8 * scale,
   },
   emptySubtext: {
-    fontSize: FONT_SIZES.sm * scale,
+    fontSize: Math.max(13, FONT_SIZES.sm * scale),
     textAlign: 'center',
   },
 });

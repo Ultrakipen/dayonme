@@ -33,12 +33,15 @@ const SearchMode: React.FC<SearchModeProps> = ({
   onExit,
 }) => {
   const colors = {
-    background: isDark ? '#1A1A2E' : '#FFFFFF',
-    card: isDark ? '#2D2D44' : '#F5F5F5',
-    text: isDark ? '#FFFFFF' : '#1A1A1A',
-    textSecondary: isDark ? '#A0A0A0' : '#666666',
-    primary: '#5566DD',
-    border: isDark ? '#3D3D5C' : '#E0E0E0',
+    background: theme.bg.primary,
+    card: theme.bg.card,
+    text: theme.text.primary,
+    textSecondary: theme.text.secondary,
+    primary: theme.colors.accent,
+    accentText: theme.colors.accentText,
+    onAccent: theme.colors.onAccent,
+    tint: theme.colors.tint,
+    border: theme.bg.border,
   };
 
   return (
@@ -49,11 +52,14 @@ const SearchMode: React.FC<SearchModeProps> = ({
       />
 
       {/* 검색 헤더 */}
-      <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity onPress={onExit} style={styles.backButton}>
+      <View style={styles.header}>
+        <TouchableOpacity
+          onPress={onExit}
+          style={[styles.backButton, { backgroundColor: colors.card, borderColor: colors.border }]}
+        >
           <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
         </TouchableOpacity>
-        <View style={[styles.searchInputContainer, { backgroundColor: colors.card }]}>
+        <View style={[styles.searchInputContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <MaterialCommunityIcons name="magnify" size={20} color={colors.textSecondary} />
           <TextInput
             style={[styles.searchInput, { color: colors.text }]}
@@ -70,7 +76,7 @@ const SearchMode: React.FC<SearchModeProps> = ({
             returnKeyType="search"
           />
           {currentSearchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => onSearchQueryChange('')} style={{ padding: 4 }}>
+            <TouchableOpacity onPress={() => onSearchQueryChange('')} style={styles.clearButton}>
               <MaterialCommunityIcons name="close-circle" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
           )}
@@ -84,7 +90,7 @@ const SearchMode: React.FC<SearchModeProps> = ({
           }}
           style={[styles.searchButton, { backgroundColor: colors.primary }]}
         >
-          <Text style={styles.searchButtonText}>검색</Text>
+          <Text style={[styles.searchButtonText, { color: colors.onAccent }]}>검색</Text>
         </TouchableOpacity>
       </View>
 
@@ -95,16 +101,23 @@ const SearchMode: React.FC<SearchModeProps> = ({
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
             인기 검색어
           </Text>
+          <View style={[styles.popularCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           {POPULAR_SEARCHES.map((item, index) => (
             <TouchableOpacity
               key={`popular-${index}`}
-              style={[styles.popularItem, { backgroundColor: colors.card }]}
+              style={[
+                styles.popularItem,
+                index < POPULAR_SEARCHES.length - 1 && {
+                  borderBottomWidth: 1,
+                  borderBottomColor: colors.border,
+                },
+              ]}
               onPress={() => {
                 onSearchQueryChange(item);
                 onSearch(item);
               }}
             >
-              <Text style={[styles.popularRank, { color: colors.primary }]}>
+              <Text style={[styles.popularRank, { color: colors.accentText }]}>
                 {index + 1}
               </Text>
               <Text style={[styles.popularText, { color: colors.text }]}>
@@ -112,6 +125,7 @@ const SearchMode: React.FC<SearchModeProps> = ({
               </Text>
             </TouchableOpacity>
           ))}
+          </View>
         </View>
 
         {/* 추천 태그 */}
@@ -123,16 +137,13 @@ const SearchMode: React.FC<SearchModeProps> = ({
             {RECOMMENDED_TAGS.map((tag, index) => (
               <TouchableOpacity
                 key={`tag-${index}`}
-                style={[styles.tagButton, {
-                  backgroundColor: isDark ? 'rgba(99,102,241,0.2)' : 'rgba(99,102,241,0.1)',
-                  borderColor: colors.primary,
-                }]}
+                style={[styles.tagButton, { backgroundColor: colors.tint }]}
                 onPress={() => {
                   onSearchQueryChange(tag);
                   onSearch(tag);
                 }}
               >
-                <Text style={[styles.tagText, { color: colors.primary }]}>
+                <Text style={[styles.tagText, { color: colors.accentText }]}>
                   {tag}
                 </Text>
               </TouchableOpacity>
@@ -152,20 +163,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
+    paddingVertical: 8,
   },
   backButton: {
-    padding: 8,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 8,
   },
   searchInputContainer: {
     flex: 1,
+    height: 50,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
+    paddingHorizontal: 16,
+    borderRadius: 25,
+    borderWidth: 1,
   },
   searchInput: {
     flex: 1,
@@ -174,16 +190,24 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     paddingVertical: 0,
   },
+  clearButton: {
+    width: 44,
+    height: 44,
+    marginRight: -12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   searchButton: {
-    marginLeft: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
+    marginLeft: 8,
+    height: 44,
+    paddingHorizontal: 18,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   searchButtonText: {
-    color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   content: {
     flex: 1,
@@ -194,17 +218,21 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   sectionTitle: {
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: '700',
-    marginBottom: 16,
+    marginBottom: 12,
+  },
+  popularCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    overflow: 'hidden',
   },
   popularItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
+    minHeight: 48,
+    paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: 12,
-    marginBottom: 8,
   },
   popularRank: {
     width: 28,
@@ -218,13 +246,14 @@ const styles = StyleSheet.create({
   tagsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 8,
   },
   tagButton: {
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderRadius: 22,
-    borderWidth: 1.5,
+    height: 36,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tagText: {
     fontSize: 14,

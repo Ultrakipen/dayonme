@@ -356,7 +356,8 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       justifyContent: 'center' as const,
       alignItems: 'center' as const,
       paddingHorizontal: spacing(20),
-      paddingVertical: spacing(16),
+      paddingTop: spacing(60),
+      paddingBottom: spacing(16),
       minHeight: screenHeight * 0.9
     },
     card: {

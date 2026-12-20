@@ -1306,15 +1306,18 @@ const executeSearch = useCallback((query: string) => {
           translucent={false}
         />
         {/* 검색 헤더 */}
-        <View style={[styles.searchHeader, { borderBottomColor: theme.bg.border, shadowColor: isDark ? '#000000' : '#000000' }]}>
-          <TouchableOpacity onPress={exitSearchMode} style={styles.backButton}>
+        <View style={styles.searchHeader}>
+          <TouchableOpacity
+            onPress={exitSearchMode}
+            style={[styles.backButton, { backgroundColor: theme.bg.card, borderColor: theme.bg.border }]}
+          >
             <MaterialCommunityIcons
               name="arrow-left"
               size={24}
               color={theme.text.primary}
             />
           </TouchableOpacity>
-          <View style={[styles.searchInputContainer, { backgroundColor: theme.bg.card, shadowColor: isDark ? '#000000' : theme.colors.primary }]}>
+          <View style={[styles.searchInputContainer, { backgroundColor: theme.bg.card, borderColor: theme.bg.border }]}>
             <MaterialCommunityIcons
               name="magnify"
               size={20}
@@ -1352,7 +1355,7 @@ const executeSearch = useCallback((query: string) => {
               {searchHistory.map((item, index) => (
                 <TouchableOpacity
                   key={index}
-                  style={styles.searchHistoryItem}
+                  style={[styles.searchHistoryItem, { backgroundColor: theme.bg.card, borderColor: theme.bg.border }]}
                   onPress={() => {
                     setCurrentSearchQuery(item);
                     executeSearch(item);
@@ -1389,7 +1392,7 @@ const executeSearch = useCallback((query: string) => {
               {['감정 관리', '30일 챌린지', '마음챙김', '습관 형성', '긍정 사고'].map((item, index) => (
                 <TouchableOpacity
                   key={index}
-                  style={styles.popularSearchItem}
+                  style={[styles.popularSearchItem, { backgroundColor: theme.bg.card, borderColor: theme.bg.border }]}
                   onPress={() => {
                     setCurrentSearchQuery(item);
                     executeSearch(item);
@@ -2428,25 +2431,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 40,
-    borderBottomWidth: 0.5,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
+    paddingVertical: 8,
   },
   backButton: {
-    padding: 8,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 8,
   },
   searchInputContainer: {
     flex: 1,
+    height: 50,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 16,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    elevation: 2,
+    paddingHorizontal: 16,
+    borderRadius: 25,
+    borderWidth: 1,
   },
   searchTextInput: {
 flex: 1,
@@ -2458,7 +2461,11 @@ flex: 1,
     letterSpacing: -0.1,
   },
   clearButton: {
-    padding: 4,
+    width: 44,
+    height: 44,
+    marginRight: -12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   searchContent: {
     flex: 1,
@@ -2470,7 +2477,7 @@ flex: 1,
     marginTop: 0,
   },
   searchSectionTitle: {
-fontSize: FONT_SIZES.body,
+fontSize: 15,
     fontWeight: '700',
     marginBottom: 14,
     lineHeight: 21,
@@ -2479,10 +2486,12 @@ fontSize: FONT_SIZES.body,
   searchHistoryItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 13,
+    minHeight: 48,
+    paddingVertical: 10,
     paddingHorizontal: 16,
     marginVertical: 3,
-    borderRadius: 10,
+    borderRadius: 16,
+    borderWidth: 1,
   },
   searchHistoryText: {
 flex: 1,
@@ -2493,15 +2502,21 @@ flex: 1,
     letterSpacing: -0.1,
   },
   removeHistoryButton: {
-    padding: 4,
+    width: 44,
+    height: 44,
+    marginRight: -12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   popularSearchItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 13,
+    minHeight: 48,
+    paddingVertical: 10,
     paddingHorizontal: 16,
     marginVertical: 3,
-    borderRadius: 10,
+    borderRadius: 16,
+    borderWidth: 1,
   },
   popularSearchRank: {
 width: 26,

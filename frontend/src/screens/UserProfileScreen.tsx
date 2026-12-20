@@ -57,21 +57,23 @@ const UserProfileScreen: React.FC = React.memo(() => {
   const { theme, isDark } = useModernTheme();
 
   const colors = useMemo(() => ({
-    background: theme.bg.primary,
-    cardBackground: theme.bg.card,
+    background: theme.colors.background,
+    cardBackground: theme.colors.card,
     text: theme.text.primary,
     textSecondary: theme.text.secondary,
-    border: theme.bg.border,
+    border: theme.colors.border,
     primary: theme.colors.accentText,
   }), [theme, isDark]);
 
   // 테마별 emotion colors
   const emotionColors = useMemo(() => ({
-    primary: isDark ? '#8B7FD5' : '#6B4CE6',
+    primary: theme.colors.accent,
+    accentText: theme.colors.accentText,
+    onAccent: theme.colors.onAccent,
     error: theme.colors.error,
     success: theme.colors.success,
     warning: theme.colors.warning,
-    encouragement: isDark ? '#E57AA3' : '#FF6B9D',
+    encouragement: theme.colors.accent,
   }), [isDark, theme]);
 
   // 🔥 반응형 스케일 (동적)
@@ -87,14 +89,19 @@ const UserProfileScreen: React.FC = React.memo(() => {
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: moderateScale(16),
-      paddingVertical: moderateScale(12),
+      paddingVertical: moderateScale(8),
       paddingTop: moderateScale(48),
-      backgroundColor: theme.bg.card,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.bg.border,
+      backgroundColor: theme.colors.background,
     },
     backButton: {
-      padding: moderateScale(8),
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.card,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     headerTitle: {
       fontSize: moderateScale(17),
@@ -103,7 +110,14 @@ const UserProfileScreen: React.FC = React.memo(() => {
       letterSpacing: -0.3,
     },
     moreButton: {
-      padding: moderateScale(8),
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.card,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
   }), [theme, isDark]);
 
@@ -111,13 +125,13 @@ const UserProfileScreen: React.FC = React.memo(() => {
   const styles = useMemo(() => StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: theme.bg.primary,
+      backgroundColor: theme.colors.background,
     },
     loadingContainer: {
       flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
-      backgroundColor: theme.bg.primary,
+      backgroundColor: theme.colors.background,
     },
     loadingText: {
       marginTop: moderateScale(12),
@@ -130,14 +144,19 @@ const UserProfileScreen: React.FC = React.memo(() => {
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: moderateScale(16),
-      paddingVertical: moderateScale(12),
+      paddingVertical: moderateScale(8),
       paddingTop: moderateScale(48),
-      backgroundColor: theme.bg.card,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.bg.border,
+      backgroundColor: theme.colors.background,
     },
     backButton: {
-      padding: moderateScale(8),
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.card,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     headerTitle: {
       fontSize: moderateScale(17),
@@ -146,21 +165,33 @@ const UserProfileScreen: React.FC = React.memo(() => {
       letterSpacing: -0.3,
     },
     moreButton: {
-      padding: moderateScale(8),
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.card,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     scrollView: {
       flex: 1,
     },
     scrollContent: {
+      paddingTop: 4,
       paddingBottom: moderateScale(24),
     },
     profileInfoContainer: {
-      backgroundColor: theme.bg.card,
+      backgroundColor: theme.colors.card,
+      marginHorizontal: 16,
+      marginTop: 12,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
       paddingVertical: moderateScale(24),
       paddingHorizontal: moderateScale(24),
       alignItems: 'center',
-      borderBottomWidth: moderateScale(8),
-      borderBottomColor: theme.bg.secondary,
+      marginBottom: 12,
     },
     profileImageContainer: {
       marginBottom: moderateScale(16),
@@ -176,9 +207,9 @@ const UserProfileScreen: React.FC = React.memo(() => {
       width: moderateScale(90),
       height: moderateScale(90),
       borderRadius: moderateScale(45),
-      backgroundColor: theme.bg.secondary,
+      backgroundColor: theme.colors.surface,
       borderWidth: moderateScale(3),
-      borderColor: theme.bg.border,
+      borderColor: theme.colors.border,
       justifyContent: 'center',
       alignItems: 'center',
     },
@@ -222,15 +253,11 @@ const UserProfileScreen: React.FC = React.memo(() => {
     actionButton: {
       flexDirection: 'row',
       alignItems: 'center',
+      justifyContent: 'center',
       backgroundColor: emotionColors.primary,
-      paddingVertical: moderateScale(14),
+      height: 52,
       paddingHorizontal: moderateScale(32),
-      borderRadius: moderateScale(12),
-      shadowColor: isDark ? '#000000' : '#000',
-      shadowOffset: { width: 0, height: moderateScale(4) },
-      shadowOpacity: isDark ? 0.1 : 0.2,
-      shadowRadius: moderateScale(8),
-      elevation: 4,
+      borderRadius: 26,
     },
     actionButtonIcon: {
       marginRight: moderateScale(8),
@@ -240,17 +267,20 @@ const UserProfileScreen: React.FC = React.memo(() => {
     },
     actionButtonText: {
       fontSize: moderateScale(15),
-      fontWeight: '600',
-      color: '#FFFFFF',
+      fontWeight: '700',
+      color: theme.colors.onAccent,
       letterSpacing: -0.2,
     },
     privateProfileContainer: {
-      backgroundColor: theme.bg.card,
+      backgroundColor: theme.colors.card,
+      marginHorizontal: 16,
+      marginTop: 12,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
       paddingVertical: moderateScale(80),
       paddingHorizontal: moderateScale(24),
       alignItems: 'center',
-      borderBottomWidth: moderateScale(8),
-      borderBottomColor: theme.bg.secondary,
     },
     privateProfileText: {
       fontSize: moderateScale(16),
@@ -258,10 +288,14 @@ const UserProfileScreen: React.FC = React.memo(() => {
       marginTop: moderateScale(16),
     },
     statsCard: {
-      backgroundColor: theme.bg.card,
+      backgroundColor: theme.colors.card,
+      marginHorizontal: 16,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
       paddingVertical: moderateScale(24),
       paddingHorizontal: moderateScale(20),
-      marginBottom: moderateScale(8),
+      marginBottom: 12,
     },
     sectionTitle: {
       fontSize: moderateScale(17),
@@ -287,20 +321,24 @@ const UserProfileScreen: React.FC = React.memo(() => {
       letterSpacing: -0.5,
     },
     statLabel: {
-      fontSize: Math.max(moderateScale(13), 12),
+      fontSize: Math.max(moderateScale(13), 13),
       color: theme.text.secondary,
       fontWeight: '500',
     },
     statDivider: {
       width: 1,
       height: moderateScale(40),
-      backgroundColor: theme.bg.border,
+      backgroundColor: theme.colors.border,
     },
     emotionCard: {
-      backgroundColor: theme.bg.card,
+      backgroundColor: theme.colors.card,
+      marginHorizontal: 16,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
       paddingVertical: moderateScale(24),
       paddingHorizontal: moderateScale(20),
-      marginBottom: moderateScale(8),
+      marginBottom: 12,
     },
     emotionTagsContainer: {
       flexDirection: 'row',
@@ -327,15 +365,19 @@ const UserProfileScreen: React.FC = React.memo(() => {
       fontWeight: '600',
     },
     emotionCount: {
-      fontSize: Math.max(moderateScale(13), 12),
+      fontSize: Math.max(moderateScale(13), 13),
       color: theme.text.secondary,
       fontWeight: '500',
     },
     postsCard: {
-      backgroundColor: theme.bg.card,
+      backgroundColor: theme.colors.card,
+      marginHorizontal: 16,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
       paddingVertical: moderateScale(24),
       paddingHorizontal: moderateScale(20),
-      marginBottom: moderateScale(8),
+      marginBottom: 12,
     },
     privateText: {
       fontSize: moderateScale(16),
@@ -372,17 +414,17 @@ const UserProfileScreen: React.FC = React.memo(() => {
     postCount: {
       fontSize: moderateScale(14),
       fontWeight: '600',
-      color: emotionColors.primary,
+      color: emotionColors.accentText,
     },
     postsContainer: {
       gap: moderateScale(16),
     },
     postItem: {
-      backgroundColor: theme.bg.secondary,
-      borderRadius: moderateScale(12),
+      backgroundColor: theme.colors.surface,
+      borderRadius: 18,
       padding: moderateScale(14),
       borderWidth: 1,
-      borderColor: theme.bg.border,
+      borderColor: theme.colors.border,
     },
     postHeader: {
       flexDirection: 'row',
@@ -405,13 +447,13 @@ const UserProfileScreen: React.FC = React.memo(() => {
       paddingHorizontal: moderateScale(8),
       borderRadius: moderateScale(12),
       borderWidth: 1,
-      borderColor: theme.bg.border,
+      borderColor: theme.colors.border,
     },
     postEmotionIcon: {
       fontSize: moderateScale(16),
     },
     postEmotionName: {
-      fontSize: Math.max(moderateScale(12), 12),
+      fontSize: Math.max(moderateScale(13), 13),
       fontWeight: '600',
       color: theme.text.secondary,
     },
@@ -419,18 +461,18 @@ const UserProfileScreen: React.FC = React.memo(() => {
       paddingVertical: moderateScale(6),
       paddingHorizontal: moderateScale(12),
       borderRadius: moderateScale(16),
-      borderWidth: 1.5,
+      borderWidth: 1,
     },
     myDayBadge: {
       backgroundColor: theme.colors.tint,
-      borderColor: theme.colors.primary,
+      borderColor: theme.colors.tint,
     },
     comfortBadge: {
-      backgroundColor: isDark ? '#78350F' : '#FEF3C7',
-      borderColor: isDark ? '#FBBF24' : '#F59E0B',
+      backgroundColor: theme.colors.warningBg,
+      borderColor: theme.colors.warningBg,
     },
     postTypeText: {
-      fontSize: Math.max(moderateScale(13), 12),
+      fontSize: Math.max(moderateScale(13), 13),
       fontWeight: '700',
       letterSpacing: -0.2,
     },
@@ -438,10 +480,10 @@ const UserProfileScreen: React.FC = React.memo(() => {
       color: theme.colors.accentText,
     },
     comfortText: {
-      color: isDark ? '#FCD34D' : '#D97706',
+      color: theme.colors.warningText,
     },
     postDate: {
-      fontSize: Math.max(moderateScale(13), 12),
+      fontSize: Math.max(moderateScale(13), 13),
       color: theme.text.secondary,
       fontWeight: '500',
     },
@@ -457,14 +499,14 @@ const UserProfileScreen: React.FC = React.memo(() => {
       height: moderateScale(180),
       borderRadius: moderateScale(8),
       marginBottom: moderateScale(12),
-      backgroundColor: theme.bg.border,
+      backgroundColor: theme.colors.border,
     },
     postStats: {
       flexDirection: 'row',
       gap: moderateScale(16),
       paddingTop: moderateScale(12),
       borderTopWidth: 1,
-      borderTopColor: theme.bg.border,
+      borderTopColor: theme.colors.border,
     },
     postStatItem: {
       flexDirection: 'row',
@@ -472,7 +514,7 @@ const UserProfileScreen: React.FC = React.memo(() => {
       gap: moderateScale(4),
     },
     postStatText: {
-      fontSize: Math.max(moderateScale(13), 12),
+      fontSize: Math.max(moderateScale(13), 13),
       color: theme.text.secondary,
       fontWeight: '500',
     },
@@ -481,11 +523,11 @@ const UserProfileScreen: React.FC = React.memo(() => {
       alignItems: 'center',
       justifyContent: 'center',
       marginTop: moderateScale(16),
-      paddingVertical: moderateScale(12),
-      backgroundColor: theme.bg.secondary,
-      borderRadius: moderateScale(8),
+      height: 44,
+      backgroundColor: theme.colors.surface,
+      borderRadius: 22,
       borderWidth: 1,
-      borderColor: theme.bg.border,
+      borderColor: theme.colors.border,
     },
     showMoreButtonIcon: {
       marginLeft: moderateScale(6),
@@ -493,7 +535,7 @@ const UserProfileScreen: React.FC = React.memo(() => {
     showMoreText: {
       fontSize: moderateScale(14),
       fontWeight: '600',
-      color: emotionColors.primary,
+      color: emotionColors.accentText,
     },
     blockedBanner: {
       backgroundColor: isDark ? '#2D1F1F' : '#FFF3F3',
@@ -516,19 +558,20 @@ const UserProfileScreen: React.FC = React.memo(() => {
     blockedBannerText: {
       fontSize: moderateScale(14),
       fontWeight: '600',
-      color: isDark ? '#FF8A80' : '#D32F2F',
+      color: theme.colors.error,
       letterSpacing: -0.2,
     },
     unblockButton: {
-      paddingVertical: moderateScale(6),
-      paddingHorizontal: moderateScale(14),
-      backgroundColor: isDark ? '#D32F2F' : '#FF3B30',
-      borderRadius: moderateScale(6),
+      height: 36,
+      justifyContent: 'center',
+      paddingHorizontal: moderateScale(16),
+      backgroundColor: isDark ? '#D32F2F' : '#DC2626',
+      borderRadius: 18,
     },
     unblockButtonText: {
-      fontSize: Math.max(moderateScale(13), 12),
+      fontSize: Math.max(moderateScale(13), 13),
       fontWeight: '700',
-      color: '#FFFFFF',
+      color: theme.colors.alwaysWhite,
       letterSpacing: -0.2,
     },
     errorContainer: {
@@ -536,7 +579,7 @@ const UserProfileScreen: React.FC = React.memo(() => {
       justifyContent: 'center',
       alignItems: 'center',
       paddingHorizontal: moderateScale(32),
-      backgroundColor: theme.bg.primary,
+      backgroundColor: theme.colors.background,
     },
     errorTitle: {
       fontSize: moderateScale(20),
@@ -559,23 +602,19 @@ const UserProfileScreen: React.FC = React.memo(() => {
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: emotionColors.primary,
-      paddingVertical: moderateScale(14),
+      height: 52,
+      justifyContent: 'center',
       paddingHorizontal: moderateScale(32),
-      borderRadius: moderateScale(12),
+      borderRadius: 26,
       marginBottom: moderateScale(12),
-      shadowColor: isDark ? '#000000' : '#000',
-      shadowOffset: { width: 0, height: moderateScale(4) },
-      shadowOpacity: isDark ? 0.1 : 0.2,
-      shadowRadius: moderateScale(8),
-      elevation: 4,
     },
     retryButtonIcon: {
       marginRight: moderateScale(8),
     },
     retryButtonText: {
       fontSize: moderateScale(16),
-      fontWeight: '600',
-      color: '#FFFFFF',
+      fontWeight: '700',
+      color: theme.colors.onAccent,
       letterSpacing: -0.3,
     },
     backButtonError: {
@@ -836,7 +875,9 @@ const UserProfileScreen: React.FC = React.memo(() => {
     if (!showProfile) {
       return (
         <View style={styles.privateProfileContainer}>
-          <Icon name="lock-closed" size={48} color={theme.text.secondary} />
+          <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: theme.colors.tint, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="lock-closed" size={30} color={theme.colors.accentText} />
+          </View>
           <RNText style={styles.privateProfileText}>
             비공개 프로필입니다
           </RNText>
@@ -909,7 +950,7 @@ const UserProfileScreen: React.FC = React.memo(() => {
             style={[styles.actionButton, styles.encouragementButton]}
             onPress={() => setShowEncouragementModal(true)}
           >
-            <Icon name="heart-outline" size={20} color="#FFFFFF" style={styles.actionButtonIcon} />
+            <Icon name="heart-outline" size={20} color={theme.colors.onAccent} style={styles.actionButtonIcon} />
             <RNText style={styles.actionButtonText}>익명으로 격려하기</RNText>
           </TouchableOpacity>
         </View>
@@ -1168,7 +1209,7 @@ const UserProfileScreen: React.FC = React.memo(() => {
                         );
                       })()
                     ) : (
-                      <RNText style={styles.postEmotionIcon}>💭</RNText>
+                      <MaterialCommunityIcons name="thought-bubble-outline" size={16} color={theme.text.secondary} />
                     )}
                     <RNText style={styles.postEmotionName}>
                       {post.emotions && post.emotions.length > 0 ? post.emotions[0].name : '일상'}
@@ -1208,7 +1249,7 @@ const UserProfileScreen: React.FC = React.memo(() => {
                   </RNText>
                 </View>
                 <View style={styles.postStatItem}>
-                  <Icon name="chatbubble" size={14} color={emotionColors.primary} />
+                  <Icon name="chatbubble" size={14} color={emotionColors.accentText} />
                   <RNText style={styles.postStatText}>
                     {post.comment_count || 0}
                   </RNText>
@@ -1229,7 +1270,7 @@ const UserProfileScreen: React.FC = React.memo(() => {
             <Icon
               name={showAllPosts ? 'chevron-up' : 'chevron-down'}
               size={16}
-              color={emotionColors.primary}
+              color={emotionColors.accentText}
               style={styles.showMoreButtonIcon}
             />
           </TouchableOpacity>
@@ -1243,7 +1284,7 @@ const UserProfileScreen: React.FC = React.memo(() => {
     const loadingStyles = StyleSheet.create({
       container: {
         flex: 1,
-        backgroundColor: theme.bg.primary,
+        backgroundColor: theme.colors.background,
       },
     });
 
@@ -1252,7 +1293,7 @@ const UserProfileScreen: React.FC = React.memo(() => {
         {renderHeader()}
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <RNText style={{ marginTop: moderateScale(16), color: theme.text.secondary }}>
+          <RNText style={{ marginTop: moderateScale(16), color: theme.text.secondary, fontSize: moderateScale(14) }}>
             프로필 로드 중...
           </RNText>
         </View>
@@ -1267,21 +1308,26 @@ const UserProfileScreen: React.FC = React.memo(() => {
     const styles = StyleSheet.create({
       container: {
         flex: 1,
-        backgroundColor: theme.bg.primary,
+        backgroundColor: theme.colors.background,
       },
       header: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingHorizontal: moderateScale(16),
-        paddingVertical: moderateScale(12),
+        paddingVertical: moderateScale(8),
         paddingTop: moderateScale(48),
-        backgroundColor: theme.bg.card,
-        borderBottomWidth: 1,
-        borderBottomColor: theme.bg.border,
+        backgroundColor: theme.colors.background,
       },
       backButton: {
-        padding: moderateScale(8),
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        borderWidth: 1,
+        borderColor: theme.colors.border,
+        backgroundColor: theme.colors.card,
+        alignItems: 'center',
+        justifyContent: 'center',
       },
       headerTitle: {
         fontSize: moderateScale(17),
@@ -1290,14 +1336,21 @@ const UserProfileScreen: React.FC = React.memo(() => {
         letterSpacing: -0.3,
       },
       moreButton: {
-        padding: moderateScale(8),
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        borderWidth: 1,
+        borderColor: theme.colors.border,
+        backgroundColor: theme.colors.card,
+        alignItems: 'center',
+        justifyContent: 'center',
       },
       errorContainer: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: moderateScale(32),
-        backgroundColor: theme.bg.primary,
+        backgroundColor: theme.colors.background,
       },
       errorTitle: {
         fontSize: moderateScale(20),
@@ -1320,23 +1373,19 @@ const UserProfileScreen: React.FC = React.memo(() => {
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: emotionColors.primary,
-        paddingVertical: moderateScale(14),
+        height: 52,
+        justifyContent: 'center',
         paddingHorizontal: moderateScale(32),
-        borderRadius: moderateScale(12),
+        borderRadius: 26,
         marginBottom: moderateScale(12),
-        shadowColor: isDark ? '#000000' : '#000',
-        shadowOffset: { width: 0, height: moderateScale(4) },
-        shadowOpacity: isDark ? 0.1 : 0.2,
-        shadowRadius: moderateScale(8),
-        elevation: 4,
       },
       retryButtonIcon: {
         marginRight: moderateScale(8),
       },
       retryButtonText: {
         fontSize: moderateScale(16),
-        fontWeight: '600',
-        color: '#FFFFFF',
+        fontWeight: '700',
+        color: theme.colors.onAccent,
         letterSpacing: -0.3,
       },
       backButtonError: {
@@ -1363,7 +1412,7 @@ const UserProfileScreen: React.FC = React.memo(() => {
             onPress={loadUserProfile}
             activeOpacity={0.7}
           >
-            <Icon name="refresh" size={moderateScale(20)} color="#FFFFFF" style={styles.retryButtonIcon} />
+            <Icon name="refresh" size={moderateScale(20)} color={theme.colors.onAccent} style={styles.retryButtonIcon} />
             <RNText style={styles.retryButtonText}>다시 시도</RNText>
           </TouchableOpacity>
           <TouchableOpacity
@@ -1386,7 +1435,7 @@ const UserProfileScreen: React.FC = React.memo(() => {
       {isBlocked && (
         <View style={styles.blockedBanner}>
           <View style={styles.blockedBannerContent}>
-            <Icon name="ban" size={moderateScale(20)} color="#FF3B30" style={styles.blockedBannerIcon} />
+            <Icon name="ban" size={moderateScale(20)} color={theme.colors.error} style={styles.blockedBannerIcon} />
             <RNText style={styles.blockedBannerText}>
               이 사용자를 차단했습니다
             </RNText>

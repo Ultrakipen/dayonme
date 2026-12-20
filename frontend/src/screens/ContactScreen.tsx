@@ -120,7 +120,7 @@ const ContactScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
           <View style={[styles.infoBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Icon name="information-circle-outline" size={18 * scale} color={colors.accent} />
             <Text style={[styles.infoText, { color: colors.textSecondary, fontSize: 13 * scale }]}>
-              문의하신 내용은 영업일 기준 1-2일 내에 {user?.email || 'test@example.com'}로 답변 드립니다.
+              {user?.email ? `문의하신 내용은 영업일 기준 1-2일 내에 ${user.email}로 답변 드립니다.` : '문의하신 내용은 영업일 기준 1-2일 내에 답변 드립니다.'}
             </Text>
           </View>
 
