@@ -89,7 +89,7 @@ export const COLORS = {
 
 // ===== 그라디언트 =====
 export const GRADIENTS = {
-  primary: ['#667EEA', '#764BA2'],
+  primary: ['#5566DD', '#4A5AD0'],
   secondary: ['#F093FB', '#F5576C'],
   success: ['#00B894', '#00D9A8'],
   danger: ['#E17055', '#FF8A73'],
@@ -101,7 +101,7 @@ export const GRADIENTS = {
 
 // 챌린지별 그라디언트 팔레트
 export const GRADIENT_PALETTES = [
-  ['#667EEA', '#764BA2'], // 보라-핑크
+  ['#5566DD', '#4A5AD0'], // 보라-핑크
   ['#F093FB', '#F5576C'], // 핑크-레드
   ['#4FACFE', '#00F2FE'], // 파랑-하늘
   ['#43E97B', '#38F9D7'], // 초록-민트

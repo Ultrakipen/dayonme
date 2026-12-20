@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     ...Platform.select({
       ios: {
-        shadowColor: '#6366f1',
+        shadowColor: '#5566DD',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.3,
         shadowRadius: 8,
@@ -649,7 +649,7 @@ const styles = StyleSheet.create({
   sendButton: {
     ...Platform.select({
       ios: {
-        shadowColor: '#6366f1',
+        shadowColor: '#5566DD',
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.35,
         shadowRadius: 10,

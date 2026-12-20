@@ -57,7 +57,7 @@ export const MySection = memo<MySectionProps>(({
  const { user, isAuthenticated } = useAuth();
  const { theme } = useModernTheme();
  const [searchQuery, setSearchQuery] = useState('');
- const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+ const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
  const [showDetailedStats, setShowDetailedStats] = useState(false);
  const [expandedSections, setExpandedSections] = useState({
    urgent: true,

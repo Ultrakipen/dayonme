@@ -703,15 +703,15 @@ const MyPostsScreen: React.FC<MyPostsScreenProps> = ({ navigation }) => {
             <HStack className="items-center mb-1.5">
               <View style={{
                 backgroundColor: isDark
-                  ? (post.type === 'myDay' ? 'rgba(124, 58, 237, 0.2)' : 'rgba(236, 72, 153, 0.2)')
-                  : (post.type === 'myDay' ? '#EDE9FE' : '#FDF2F8'),
+                  ? theme.colors.tint
+                  : theme.colors.tint,
                 paddingHorizontal: scaleSpacing(8),
                 paddingVertical: scaleSpacing(4),
                 borderRadius: scaleSpacing(8),
                 flexDirection: 'row',
                 alignItems: 'center',
                 borderWidth: isDark ? 1 : 0,
-                borderColor: isDark ? (post.type === 'myDay' ? 'rgba(124, 58, 237, 0.4)' : 'rgba(236, 72, 153, 0.4)') : 'transparent'
+                borderColor: isDark ? theme.colors.border : 'transparent'
               }}>
                 <Text style={{
                   fontSize: scaleFontSize(TYPOGRAPHY.body - 1),
@@ -722,9 +722,7 @@ const MyPostsScreen: React.FC<MyPostsScreenProps> = ({ navigation }) => {
                 <Text style={{
                   fontSize: scaleFontSize(TYPOGRAPHY.body - 1),
                   fontWeight: '700',
-                  color: post.type === 'myDay'
-                    ? theme.colors.accentText
-                    : (isDark ? '#F9A8D4' : '#EC4899')
+                  color: theme.colors.accentText
                 }}>
                   {post.type === 'myDay' ? '나의 하루' : '위로와 공감'}
                 </Text>
@@ -1088,7 +1086,7 @@ const MyPostsScreen: React.FC<MyPostsScreenProps> = ({ navigation }) => {
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: scaleSpacing(12), paddingTop: scaleSpacing(12), paddingBottom: scaleSpacing(20) }}
+        contentContainerStyle={{ paddingHorizontal: scaleSpacing(12), paddingTop: scaleSpacing(12), paddingBottom: scaleSpacing(20) + 80 }}
         onScroll={handleScroll}
         scrollEventThrottle={16}
         windowSize={10}

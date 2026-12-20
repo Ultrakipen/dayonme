@@ -151,7 +151,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
 
     const normalizeFontSize = (size: number) => {
       const normalized = normalize(size, 0.9, 1.1);
-      return Math.max(12, Math.min(normalized, size * 1.2));
+      return Math.max(13, Math.min(normalized, size * 1.2));
     };
 
     const spacing = (size: number) => normalize(size, 0.9, 1.1);
@@ -256,7 +256,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     }
 
     if (formData.password !== formData.confirmPassword) {
-      showAlert.error('오류', '비밀번호가 일치하지 않습니다.');
+      showAlert.error('오류', '비밀번호가 서로 달라요. 다시 확인해 주세요.');
       return;
     }
 
@@ -351,7 +351,8 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
   // 스타일 메모이제이션
   const styles = useMemo(() => ({
     container: {
-      flex: 1
+      flex: 1,
+      backgroundColor: theme.colors.background
     },
     scrollContent: {
       flexGrow: 1,
@@ -362,45 +363,49 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       minHeight: height
     },
     card: {
-      backgroundColor: isDark ? theme.bg.card : 'rgba(255, 255, 255, 0.95)',
-      borderRadius: 32,
-      padding: 36,
+      backgroundColor: theme.bg.card,
+      borderWidth: 1,
+      borderColor: theme.bg.border,
+      borderRadius: 22,
+      padding: 24,
       width: '100%' as const,
       maxWidth: 460,
-      shadowColor: COLORS.black,
-      shadowOffset: { width: 0, height: 20 },
-      shadowOpacity: 0.25,
-      shadowRadius: 30,
-      elevation: 20
+      shadowColor: theme.colors.primary,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: isDark ? 0 : 0.06,
+      shadowRadius: 10,
+      elevation: isDark ? 0 : 1
     },
     themeToggle: {
       position: 'absolute' as const,
       top: insets.top + spacing(8),
       right: spacing(16),
       zIndex: 1000,
-      padding: spacing(8),
-      backgroundColor: 'rgba(255, 255, 255, 0.2)',
-      borderRadius: spacing(12)
+      width: 44,
+      height: 44,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      backgroundColor: theme.colors.card,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: 22
     },
     backButton: {
       position: 'absolute' as const,
-      top: spacing(50),
-      left: spacing(20),
+      top: insets.top + spacing(8),
+      left: spacing(16),
       zIndex: 10,
-      backgroundColor: 'rgba(255, 255, 255, 0.25)',
-      borderRadius: spacing(16),
-      width: spacing(48),
-      height: spacing(48),
+      backgroundColor: theme.colors.card,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: 22,
+      width: 44,
+      height: 44,
       justifyContent: 'center' as const,
-      alignItems: 'center' as const,
-      shadowColor: COLORS.black,
-      shadowOffset: { width: 0, height: spacing(2) },
-      shadowOpacity: 0.1,
-      shadowRadius: spacing(6),
-      elevation: 4
+      alignItems: 'center' as const
     },
     textInput: {
-      backgroundColor: theme.bg.secondary,
+      backgroundColor: theme.bg.card,
       borderRadius: 16,
       fontSize: FONT_SIZES.h4,
       fontWeight: '600' as const
@@ -409,42 +414,38 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       paddingHorizontal: 24,
       paddingVertical: 20,
       fontSize: FONT_SIZES.h4,
-      color: isDark ? theme.text.primary : '#1a1a1a'
+      color: theme.colors.text.primary
     },
     button: {
-      borderRadius: spacing(16),
-      paddingVertical: spacing(16),
-      minHeight: spacing(54),
-      justifyContent: 'center' as const,
-      shadowColor: isDark ? '#000000' : theme.colors.primary,
-      shadowOffset: { width: 0, height: spacing(6) },
-      shadowOpacity: 0.25,
-      shadowRadius: spacing(12),
-      elevation: 10
+      borderRadius: 26,
+      paddingVertical: spacing(14),
+      minHeight: 52,
+      justifyContent: 'center' as const
     },
     socialButton: {
       flex: 1,
-      borderRadius: spacing(14),
-      paddingVertical: spacing(15),
-      minHeight: spacing(52),
+      borderRadius: 26,
+      paddingVertical: spacing(14),
+      minHeight: 52,
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
       shadowColor: COLORS.black,
       shadowOffset: { width: 0, height: spacing(3) },
-      shadowOpacity: 0.12,
-      shadowRadius: spacing(8),
-      elevation: 6
+      shadowOpacity: 0,
+      shadowRadius: 0,
+      elevation: 0
     },
     loginLinkContainer: {
       flexDirection: 'row' as const,
       justifyContent: 'center' as const,
       alignItems: 'center' as const,
       paddingVertical: spacing(14),
+      minHeight: 44,
       marginTop: spacing(20)
     },
     loginLinkText: {
-      color: isDark ? theme.text.secondary : COLORS.text.secondary.light,
+      color: theme.colors.text.secondary,
       fontSize: normalizeFontSize(15),
       fontWeight: '600' as const
     },
@@ -466,19 +467,19 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       width: 48,
       height: 12,
       borderRadius: 6,
-      backgroundColor: COLORS.progress.active
+      backgroundColor: theme.colors.accent
     },
     inactiveBar: {
       width: 12,
       height: 12,
       borderRadius: 6,
-      backgroundColor: COLORS.progress.inactive
+      backgroundColor: theme.colors.border
     }
-  }), []);
+  }), [theme]);
 
   // 진행률 표시
   const renderProgressBar = useCallback(() => (
-    <HStack style={progressBarStyles.container}>
+    <HStack style={progressBarStyles.container} accessible accessibilityLabel={`가입 ${step}단계, 총 4단계`}>
       {[1, 2, 3, 4].map((s) => (
         <View
           key={s}
@@ -495,14 +496,14 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
         <Text style={{
           fontSize: normalizeFontSize(26),
           fontWeight: '900',
-          color: isDark ? theme.text.primary : '#1a1a1a',
+          color: theme.colors.text.primary,
           letterSpacing: -0.5
         }}>
           이메일 입력
         </Text>
         <Text style={{
           fontSize: normalizeFontSize(15),
-          color: isDark ? theme.text.secondary : COLORS.text.secondary.light,
+          color: theme.colors.text.secondary,
           fontWeight: '600',
           textAlign: 'center',
           lineHeight: normalizeFontSize(22) * Math.max(1, PixelRatio.getFontScale())
@@ -517,7 +518,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           value={formData.email}
           onChangeText={(value) => updateFormData('email', value)}
           mode="outlined"
-          textColor={isDark ? COLORS.text.dark : COLORS.text.light}
+          textColor={theme.colors.text.primary}
           style={styles.textInput}
           contentStyle={styles.textInputContent}
           outlineStyle={{
@@ -533,11 +534,11 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           theme={{
             colors: {
               primary: theme.colors.primary,
-              onSurfaceVariant: isDark ? theme.text.secondary : COLORS.text.secondary.light,
+              onSurfaceVariant: theme.colors.text.secondary,
               outline: 'transparent'
             },
           }}
-          placeholderTextColor={isDark ? theme.text.tertiary : COLORS.placeholder.light}
+          placeholderTextColor={theme.colors.text.tertiary}
           accessibilityLabel="이메일 주소 입력"
           accessibilityHint="회원가입을 위한 이메일 주소를 입력하세요"
         />
@@ -554,13 +555,13 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           style={[styles.button, {
             marginTop: spacing(8),
             opacity: sendingCode ? 0.7 : 1,
-            backgroundColor: sendingCode ? (isDark ? '#4B4B55' : '#767676') : theme.colors.primary
+            backgroundColor: sendingCode ? theme.colors.tint : theme.colors.primary
           }]}
         >
           <HStack style={{ justifyContent: 'center', alignItems: 'center', gap: spacing(8) }}>
-            {sendingCode && <ActivityIndicator size="small" color={COLORS.white} />}
+            {sendingCode && <ActivityIndicator size="small" color={theme.colors.accentText} />}
             <Text style={{
-              color: sendingCode ? COLORS.white : theme.colors.onAccent,
+              color: sendingCode ? theme.colors.text.secondary : theme.colors.onAccent,
               fontSize: normalizeFontSize(16),
               fontWeight: '700',
               letterSpacing: 0.3
@@ -578,16 +579,16 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
         marginTop: spacing(20),
         marginBottom: spacing(8)
       }}>
-        <View style={{ flex: 1, height: 1, backgroundColor: isDark ? COLORS.border.dark : COLORS.border.light }} />
+        <View style={{ flex: 1, height: 1, backgroundColor: theme.colors.border }} />
         <Text style={{
           paddingHorizontal: spacing(16),
           fontSize: normalizeFontSize(14),
-          color: isDark ? COLORS.text.tertiary.dark : COLORS.text.tertiary.light,
+          color: theme.colors.text.secondary,
           fontWeight: '600'
         }}>
           간편 가입
         </Text>
-        <View style={{ flex: 1, height: 1, backgroundColor: isDark ? COLORS.border.dark : COLORS.border.light }} />
+        <View style={{ flex: 1, height: 1, backgroundColor: theme.colors.border }} />
       </View>
 
       <HStack style={{ gap: spacing(10) }}>
@@ -614,7 +615,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
               justifyContent: 'center',
               alignItems: 'center'
             }}>
-              <Text style={{ fontSize: normalizeFontSize(13), fontWeight: '900', color: COLORS.kakao.background }}>K</Text>
+              <Text style={{ fontSize: 13, fontWeight: '900', color: COLORS.kakao.background }}>K</Text>
             </View>
             <Text style={{
               color: COLORS.kakao.text,
@@ -680,14 +681,14 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           <Text style={{
             fontSize: normalizeFontSize(26),
             fontWeight: '900',
-            color: isDark ? theme.text.primary : '#1a1a1a',
+            color: theme.colors.text.primary,
             letterSpacing: -0.5
           }}>
             인증 코드 입력
           </Text>
           <Text style={{
             fontSize: normalizeFontSize(15),
-            color: isDark ? theme.text.secondary : COLORS.text.secondary.light,
+            color: theme.colors.text.secondary,
             fontWeight: '600',
             textAlign: 'center',
             lineHeight: normalizeFontSize(22) * Math.max(1, PixelRatio.getFontScale())
@@ -709,18 +710,18 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
               key={index}
               style={{
                 flex: 1,
-                maxWidth: 44,
-                minHeight: 40,
-                borderRadius: 8,
+                maxWidth: 48,
+                minHeight: 52,
+                borderRadius: 12,
                 borderWidth: digit ? 2 : 1.5,
-                borderColor: digit ? theme.colors.primary : (isDark ? 'rgba(255,255,255,0.2)' : '#D1D5DB'),
-                backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F9FAFB',
+                borderColor: digit ? theme.colors.primary : (theme.colors.inputBorder),
+                backgroundColor: theme.colors.card,
                 marginHorizontal: 4,
-                shadowColor: digit ? theme.colors.primary : '#000',
+                shadowColor: theme.colors.primary,
                 shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: digit ? 0.15 : 0.05,
+                shadowOpacity: isDark ? 0 : (digit ? 0.12 : 0),
                 shadowRadius: 4,
-                elevation: digit ? 3 : 1,
+                elevation: 0,
               }}
             >
               <RNTextInput
@@ -730,7 +731,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
                   textAlign: 'center',
                   fontSize: 20,
                   fontWeight: '700',
-                  color: isDark ? '#FFFFFF' : '#1F2937',
+                  color: theme.colors.text.primary,
                   padding: 0,
                 }}
                 value={digit}
@@ -767,13 +768,13 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           <View
             style={[styles.button, {
               opacity: loading ? 0.7 : 1,
-              backgroundColor: loading ? (isDark ? '#4B4B55' : '#767676') : theme.colors.primary
+              backgroundColor: loading ? theme.colors.tint : theme.colors.primary
             }]}
           >
             <HStack style={{ justifyContent: 'center', alignItems: 'center', gap: spacing(8) }}>
-              {loading && <ActivityIndicator size="small" color={COLORS.white} />}
+              {loading && <ActivityIndicator size="small" color={theme.colors.accentText} />}
               <Text style={{
-                color: loading ? COLORS.white : theme.colors.onAccent,
+                color: loading ? theme.colors.text.secondary : theme.colors.onAccent,
                 fontSize: normalizeFontSize(16),
                 fontWeight: '700',
                 letterSpacing: 0.3
@@ -789,6 +790,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
             onPress={handleSendCode}
             accessibilityRole="button"
             accessibilityLabel="코드 재전송"
+            style={{ minHeight: 44, justifyContent: 'center' }}
           >
             <Text style={{
               textAlign: 'center',
@@ -811,14 +813,14 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
         <Text style={{
           fontSize: normalizeFontSize(26),
           fontWeight: '900',
-          color: isDark ? theme.text.primary : '#1a1a1a',
+          color: theme.colors.text.primary,
           letterSpacing: -0.5
         }}>
           기본 정보
         </Text>
         <Text style={{
           fontSize: normalizeFontSize(15),
-          color: isDark ? theme.text.secondary : COLORS.text.secondary.light,
+          color: theme.colors.text.secondary,
           fontWeight: '600',
           textAlign: 'center',
           lineHeight: normalizeFontSize(22) * Math.max(1, PixelRatio.getFontScale())
@@ -833,7 +835,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           value={formData.username}
           onChangeText={(value) => updateFormData('username', value)}
           mode="outlined"
-          textColor={isDark ? COLORS.text.dark : COLORS.text.light}
+          textColor={theme.colors.text.primary}
           style={styles.textInput}
           contentStyle={styles.textInputContent}
           outlineStyle={{
@@ -846,11 +848,11 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           theme={{
             colors: {
               primary: theme.colors.primary,
-              onSurfaceVariant: isDark ? theme.text.secondary : COLORS.text.secondary.light,
+              onSurfaceVariant: theme.colors.text.secondary,
               outline: 'transparent'
             },
           }}
-          placeholderTextColor={isDark ? theme.text.tertiary : COLORS.placeholder.light}
+          placeholderTextColor={theme.colors.text.tertiary}
           accessibilityLabel="사용자명 입력"
           accessibilityHint="3자 이상의 사용자명을 입력하세요"
         />
@@ -860,7 +862,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           value={formData.password}
           onChangeText={(value) => updateFormData('password', value)}
           mode="outlined"
-          textColor={isDark ? COLORS.text.dark : COLORS.text.light}
+          textColor={theme.colors.text.primary}
           style={styles.textInput}
           contentStyle={styles.textInputContent}
           outlineStyle={{
@@ -869,19 +871,31 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
             borderColor: formData.password ? theme.colors.primary : theme.colors.inputBorder
           }}
           secureTextEntry={!showPassword}
+          right={
+            <TextInput.Icon
+              icon={showPassword ? 'eye-off-outline' : 'eye-outline'}
+              onPress={() => {
+                setShowPassword(!showPassword);
+                setShowConfirmPassword(!showConfirmPassword);
+              }}
+              size={22}
+              color={theme.colors.text.secondary}
+              accessibilityLabel={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
+            />
+          }
           theme={{
             colors: {
               primary: theme.colors.primary,
-              onSurfaceVariant: isDark ? theme.text.secondary : COLORS.text.secondary.light,
+              onSurfaceVariant: theme.colors.text.secondary,
               outline: 'transparent'
             },
           }}
-          placeholderTextColor={isDark ? theme.text.tertiary : COLORS.placeholder.light}
+          placeholderTextColor={theme.colors.text.tertiary}
           accessibilityLabel="비밀번호 입력"
           accessibilityHint="8자 이상, 대소문자, 숫자, 특수문자 포함"
         />
         <Text style={{
-          color: isDark ? theme.text.tertiary : COLORS.text.tertiary.light,
+          color: theme.colors.text.tertiary,
           fontSize: FONT_SIZES.bodySmall,
           marginTop: -8,
           marginLeft: 8,
@@ -896,7 +910,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           value={formData.confirmPassword}
           onChangeText={(value) => updateFormData('confirmPassword', value)}
           mode="outlined"
-          textColor={isDark ? COLORS.text.dark : COLORS.text.light}
+          textColor={theme.colors.text.primary}
           style={styles.textInput}
           contentStyle={styles.textInputContent}
           outlineStyle={{
@@ -907,69 +921,36 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
               'transparent'
           }}
           secureTextEntry={!showConfirmPassword}
+          right={
+            <TextInput.Icon
+              icon={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'}
+              onPress={() => {
+                setShowPassword(!showPassword);
+                setShowConfirmPassword(!showConfirmPassword);
+              }}
+              size={22}
+              color={theme.colors.text.secondary}
+              accessibilityLabel={showConfirmPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
+            />
+          }
           theme={{
             colors: {
               primary: theme.colors.primary,
-              onSurfaceVariant: isDark ? theme.text.secondary : COLORS.text.secondary.light,
+              onSurfaceVariant: theme.colors.text.secondary,
               outline: 'transparent'
             },
           }}
-          placeholderTextColor={isDark ? theme.text.tertiary : COLORS.placeholder.light}
+          placeholderTextColor={theme.colors.text.tertiary}
           accessibilityLabel="비밀번호 확인 입력"
         />
 
-        {/* 비밀번호 보기 체크박스 */}
-        <Pressable
-          onPress={() => {
-            setShowPassword(!showPassword);
-            setShowConfirmPassword(!showConfirmPassword);
-          }}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            marginTop: 4,
-            marginLeft: 4
-          }}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: showPassword }}
-          accessibilityLabel="비밀번호 보기"
-        >
-          <View style={{
-            width: 22,
-            height: 22,
-            borderRadius: 6,
-            borderWidth: 2,
-            borderColor: showPassword ? theme.colors.primary : (isDark ? '#555' : '#ccc'),
-            backgroundColor: showPassword ? theme.colors.primary : 'transparent',
-            justifyContent: 'center',
-            alignItems: 'center',
-            marginRight: 10
-          }}>
-            {showPassword && (
-              <MaterialCommunityIcons name="check" size={14} color={theme.colors.onAccent} />
-            )}
-          </View>
-          <Text style={{
-            color: isDark ? theme.text.secondary : COLORS.text.secondary.light,
-            fontSize: FONT_SIZES.bodySmall,
-            fontWeight: '600'
-          }}>
-            비밀번호 보기
-          </Text>
-        </Pressable>
         {formData.confirmPassword && formData.password !== formData.confirmPassword && (
-          <Text
-            style={{
-              color: COLORS.error,
-              fontSize: FONT_SIZES.bodyLarge,
-              marginTop: -8,
-              marginLeft: 8,
-              fontWeight: '600'
-            }}
-            accessibilityRole="alert"
-          >
-            비밀번호가 일치하지 않습니다
-          </Text>
+          <HStack style={{ alignItems: 'center', marginTop: -8, marginLeft: 8, gap: 6 }} accessibilityRole="alert">
+            <MaterialCommunityIcons name="alert-circle-outline" size={16} color={COLORS.error} />
+            <Text style={{ color: COLORS.error, fontSize: 13, fontWeight: '600' }}>
+              비밀번호가 서로 달라요. 다시 확인해 주세요
+            </Text>
+          </HStack>
         )}
       </VStack>
 
@@ -1003,14 +984,14 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
         <Text style={{
           fontSize: normalizeFontSize(26),
           fontWeight: '900',
-          color: isDark ? theme.text.primary : '#1a1a1a',
+          color: theme.colors.text.primary,
           letterSpacing: -0.5
         }}>
           거의 다 왔어요!
         </Text>
         <Text style={{
           fontSize: normalizeFontSize(15),
-          color: isDark ? theme.text.secondary : COLORS.text.secondary.light,
+          color: theme.colors.text.secondary,
           fontWeight: '600',
           textAlign: 'center',
           lineHeight: normalizeFontSize(22) * Math.max(1, PixelRatio.getFontScale())
@@ -1024,7 +1005,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
         value={formData.nickname}
         onChangeText={(value) => updateFormData('nickname', value)}
         mode="outlined"
-        textColor={isDark ? COLORS.text.dark : COLORS.text.light}
+        textColor={theme.colors.text.primary}
         style={styles.textInput}
         contentStyle={styles.textInputContent}
         outlineStyle={{
@@ -1036,11 +1017,11 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
         theme={{
           colors: {
             primary: theme.colors.primary,
-            onSurfaceVariant: isDark ? theme.text.secondary : COLORS.text.secondary.light,
+            onSurfaceVariant: theme.colors.text.secondary,
             outline: 'transparent'
           },
         }}
-        placeholderTextColor={isDark ? theme.text.tertiary : COLORS.placeholder.light}
+        placeholderTextColor={theme.colors.text.tertiary}
         accessibilityLabel="닉네임 입력"
         accessibilityHint="선택사항입니다. 나중에 변경할 수 있습니다"
       />
@@ -1056,13 +1037,13 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           <View
             style={[styles.button, {
               opacity: loading ? 0.7 : 1,
-              backgroundColor: loading ? (isDark ? '#4B4B55' : '#767676') : theme.colors.primary
+              backgroundColor: loading ? theme.colors.tint : theme.colors.primary
             }]}
           >
             <HStack style={{ justifyContent: 'center', alignItems: 'center', gap: spacing(8) }}>
-              {loading && <ActivityIndicator size="small" color={COLORS.white} />}
+              {loading && <ActivityIndicator size="small" color={theme.colors.accentText} />}
               <Text style={{
-                color: loading ? COLORS.white : theme.colors.onAccent,
+                color: loading ? theme.colors.text.secondary : theme.colors.onAccent,
                 fontSize: normalizeFontSize(16),
                 fontWeight: '700',
                 letterSpacing: 0.3
@@ -1081,17 +1062,17 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           accessibilityState={{ disabled: loading }}
         >
           <View style={{
-            borderRadius: spacing(16),
-            paddingVertical: spacing(16),
-            minHeight: spacing(54),
+            borderRadius: 26,
+            paddingVertical: spacing(14),
+            minHeight: 52,
             justifyContent: 'center',
-            borderWidth: 2,
-            borderColor: isDark ? theme.bg.border : '#ddd',
-            backgroundColor: theme.bg.secondary,
+            borderWidth: 1,
+            borderColor: theme.colors.border,
+            backgroundColor: theme.colors.tint,
             opacity: loading ? 0.7 : 1
           }}>
             <Text style={{
-              color: isDark ? theme.text.secondary : COLORS.text.secondary.light,
+              color: theme.colors.text.secondary,
               fontSize: normalizeFontSize(16),
               fontWeight: '700',
               textAlign: 'center',
@@ -1109,8 +1090,8 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     <>
       <StatusBar
         barStyle={isDark ? 'light-content' : 'dark-content'}
-        backgroundColor="transparent"
-        translucent
+        backgroundColor={theme.colors.background}
+        translucent={false}
       />
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.container}>
@@ -1124,12 +1105,12 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
             <MaterialCommunityIcons
               name={isDark ? 'weather-sunny' : 'weather-night'}
               size={normalize(24)}
-              color={COLORS.white}
+              color={theme.colors.text.primary}
             />
           </Pressable>
 
           <View
-            style={{ flex: 1, backgroundColor: isDark ? COLORS.black : theme.colors.primary }}
+            style={{ flex: 1, backgroundColor: theme.colors.background }}
           >
             <KeyboardAvoidingView
               behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -1147,13 +1128,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
                   accessibilityRole="button"
                   accessibilityLabel={step > 1 ? '이전 단계로' : '뒤로가기'}
                 >
-                  <Text style={{
-                    fontSize: normalizeFontSize(22),
-                    fontWeight: '600',
-                    color: COLORS.white
-                  }}>
-                    ←
-                  </Text>
+                  <MaterialCommunityIcons name="arrow-left" size={24} color={theme.colors.text.primary} />
                 </Pressable>
 
                 <View style={styles.card}>

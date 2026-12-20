@@ -25,13 +25,13 @@ const FAQScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const colors = useMemo(() => ({
-    bg: isDark ? theme.bg.primary : '#FFFFFF',
-    headerBg: isDark ? theme.bg.secondary : '#FFFFFF',
-    card: isDark ? theme.bg.secondary : '#F8F9FA',
-    text: isDark ? theme.colors.text.primary : '#1A1A1A',
-    textSecondary: isDark ? theme.colors.text.secondary : '#666666',
-    border: isDark ? theme.colors.border : '#E5E5E5',
-    accent: theme.colors.primary,
+    bg: theme.bg.primary,
+    headerBg: theme.bg.primary,
+    card: theme.bg.card,
+    text: theme.text.primary,
+    textSecondary: theme.text.secondary,
+    border: theme.bg.border,
+    accent: theme.colors.accent,
   }), [isDark, theme]);
 
   const renderItem = ({ item }: { item: typeof FAQ_DATA[0] }) => {
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   headerTitle: { fontWeight: '700' },
   placeholder: { width: 40 },
   list: { padding: 16 },
-  item: { borderRadius: 12, padding: 16, marginBottom: 10, borderWidth: 1 },
+  item: { borderRadius: 18, padding: 16, marginBottom: 10, borderWidth: 1 },
   questionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   question: { flex: 1, fontWeight: '600', marginRight: 8 },
   answer: { marginTop: 12, paddingTop: 12, borderTopWidth: 1 },

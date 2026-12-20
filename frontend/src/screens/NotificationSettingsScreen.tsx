@@ -51,16 +51,16 @@ const NotificationSettingsScreen: React.FC<NotificationSettingsScreenProps> = ({
 
   // 테마에 따른 색상 설정
   const colors = useMemo(() => ({
-    primary: theme.colors?.primary || theme.colors.primary,
-    text: isDark ? '#FFFFFF' : '#1A1A1A',
-    textSecondary: isDark ? '#E5E5E5' : '#666666',
-    textLight: isDark ? '#B3B3B3' : '#999999',
-    background: isDark ? '#1E1E1E' : '#FFFFFF',
-    surface: isDark ? '#0D0D0D' : '#FAFAFA',
-    border: isDark ? '#2A2A2A' : '#E5E5E5',
-    error: theme.colors?.error || theme.error || '#FF3B30',
+    primary: theme.colors.accent,
+    text: theme.text.primary,
+    textSecondary: theme.text.secondary,
+    textLight: theme.text.tertiary,
+    background: theme.bg.card,
+    surface: theme.bg.primary,
+    border: theme.bg.border,
+    error: theme.colors.error,
     modalOverlay: 'rgba(0, 0, 0, 0.5)',
-    switchThumb: isDark ? '#999999' : '#FFFFFF',
+    switchThumb: isDark ? '#9A9AA8' : '#FFFFFF',
     shadowColor: isDark ? 'transparent' : 'rgba(0, 0, 0, 0.08)',
   }), [theme, isDark]);
 
@@ -372,10 +372,10 @@ const NotificationSettingsScreen: React.FC<NotificationSettingsScreenProps> = ({
       marginLeft: moderateScale(-4),
     },
     headerTitle: {
-      fontSize: FONT_SIZES.h4,
+      fontSize: 22,
       fontWeight: '700',
       letterSpacing: -0.4,
-      lineHeight: FONT_SIZES.h4 * 1.3,
+      lineHeight: 30,
     },
     headerSpacer: {
       width: moderateScale(36),
@@ -388,29 +388,18 @@ const NotificationSettingsScreen: React.FC<NotificationSettingsScreenProps> = ({
       marginTop: moderateScale(4),
     },
     sectionTitle: {
-      fontSize: FONT_SIZES.small,
+      fontSize: 14,
       fontWeight: '700',
-      textTransform: 'uppercase',
-      marginLeft: SPACING.md,
-      marginBottom: moderateScale(10),
-      letterSpacing: 0.5,
+      marginLeft: SPACING.md + 4,
+      marginBottom: moderateScale(8),
       lineHeight: FONT_SIZES.small * 1.3,
     },
     sectionCard: {
       marginHorizontal: SPACING.md,
-      borderRadius: moderateScale(14),
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: colors.border,
       overflow: 'hidden',
-      ...Platform.select({
-        ios: {
-          shadowColor: colors.shadowColor,
-          shadowOffset: { width: 0, height: verticalScale(2) },
-          shadowOpacity: isDark ? 0 : 1,
-          shadowRadius: moderateScale(8),
-        },
-        android: {
-          elevation: isDark ? 0 : 2,
-        },
-      }),
     },
     settingItem: {
       flexDirection: 'row',
@@ -418,7 +407,7 @@ const NotificationSettingsScreen: React.FC<NotificationSettingsScreenProps> = ({
       justifyContent: 'space-between',
       paddingHorizontal: SPACING.md,
       paddingVertical: moderateScale(14),
-      minHeight: moderateScale(54),
+      minHeight: 52,
     },
     settingTitle: {
       fontSize: FONT_SIZES.body,
@@ -492,7 +481,10 @@ const NotificationSettingsScreen: React.FC<NotificationSettingsScreenProps> = ({
             <View
               style={[styles.settingItem, { backgroundColor: colors.background }]}
             >
-              <Text style={[styles.settingTitle, { color: colors.text }]}>{item.title}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                <Icon name={item.icon} size={20} color={theme.colors.accentText} style={{ marginRight: 12 }} />
+                <Text style={[styles.settingTitle, { color: colors.text }]}>{item.title}</Text>
+              </View>
               <Switch
                 value={settings[item.key]}
                 onValueChange={() => toggleSetting(item.key)}

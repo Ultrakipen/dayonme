@@ -6,6 +6,7 @@ import { BadgeCollection } from './BadgeCollection';
 import reviewService from '../../../services/api/reviewService';
 import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 interface Badge {
@@ -84,7 +85,7 @@ export const BadgePreview: React.FC = React.memo(() => {
     <Card accessible={true} accessibilityLabel="나의 배지 섹션">
       <View style={[styles.header, { marginBottom: 16 * scale }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TwemojiImage emoji="🏆" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
+          <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="trophy-outline" size={18 * scale} color={colors.accentText} /></View>
           <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>나의 배지</Text>
         </View>
         <TouchableOpacity

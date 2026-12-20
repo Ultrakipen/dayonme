@@ -119,7 +119,7 @@ const BestPostsScreen: React.FC = () => {
     text: modernTheme.text.primary,
     textSecondary: modernTheme.text.secondary,
     border: modernTheme.bg.border,
-    primary: isDark ? '#60a5fa' : '#3b82f6',
+    primary: modernTheme.colors.accent,
     iconColor: isDark ? '#FFFFFF' : '#1a1a1a',
   }), [modernTheme, isDark]);
 
@@ -460,16 +460,20 @@ const BestPostsScreen: React.FC = () => {
                 ]}
                 onPress={() => handleFilterChange(undefined, sort.key as typeof sortBy)}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={sort.key === 'comments' ? '댓글순' : sort.label}
               >
                 <MaterialCommunityIcons
                   name={sort.icon as any}
-                  size={14}
+                  size={sort.key === 'comments' ? 20 : 14}
                   color={sortBy === sort.key ? colors.primary : colors.textSecondary}
                 />
+                {sort.key !== 'comments' && (
                 <Text style={[
                   styles.sortButtonText,
                   { color: sortBy === sort.key ? colors.primary : colors.textSecondary }
                 ]}>{sort.label}</Text>
+                )}
               </TouchableOpacity>
             ))}
           </View>

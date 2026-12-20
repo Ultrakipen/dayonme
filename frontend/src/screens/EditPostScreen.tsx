@@ -126,7 +126,7 @@ const EditPostScreen: React.FC<EditPostScreenProps> = ({ navigation, route }) =>
         id: emotion.emotion_id,
         label: emotion.name,
         icon: emotion.icon || 'emoticon',
-        color: emotion.color || '#6366f1'
+        color: emotion.color || '#5566DD'
       }));
     }
     return FALLBACK_EMOTION_OPTIONS;
@@ -228,8 +228,8 @@ const EditPostScreen: React.FC<EditPostScreenProps> = ({ navigation, route }) =>
             disabled={content.trim().length < 10 || selectedEmotions.length === 0 || isSubmitting}
             className="px-4 py-2 rounded-lg mr-3"
             style={{
-              backgroundColor: (content.trim().length < 10 || selectedEmotions.length === 0 || isSubmitting) ? theme.bg.border : '#9333ea',
-              shadowColor: isDark ? '#000000' : '#6b46c1',
+              backgroundColor: (content.trim().length < 10 || selectedEmotions.length === 0 || isSubmitting) ? theme.bg.border : theme.colors.accent,
+              shadowColor: '#000000',
               shadowOffset: { width: 0, height: 2 },
               shadowOpacity: isDark ? 0.1 : 0.2,
               shadowRadius: 4,
@@ -310,8 +310,8 @@ const EditPostScreen: React.FC<EditPostScreenProps> = ({ navigation, route }) =>
                 disabled={content.trim().length < 10 || selectedEmotions.length === 0 || isSubmitting}
                 className="px-4 py-2 rounded-lg mr-3"
                 style={{
-                  backgroundColor: (content.trim().length < 10 || selectedEmotions.length === 0 || isSubmitting) ? theme.bg.border : '#9333ea',
-                  shadowColor: isDark ? '#000000' : '#6b46c1',
+                  backgroundColor: (content.trim().length < 10 || selectedEmotions.length === 0 || isSubmitting) ? theme.bg.border : theme.colors.accent,
+                  shadowColor: '#000000',
                   shadowOffset: { width: 0, height: 2 },
                   shadowOpacity: isDark ? 0.1 : 0.2,
                   shadowRadius: 4,

@@ -150,12 +150,9 @@ const styles = StyleSheet.create({
   hotGridContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    marginHorizontal: -6,
   },
   hotGridItem: {
-    width: '48%',
-    marginHorizontal: '1%',
+    width: '100%',
     marginBottom: 12,
   },
   loadMoreButton: {

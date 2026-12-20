@@ -72,7 +72,7 @@ import CustomAlert from '../components/ui/CustomAlert';
 import ImageCarousel from '../components/ImageCarousel';
 import ClickableNickname from '../components/ClickableNickname';
 import ClickableAvatar from '../components/ClickableAvatar';
-import GuestWelcomeBanner from '../components/GuestWelcomeBanner';
+import MoodComposer from '../components/home/MoodComposer';
 import LoginPromptModal from '../components/LoginPromptModal';
 import EmotionLoginPromptModal from '../components/EmotionLoginPromptModal';
 // Refactored hooks and components
@@ -248,7 +248,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
     const dailyMessage = useMemo(() => getDailyMessage(), []);
     const greetingText = useMemo(() => {
         if (!isAuthenticated || !user) {
-            return '감정 여행에 오신 것을 환영합니다 ✨';
+            return '오늘 마음은 어때요?';
         }
         return formatGreetingWithUsername(dailyMessage.greeting, user.nickname || user.username);
     }, [dailyMessage.greeting, user?.nickname, user?.username, isAuthenticated]);
@@ -1147,7 +1147,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                     emotion_id: apiEmotion.emotion_id,
                     label: apiEmotion.name,
                     icon: apiEmotion.icon || localEmotion?.icon || 'emoticon',
-                    color: apiEmotion.color || localEmotion?.color || '#6366f1'
+                    color: apiEmotion.color || localEmotion?.color || '#5566DD'
                 };
             });
 
@@ -1889,7 +1889,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                 nativeID={`post-${post.post_id}`}
                 style={{
                     width: '100%',
-                    paddingHorizontal: 8,
+                    paddingHorizontal: 16,
                     marginBottom: 12
                 }}
                 onLayout={(event: any) => {
@@ -2233,7 +2233,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                         emotion_id: emotion.emotion_id,
                         name: emotion.name,
                         icon: emotion.icon || localEmotion?.icon || '😊',
-                        color: emotion.color || localEmotion?.color || '#6366f1'
+                        color: emotion.color || localEmotion?.color || '#5566DD'
                     };
                 }) || [],
                 image_url: apiPost.image_url,
@@ -2469,7 +2469,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
     }, []);
 
     // WriteMyDay 화면으로 이동하는 함수 (하루 한 번 제한 적용)
-    const navigateToWriteMyDay = useCallback(async () => {
+    const navigateToWriteMyDay = useCallback(async (emotionLabel?: unknown) => {
         // 로딩 중에는 동작하지 않음
         if (isCheckingTodayPost) {
             return;
@@ -2493,7 +2493,12 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
         if (true) {
             // 새 글 작성 가능
             if (navigation) {
-                navigation.navigate('WriteMyDay');
+                // 홈의 기분 선택에서 넘어온 감정 이름이 있으면 글쓰기 화면에서 미리 선택 (onPress 이벤트 객체는 무시)
+                if (typeof emotionLabel === 'string' && emotionLabel) {
+                    navigation.navigate('WriteMyDay', { initialEmotionName: emotionLabel });
+                } else {
+                    navigation.navigate('WriteMyDay');
+                }
             } else {
                 Alert.alert('알림', '네비게이션을 사용할 수 없습니다.');
             }
@@ -2694,6 +2699,9 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
             return null;
         }
 
+        if (myRecentPosts.length === 0) {
+            return null;
+        }
         if (myRecentPosts.length === 0) {
             return (
                 <Box 
@@ -3090,8 +3098,8 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
     const MemoizedProfileImage = useMemo(() => (
         <Box
             style={{
-                width: normalizeIcon(48),
-                height: normalizeIcon(48),
+                width: normalizeIcon(40),
+                height: normalizeIcon(40),
                 borderRadius: normalizeSpace(14),
                 backgroundColor: user?.profile_image_url ? 'transparent' : modernTheme.colors.tint,
                 justifyContent: 'center',
@@ -3163,7 +3171,6 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                 extraData={[posts, bookmarkedPosts.size]}
                 keyExtractor={(item) => `post-${item.post_id}-${item.updated_at || item.created_at}`}
                 renderItem={renderFlatListItem}
-                getItemLayout={getItemLayout}
                 style={{ flex: 1, backgroundColor: colors.background }}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{
@@ -3196,21 +3203,10 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                         <Box
                             ref={headerSectionRef}
                         className="mb-1"
-                        style={{
-                            backgroundColor: colors.cardBackground,
-                            borderWidth: isDark ? 0 : 1,
-                            borderColor: isDark ? 'transparent' : '#f1f5f9',
-                            borderRadius: 14,
-                            shadowColor: '#000',
-                            shadowOffset: { width: 0, height: 1 },
-                            shadowOpacity: isDark ? 0.2 : 0.08,
-                            shadowRadius: 8,
-                            elevation: 2,
-                            marginHorizontal: 8
-                        }}
+                        style={{ marginHorizontal: 16 }}
                     >
                         {/* 헤더 영역 - 2행 구조 (인스타그램 스타일 최적화) */}
-                        <VStack className="px-4" style={{ paddingVertical: normalizeSpace(8), gap: normalizeSpace(12) }}>
+                        <VStack style={{ paddingHorizontal: 4, paddingVertical: 2 }}>
                             {/* 1행: 프로필 사진 + 환영 인사말 + 아이콘들 */}
                             <HStack style={{ alignItems: 'center', gap: normalizeSpace(12) }}>
                                 {/* 프로필 사진 (메모이제이션) */}
@@ -3353,80 +3349,21 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                                 </HStack>
                             </HStack>
 
-                            {/* 2행: 응원 메시지 (전체 너비) */}
-                            <Animated.View
-                                style={[
-                                    {
-                                        paddingHorizontal: 14,
-                                        paddingVertical: 5,
-                                        backgroundColor: modernTheme.colors.tint,
-                                        borderRadius: 12,
-                                        borderWidth: 1,
-                                        borderColor: modernTheme.colors.border,
-                                        flexDirection: 'row',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        alignSelf: 'stretch',
-                                    },
-                                    {
-                                        transform: [{ scale: heartPulseAnim }]
-                                    }
-                                ]}
-                            >
-                                <Text style={{
-                                    fontSize: normalize(13, 12, 15),
-                                    color: modernTheme.colors.accentText,
-                                    fontWeight: '500',
-                                    marginRight: 6,
-                                }}>
-                                    💜
-                                </Text>
-                                <Text
-                                    style={{
-                                        fontSize: normalize(13, 12, 15),
-                                        color: modernTheme.colors.accentText,
-                                        fontWeight: '600',
-                                        letterSpacing: -0.1,
-                                        lineHeight: 20,
-                                    }}
-                                    numberOfLines={1}
-                                >
-                                    {hasPostedToday ? '오늘 하루도 수고하셨어요' : encouragementText.replace(/[🌟💪✨🌈💜🌸🍀🌺⭐🎈🌻🦋🌙🎯💎🌊🔆🎪🌿🎨]/g, '').trim()}
-                                </Text>
-                            </Animated.View>
+                            
                         </VStack>
                     </Box>
 
-                    {/* 명언 카드 섹션 */}
-                    <DailyQuoteCard
-                        style={{ marginBottom: 5 }}
-                        onPress={() => navigation.navigate('ProfileEdit' as never)}
-                    />
                     </>
                 ) : null}
 
-                {/* 비로그인 사용자 간단한 헤더 */}
+                {/* 비로그인 사용자 간단한 헤더 (카드 없이 한 줄) */}
                 {!isAuthenticated && (
-                    <Box
-                        className="mb-1"
-                        style={{
-                            backgroundColor: colors.cardBackground,
-                            borderWidth: isDark ? 0 : 1,
-                            borderColor: isDark ? 'transparent' : '#f1f5f9',
-                            borderRadius: 14,
-                            shadowColor: '#000',
-                            shadowOffset: { width: 0, height: 1 },
-                            shadowOpacity: isDark ? 0.2 : 0.08,
-                            shadowRadius: 8,
-                            elevation: 2,
-                            marginHorizontal: 8
-                        }}
-                    >
-                        <HStack style={{ alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: normalizeSpace(16), paddingVertical: normalizeSpace(12) }}>
+                    <Box style={{ marginHorizontal: 16 }}>
+                        <HStack style={{ alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, paddingVertical: 4 }}>
                             <Text
                                 style={{
                                     color: isDark ? '#ffffff' : colors.text,
-                                    fontSize: normalize(14, 12, 16),
+                                    fontSize: normalize(18, 16, 20),
                                     fontWeight: '700',
                                     letterSpacing: -0.3,
                                 }}
@@ -3482,13 +3419,19 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                     </Box>
                 )}
 
-                {/* 비로그인 사용자 환영 배너 */}
-                {!isAuthenticated && (
-                    <GuestWelcomeBanner
-                        onLoginPress={() => navigation.navigate('Auth' as never)}
-                        isDark={isDark}
-                    />
-                )}
+                {/* 기분 선택 → 한 줄 남기기 (비로그인은 로그인 화면으로) */}
+                <MoodComposer
+                    compact={isAuthenticated}
+                    disabled={isAuthenticated && isCheckingTodayPost}
+                    ctaLabel={isAuthenticated && hasPostedToday ? '오늘 기록 확인·수정' : '한 줄 남기기'}
+                    onWrite={(label) => {
+                        if (!isAuthenticated) {
+                            navigation.navigate('Auth' as never);
+                        } else {
+                            navigateToWriteMyDay(label);
+                        }
+                    }}
+                />
 
                 {/* 주간 감정 기록 섹션 - 로그인 사용자만 표시 */}
                 {isAuthenticated && (
@@ -3504,18 +3447,18 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                             testID="emotion-surface"
                             style={{
                                 backgroundColor: colors.cardBackground,
-                                borderWidth: isDark ? 0 : 1,
-                                borderColor: isDark ? 'transparent' : '#f1f5f9',
+                                borderWidth: 1,
+                                borderColor: colors.border,
                                 borderRadius: 14,
                                 shadowColor: '#000',
                                 shadowOffset: { width: 0, height: 1 },
                                 shadowOpacity: isDark ? 0.2 : 0.08,
                                 shadowRadius: 8,
                                 elevation: 2,
-                                marginHorizontal: 8
+                                marginHorizontal: 16
                             }}
                         >
-                            <Box className="px-4 py-1 border-b border-gray-100">
+                            <Box className="px-4">
                                 <HStack className="justify-between items-center">
                                     <HStack className="items-center">
                                         <Text
@@ -3537,10 +3480,10 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                                         <Pressable
                                             onPress={() => setIsEmotionSectionCollapsed(!isEmotionSectionCollapsed)}
                                             style={{
-                                                borderRadius: 22,
+                                                borderRadius: 18,
                                                 backgroundColor: modernTheme.bg.secondary,
-                                                width: 44,
-                                                height: 44,
+                                                width: 36,
+                                                height: 36,
                                                 justifyContent: 'center',
                                                 alignItems: 'center',
                                                 padding: 4
@@ -3559,10 +3502,10 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                                             accessibilityRole="button"
                                             accessibilityLabel="더보기"
                                             style={{
-                                                borderRadius: 22,
+                                                borderRadius: 18,
                                                 backgroundColor: modernTheme.bg.secondary,
-                                                width: 44,
-                                                height: 44,
+                                                width: 36,
+                                                height: 36,
                                                 justifyContent: 'center',
                                                 alignItems: 'center'
                                             }}
@@ -3608,7 +3551,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                                 letterSpacing: -0.3
                             }}
                         >
-                            🌈 누군가의 하루는..
+                            누군가의 하루
                         </Text>
                     </HStack>
                     <HStack className="items-center" style={{ gap: 6, marginLeft: 'auto' }}>
@@ -3713,8 +3656,14 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                         </Box>
                     ) : null
                 }
-                ListFooterComponent={
-                    (hasMorePosts && page > 1) || isLoadingMore ? (
+                ListFooterComponent={<>
+                    {(isAuthenticated || user) && (
+                        <DailyQuoteCard
+                            style={{ marginTop: 8, marginBottom: 5 }}
+                            onPress={() => navigation.navigate('ProfileEdit' as never)}
+                        />
+                    )}
+                    {(hasMorePosts && page > 1) || isLoadingMore ? (
                         <View style={{
                             paddingVertical: normalizeSpace(20),
                             alignItems: 'center'
@@ -3728,8 +3677,8 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                                 더 많은 게시물 불러오는 중...
                             </Text>
                         </View>
-                    ) : null
-                }
+                    ) : null}
+                </>}
             />
 
             {/* Floating Action Buttons */}
@@ -3910,115 +3859,6 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                         </Box>
                     </Surface>
                 </Animated.View>
-            )}
-
-            {/* 커스텀 플로팅 액션 버튼 - 로그인한 사용자만 표시 */}
-            {isAuthenticated && (
-                <TouchableOpacity
-                    activeOpacity={0.8}
-                    disabled={isCheckingTodayPost}
-                    onPress={navigateToWriteMyDay}
-                    onLongPress={() => InteractionManager.runAfterInteractions(() => Alert.alert(
-                        hasPostedToday ? '✅ 오늘 기록 완료!' : '✍️ 오늘 기록하기',
-                        hasPostedToday
-                            ? '오늘의 이야기를 남겼어요!\n\n• 기존 글 수정 가능\n• 내일 또 만나요'
-                            : '오늘의 감정과 순간을 기록해보세요!\n\n• 감정 선택\n• 이야기와 사진 추가\n• 익명 공유 가능',
-                        [{ text: '확인', style: 'default' }]
-                    ))}
-                    style={{
-                        position: 'absolute',
-                        right: normalizeSpace(8),
-                        bottom: normalizeSpace(40),
-                    }}
-                >
-                    <View
-                        style={{
-                            backgroundColor: hasPostedToday ? modernTheme.colors.success : modernTheme.colors.primary,
-                            paddingHorizontal: normalizeSpace(18),
-                            height: normalizeSpace(44),
-                            borderRadius: normalizeSpace(22),
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            shadowColor: isDark ? '#000000' : (hasPostedToday ? modernTheme.colors.success : modernTheme.colors.primary),
-                            shadowOffset: { width: 0, height: 4 },
-                            shadowOpacity: 0.35,
-                            shadowRadius: 10,
-                            elevation: 8,
-                        }}
-                    >
-                        <RNText
-                            maxFontSizeMultiplier={1.3}
-                            style={{
-                                color: modernTheme.colors.onAccent,
-                                fontSize: normalize(15, 13, 16),
-                                fontWeight: '700',
-                                letterSpacing: -0.3,
-                                includeFontPadding: false,
-                            }}
-                        >
-                            {isCheckingTodayPost
-                                ? "확인 중..."
-                                : (hasPostedToday ? "나눔 완료! ✨" : "💕 나의 하루")}
-                        </RNText>
-                    </View>
-                </TouchableOpacity>
-            )}
-
-            {/* 비로그인 사용자 감성적 로그인 유도 버튼 */}
-            {!isAuthenticated && (
-                <TouchableOpacity
-                    activeOpacity={0.8}
-                    onPress={() => navigation.navigate('Auth' as never)}
-                    style={{
-                        position: 'absolute',
-                        right: normalizeSpace(12),
-                        bottom: normalizeSpace(40),
-                    }}
-                >
-                    <View
-                        style={{
-                            backgroundColor: modernTheme.colors.primary,
-                            paddingHorizontal: normalizeSpace(18),
-                            paddingVertical: normalizeSpace(12),
-                            borderRadius: normalizeSpace(16),
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                            shadowColor: isDark ? '#000000' : modernTheme.colors.primary,
-                            shadowOffset: { width: 0, height: 4 },
-                            shadowOpacity: 0.3,
-                            shadowRadius: 12,
-                            elevation: 8,
-                        }}
-                    >
-                        <VStack style={{ alignItems: 'center', gap: 2 }}>
-                            <RNText
-                                style={{
-                                    color: modernTheme.colors.onAccent,
-                                    fontSize: normalize(12, 12, 13),
-                                    fontWeight: '500',
-                                    letterSpacing: -0.1,
-                                    includeFontPadding: false,
-                                }}
-                            >
-                                함께 나누고 싶다면
-                            </RNText>
-                            <HStack style={{ alignItems: 'center', gap: 4 }}>
-                                <RNText
-                                    style={{
-                                        color: modernTheme.colors.onAccent,
-                                        fontSize: normalize(14, 13, 16),
-                                        fontWeight: '700',
-                                        letterSpacing: -0.3,
-                                        includeFontPadding: false,
-                                    }}
-                                >
-                                    시작하기
-                                </RNText>
-                                <MaterialCommunityIcons name="arrow-right" size={16} color={modernTheme.colors.onAccent} />
-                            </HStack>
-                        </VStack>
-                    </View>
-                </TouchableOpacity>
             )}
 
             <ConfirmationModal

@@ -4,6 +4,7 @@ import { Card } from '../../../components/common/Card';
 import { useModernTheme } from '../../../hooks/useModernTheme';
 import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 interface DayData {
@@ -95,21 +96,21 @@ export const EmotionHeatmap: React.FC<Props> = React.memo(({ data, period = 'wee
     <Card accessible={true} accessibilityLabel="활동 캘린더">
       <View style={[styles.header, { marginBottom: 16 * scale }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 * scale }}>
-          <TwemojiImage emoji="📅" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
+          <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="calendar-month-outline" size={18 * scale} color={colors.accentText} /></View>
           <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>활동 캘린더</Text>
         </View>
         <View style={[styles.statsRow, { gap: 12 * scale }]}>
           <View style={styles.statBadge} accessible={true} accessibilityLabel={`총 ${totalRecords}개 기록`}>
             <Text style={[styles.statValue, { color: colors.primary, fontSize: FONT_SIZES.h1 }]}>{totalRecords}</Text>
-            <Text style={[styles.statLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.tiny, marginTop: 2 * scale }]}>기록</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.caption, marginTop: 2 * scale }]}>기록</Text>
           </View>
           <View style={styles.statBadge} accessible={true} accessibilityLabel={`${activeDays}일 활동`}>
             <Text style={[styles.statValue, { color: colors.primary, fontSize: FONT_SIZES.h1 }]}>{activeDays}</Text>
-            <Text style={[styles.statLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.tiny, marginTop: 2 * scale }]}>활동일</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.caption, marginTop: 2 * scale }]}>활동일</Text>
           </View>
           <View style={styles.statBadge} accessible={true} accessibilityLabel={`${streak}일 연속`}>
             <Text style={[styles.statValue, { color: colors.primary, fontSize: FONT_SIZES.h1 }]}>{streak}</Text>
-            <Text style={[styles.statLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.tiny, marginTop: 2 * scale }]}>연속</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.caption, marginTop: 2 * scale }]}>연속</Text>
           </View>
         </View>
       </View>
@@ -118,7 +119,7 @@ export const EmotionHeatmap: React.FC<Props> = React.memo(({ data, period = 'wee
         {period === 'week' && (
           <View style={[styles.weekLabels, { marginBottom: 8 * scale }]}>
             {displayData.map((day, index) => (
-              <Text key={index} style={[styles.weekLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.tiny, width: 40 * scale }]}>
+              <Text key={index} style={[styles.weekLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.caption, width: 40 * scale }]}>
                 {getWeekDay(day.date)}
               </Text>
             ))}
@@ -155,7 +156,7 @@ export const EmotionHeatmap: React.FC<Props> = React.memo(({ data, period = 'wee
       </View>
 
       <View style={[styles.legend, { gap: 8 * scale }]} accessible={true} accessibilityLabel="활동량 범례">
-        <Text style={[styles.legendText, { color: colors.textSecondary, fontSize: FONT_SIZES.tiny }]}>적음</Text>
+        <Text style={[styles.legendText, { color: colors.textSecondary, fontSize: FONT_SIZES.caption }]}>적음</Text>
         <View style={[styles.legendDots, { gap: 4 * scale }]}>
           {[0, 1, 2, 3, 4].map((level) => (
             <View
@@ -164,7 +165,7 @@ export const EmotionHeatmap: React.FC<Props> = React.memo(({ data, period = 'wee
             />
           ))}
         </View>
-        <Text style={[styles.legendText, { color: colors.textSecondary, fontSize: FONT_SIZES.tiny }]}>많음</Text>
+        <Text style={[styles.legendText, { color: colors.textSecondary, fontSize: FONT_SIZES.caption }]}>많음</Text>
       </View>
     </Card>
   );

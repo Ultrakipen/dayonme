@@ -124,7 +124,7 @@ export const useHomeData = ({ isAuthenticated, isConnected, processCommentsWithA
           emotion_id: myDayPost.emotion_id,
           name: typeof myDayPost.emotion_name === 'string' ? myDayPost.emotion_name : '알 수 없음',
           icon: myDayPost.emotion_icon || '😐',
-          color: myDayPost.emotion_color || '#6366f1'
+          color: myDayPost.emotion_color || '#5566DD'
         }] : []),
         comments: []
       }));

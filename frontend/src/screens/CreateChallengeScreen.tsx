@@ -361,6 +361,12 @@ const CreateChallengeScreen = () => {
     }
   };
 
+  // 두 칸에 한 줄로 들어가도록 짧은 표시 (예: 2026.12.20)
+  const formatDateShort = (dateString: string) => {
+    const d = new Date(dateString);
+    if (isNaN(d.getTime())) return dateString;
+    return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+  };
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('ko-KR', {
@@ -476,18 +482,18 @@ const CreateChallengeScreen = () => {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={theme.colors.background} />
+    <View style={[styles.container, { backgroundColor: theme.bg.primary }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={theme.bg.primary} />
 
       {/* Header */}
-      <SafeAreaView style={[styles.header, { backgroundColor: theme.colors.background, borderBottomColor: theme.colors.border }]}>
+      <SafeAreaView style={[styles.header, { backgroundColor: theme.bg.primary, borderBottomColor: theme.colors.border }]}>
         <TouchableOpacity
-          style={[styles.backButton, { backgroundColor: theme.colors.card }]}
+          style={[styles.backButton, { backgroundColor: theme.bg.card, borderColor: theme.colors.border }]}
           onPress={() => navigation.goBack()}
         >
-          <MaterialCommunityIcons name="arrow-left" size={scaleFontSize(24)} color={isDark ? '#ffffff' : '#262626'} />
+          <MaterialCommunityIcons name="arrow-left" size={scaleFontSize(24)} color={theme.text.primary} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: isDark ? '#ffffff' : '#262626' }]}>챌린지 만들기</Text>
+        <Text style={[styles.headerTitle, { color: theme.text.primary }]}>챌린지 만들기</Text>
         <View style={styles.placeholder} />
       </SafeAreaView>
 
@@ -504,50 +510,49 @@ const CreateChallengeScreen = () => {
 
           {/* Title */}
           <View style={styles.section}>
-            <View style={styles.labelWithIcon}>
-              <MaterialCommunityIcons name="trophy" size={scaleFontSize(22)} color={theme.text.secondary} />
-              <Text style={[styles.label, { color: isDark ? '#ffffff' : '#262626' }]}>챌린지 제목 *</Text>
+            <View style={styles.labelRow}>
+              <Text style={[styles.label, { color: theme.text.primary }]}>제목 <Text style={[styles.reqMark, { color: theme.colors.error }]}>*</Text></Text>
+              <Text style={[styles.characterCount, { color: theme.text.secondary }]}>{formData.title.length}/50</Text>
             </View>
             <TextInput
               style={[
                 styles.input,
                 {
-                  backgroundColor: errors.title ? (isDark ? '#2a1a1a' : '#fff5f5') : theme.colors.card,
+                  backgroundColor: errors.title ? theme.colors.warningBg : theme.colors.card,
                   borderColor: theme.colors.border,
-                  color: isDark ? '#ffffff' : '#262626'
+                  color: theme.text.primary
                 },
-                errors.title && styles.inputError
+                errors.title && { borderColor: theme.colors.error }
               ]}
               value={formData.title}
               onChangeText={(text) => setFormData({ ...formData, title: text })}
               placeholder="예: 30일 감정 기록 챌린지"
-              placeholderTextColor={isDark ? '#888888' : '#9CA3AF'}
+              placeholderTextColor={theme.text.tertiary}
               maxLength={50}
             />
-            <Text style={[styles.characterCount, { color: isDark ? '#b3b3b3' : '#8e8e8e' }]}>{formData.title.length}/50</Text>
-            {errors.title && <Text style={styles.errorText}>{errors.title}</Text>}
+            {errors.title && <Text style={[styles.errorText, { color: theme.colors.error }]}>{errors.title}</Text>}
           </View>
 
           {/* Description */}
           <View style={styles.section}>
-            <View style={styles.labelWithIcon}>
-              <MaterialCommunityIcons name="text-box" size={scaleFontSize(22)} color={theme.text.secondary} />
-              <Text style={[styles.label, { color: isDark ? '#ffffff' : '#262626' }]}>챌린지 설명 *</Text>
+            <View style={styles.labelRow}>
+              <Text style={[styles.label, { color: theme.text.primary }]}>설명 <Text style={[styles.reqMark, { color: theme.colors.error }]}>*</Text></Text>
+              <Text style={[styles.characterCount, { color: theme.text.secondary }]}>{formData.description.length}/300</Text>
             </View>
             <TextInput
               style={[
                 styles.textArea,
                 {
-                  backgroundColor: errors.description ? (isDark ? '#2a1a1a' : '#fff5f5') : theme.colors.card,
+                  backgroundColor: errors.description ? theme.colors.warningBg : theme.colors.card,
                   borderColor: theme.colors.border,
-                  color: isDark ? '#ffffff' : '#262626'
+                  color: theme.text.primary
                 },
-                errors.description && styles.inputError
+                errors.description && { borderColor: theme.colors.error }
               ]}
               value={formData.description}
               onChangeText={(text) => setFormData({ ...formData, description: text })}
               placeholder="챌린지의 목적과 규칙을 자세히 설명해주세요"
-              placeholderTextColor={isDark ? '#888888' : '#9CA3AF'}
+              placeholderTextColor={theme.text.tertiary}
               multiline
               scrollEnabled
               textAlignVertical="top"
@@ -556,49 +561,48 @@ const CreateChallengeScreen = () => {
               returnKeyType="default"
               editable={true}
             />
-            <Text style={[styles.characterCount, { color: isDark ? '#b3b3b3' : '#8e8e8e' }]}>{formData.description.length}/300</Text>
-            {errors.description && <Text style={styles.errorText}>{errors.description}</Text>}
+            {errors.description && <Text style={[styles.errorText, { color: theme.colors.error }]}>{errors.description}</Text>}
           </View>
 
           {/* Dates */}
           <View style={styles.section}>
-            <View style={styles.sectionTitleWithIcon}>
-              <MaterialCommunityIcons name="calendar-range" size={scaleFontSize(22)} color={theme.text.secondary} />
-              <Text style={[styles.sectionTitle, { color: isDark ? '#ffffff' : '#262626' }]}>챌린지 기간</Text>
+            <View style={styles.labelRow}>
+              <Text style={[styles.label, { color: theme.text.primary }]}>기간 <Text style={[styles.reqMark, { color: theme.colors.error }]}>*</Text></Text>
+              <View />
             </View>
 
             <View style={styles.dateRow}>
               <View style={styles.dateItem}>
-                <Text style={[styles.dateLabel, { color: isDark ? '#ffffff' : '#262626' }]}>시작일 *</Text>
+                <Text style={[styles.dateLabel, { color: theme.text.secondary }]}>시작일</Text>
                 <TouchableOpacity
-                  style={[styles.dateButton, { backgroundColor: theme.colors.card, borderColor: theme.colors.primary }, errors.start_date && styles.inputError]}
+                  style={[styles.dateButton, { backgroundColor: theme.bg.card, borderColor: theme.colors.border }, errors.start_date && { borderColor: theme.colors.error }]}
                   onPress={() => setShowStartDatePicker(true)}
                 >
                   <MaterialCommunityIcons name="calendar" size={scaleFontSize(18)} color={theme.colors.accentText} />
-                  <Text style={[styles.dateText, { color: isDark ? '#ffffff' : '#262626' }]}>{formatDate(formData.start_date)}</Text>
+                  <Text style={[styles.dateText, { color: theme.text.primary }]}>{formatDateShort(formData.start_date)}</Text>
                 </TouchableOpacity>
-                {errors.start_date && <Text style={styles.errorText}>{errors.start_date}</Text>}
+                {errors.start_date && <Text style={[styles.errorText, { color: theme.colors.error }]}>{errors.start_date}</Text>}
               </View>
 
               <View style={styles.dateItem}>
-                <Text style={[styles.dateLabel, { color: isDark ? '#ffffff' : '#262626' }]}>종료일 *</Text>
+                <Text style={[styles.dateLabel, { color: theme.text.secondary }]}>종료일</Text>
                 <TouchableOpacity
-                  style={[styles.dateButton, { backgroundColor: theme.colors.card, borderColor: theme.colors.primary }, errors.end_date && styles.inputError]}
+                  style={[styles.dateButton, { backgroundColor: theme.bg.card, borderColor: theme.colors.border }, errors.end_date && { borderColor: theme.colors.error }]}
                   onPress={() => setShowEndDatePicker(true)}
                 >
                   <MaterialCommunityIcons name="calendar" size={scaleFontSize(18)} color={theme.colors.accentText} />
-                  <Text style={[styles.dateText, { color: isDark ? '#ffffff' : '#262626' }]}>{formatDate(formData.end_date)}</Text>
+                  <Text style={[styles.dateText, { color: theme.text.primary }]}>{formatDateShort(formData.end_date)}</Text>
                 </TouchableOpacity>
-                {errors.end_date && <Text style={styles.errorText}>{errors.end_date}</Text>}
+                {errors.end_date && <Text style={[styles.errorText, { color: theme.colors.error }]}>{errors.end_date}</Text>}
               </View>
             </View>
           </View>
 
           {/* Tags */}
           <View style={styles.section}>
-            <View style={styles.sectionTitleWithIcon}>
-              <MaterialCommunityIcons name="tag-multiple" size={scaleFontSize(22)} color={theme.text.secondary} />
-              <Text style={[styles.sectionTitle, { color: isDark ? '#ffffff' : '#262626' }]}>태그 (최대 5개)</Text>
+            <View style={styles.labelRow}>
+              <Text style={[styles.label, { color: theme.text.primary }]}>태그</Text>
+              <Text style={[styles.characterCount, { color: theme.text.secondary }]}>최대 5개</Text>
             </View>
 
             <View style={styles.tagInputRow}>
@@ -606,20 +610,20 @@ const CreateChallengeScreen = () => {
                 style={[
                   styles.tagInput,
                   {
-                    backgroundColor: theme.colors.card,
+                    backgroundColor: theme.bg.card,
                     borderColor: theme.colors.border,
-                    color: isDark ? '#ffffff' : '#262626'
+                    color: theme.text.primary
                   }
                 ]}
                 value={currentTag}
                 onChangeText={setCurrentTag}
                 placeholder="태그 입력"
-                placeholderTextColor={isDark ? '#888888' : '#9CA3AF'}
+                placeholderTextColor={theme.text.tertiary}
                 maxLength={15}
                 onSubmitEditing={addTag}
               />
               <TouchableOpacity
-                style={[styles.addTagButton, { backgroundColor: theme.colors.primary }, !currentTag.trim() && styles.addTagButtonDisabled]}
+                style={[styles.addTagButton, { backgroundColor: currentTag.trim() ? theme.colors.primary : theme.colors.tint }]}
                 onPress={addTag}
                 disabled={!currentTag.trim() || (formData.tags?.length || 0) >= 5}
               >
@@ -634,13 +638,13 @@ const CreateChallengeScreen = () => {
             {formData.tags && formData.tags.length > 0 && (
               <View style={styles.tagsContainer}>
                 {formData.tags.map((tag, index) => (
-                  <View key={index} style={[styles.tag, { backgroundColor: theme.colors.primary }]}>
-                    <Text style={[styles.tagText, { color: theme.colors.onAccent }]}>#{tag}</Text>
+                  <View key={index} style={[styles.tag, { backgroundColor: theme.colors.tint }]}>
+                    <Text style={[styles.tagText, { color: theme.colors.accentText }]}>#{tag}</Text>
                     <TouchableOpacity
                       style={styles.removeTagButton}
                       onPress={() => removeTag(tag)}
                     >
-                      <MaterialCommunityIcons name="close" size={scaleFontSize(16)} color={theme.colors.onAccent} />
+                      <MaterialCommunityIcons name="close" size={scaleFontSize(16)} color={theme.colors.accentText} />
                     </TouchableOpacity>
                   </View>
                 ))}
@@ -650,11 +654,11 @@ const CreateChallengeScreen = () => {
 
           {/* Image Upload Section */}
           <View style={styles.section}>
-            <View style={styles.sectionTitleWithIcon}>
-              <MaterialCommunityIcons name="image-multiple" size={scaleFontSize(22)} color={theme.text.secondary} />
-              <Text style={[styles.sectionTitle, { color: isDark ? '#ffffff' : '#262626' }]}>이미지 (최대 3장)</Text>
+            <View style={styles.labelRow}>
+              <Text style={[styles.label, { color: theme.text.primary }]}>이미지</Text>
+              <Text style={[styles.characterCount, { color: theme.text.secondary }]}>최대 3장</Text>
             </View>
-            <Text style={[styles.helperText, { color: isDark ? '#b3b3b3' : '#8e8e8e' }]}>최대 5MB, JPG/PNG/WebP 형식</Text>
+            <Text style={[styles.helperText, { color: theme.text.secondary }]}>최대 5MB, JPG/PNG/WebP 형식</Text>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.imageScrollView}>
               {/* 이미지 미리보기 */}
@@ -682,7 +686,7 @@ const CreateChallengeScreen = () => {
                   onPress={handleSelectImages}
                 >
                   <MaterialCommunityIcons name="plus" size={scaleFontSize(28)} color={theme.colors.accentText} />
-                  <Text style={[styles.addImageText, { color: isDark ? '#ffffff' : '#262626' }]}>
+                  <Text style={[styles.addImageText, { color: theme.text.primary }]}>
                     {imageUris.length === 0 ? '이미지 추가' : `${imageUris.length}/3`}
                   </Text>
                 </TouchableOpacity>
@@ -692,18 +696,17 @@ const CreateChallengeScreen = () => {
 
           {/* Max Participants */}
           <View style={styles.section}>
-            <View style={styles.sectionTitleWithIcon}>
-              <MaterialCommunityIcons name="account-group" size={scaleFontSize(22)} color={theme.text.secondary} />
-              <Text style={[styles.sectionTitle, { color: isDark ? '#ffffff' : '#262626' }]}>참가자 설정</Text>
+            <View style={styles.labelRow}>
+              <Text style={[styles.label, { color: theme.text.primary }]}>최대 참가자 수</Text>
+              <Text style={[styles.characterCount, { color: theme.text.secondary }]}>선택</Text>
             </View>
-            <Text style={[styles.label, { color: isDark ? '#ffffff' : '#262626' }]}>최대 참가자 수 (선택사항)</Text>
             <TextInput
               style={[
                 styles.input,
                 {
-                  backgroundColor: theme.colors.card,
+                  backgroundColor: theme.bg.card,
                   borderColor: theme.colors.border,
-                  color: isDark ? '#ffffff' : '#262626'
+                  color: theme.text.primary
                 }
               ]}
               value={formData.max_participants?.toString() || ''}
@@ -718,29 +721,30 @@ const CreateChallengeScreen = () => {
                 }
               }}
               placeholder="예: 100"
-              placeholderTextColor={isDark ? '#888888' : '#9CA3AF'}
+              placeholderTextColor={theme.text.tertiary}
               keyboardType="number-pad"
             />
-            <Text style={[styles.helperText, { color: isDark ? '#b3b3b3' : '#8e8e8e' }]}>비워두면 참가자 수에 제한이 없습니다</Text>
+            <Text style={[styles.helperText, { color: theme.text.secondary }]}>비워두면 참가자 수에 제한이 없습니다</Text>
           </View>
 
         </View>
       </Animated.ScrollView>
 
       {/* Bottom Buttons */}
-      <View style={[styles.bottomContainer, { backgroundColor: theme.colors.background, borderTopColor: theme.colors.border }]}>
+      <View style={[styles.bottomContainer, { backgroundColor: theme.bg.primary, borderTopColor: theme.colors.border }]}>
         <TouchableOpacity
-          style={[styles.cancelButton, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
+          style={[styles.cancelButton, { backgroundColor: theme.bg.card, borderColor: theme.colors.border }]}
           onPress={() => navigation.goBack()}
           disabled={loading}
         >
-          <Text style={[styles.cancelButtonText, { color: isDark ? '#b3b3b3' : '#8e8e8e' }]}>취소</Text>
+          <Text style={[styles.cancelButtonText, { color: theme.text.secondary }]}>취소</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.createButton, { backgroundColor: theme.colors.primary }, loading && styles.createButtonDisabled]}
           onPress={handleSubmit}
           disabled={loading}
         >
+          {!loading && <MaterialCommunityIcons name="plus" size={scaleFontSize(20)} color={theme.colors.onAccent} />}
           <Text style={[styles.createButtonText, { color: theme.colors.onAccent }]}>
             {loading ? '생성 중...' : '챌린지 만들기'}
           </Text>
@@ -780,7 +784,7 @@ const CreateChallengeScreen = () => {
           activeOpacity={1}
           onPress={() => setAlertConfig(prev => ({ ...prev, visible: false }))}
         >
-          <Animated.View style={[styles.alertBox, { backgroundColor: theme.colors.card }]}>
+          <Animated.View style={[styles.alertBox, { backgroundColor: theme.bg.card }]}>
             <View style={[styles.alertIconContainer, alertConfig.type === 'success' ? styles.successBg : styles.errorBg]}>
               <MaterialCommunityIcons
                 name={alertConfig.type === 'success' ? 'check-circle' : 'alert-circle'}
@@ -788,8 +792,8 @@ const CreateChallengeScreen = () => {
                 color="#fff"
               />
             </View>
-            <Text style={[styles.alertTitle, { color: isDark ? '#ffffff' : '#262626' }]}>{alertConfig.title}</Text>
-            <Text style={[styles.alertMessage, { color: isDark ? '#b3b3b3' : '#8e8e8e' }]}>{alertConfig.message}</Text>
+            <Text style={[styles.alertTitle, { color: theme.text.primary }]}>{alertConfig.title}</Text>
+            <Text style={[styles.alertMessage, { color: theme.text.secondary }]}>{alertConfig.message}</Text>
             <TouchableOpacity
               style={[styles.alertButton, alertConfig.type === 'success' ? styles.successBtn : styles.errorBtn]}
               onPress={() => {
@@ -815,40 +819,50 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(12),
-    borderBottomWidth: 0.5,
+    paddingTop: 12,
+    paddingBottom: 4,
   },
   backButton: {
-    padding: scaleWidth(8),
-    borderRadius: scaleWidth(22),
-    minWidth: scaleWidth(44), // 접근성: 최소 터치 영역 44x44
-    minHeight: scaleWidth(44),
+    borderRadius: 22,
+    borderWidth: 1,
+    width: 44,
+    height: 44,
     justifyContent: 'center',
     alignItems: 'center',
   },
   headerTitle: {
-    fontSize: scaleFontSize(18),
+    fontSize: scaleFontSize(17),
     fontWeight: '700',
     letterSpacing: -0.3,
   },
   placeholder: {
-    width: scaleWidth(40),
+    width: 44,
   },
   scrollView: {
     flex: 1,
   },
   content: {
-    padding: scaleWidth(16),
-    paddingBottom: scaleHeight(100),
+    paddingHorizontal: scaleWidth(20),
+    paddingTop: scaleHeight(8),
+    paddingBottom: 140,
   },
   section: {
-    marginBottom: scaleHeight(24),
+    marginBottom: scaleHeight(20),
+  },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
   },
   label: {
-    fontSize: scaleFontSize(15),
+    fontSize: scaleFontSize(14),
     fontWeight: '700',
-    marginBottom: scaleHeight(8),
     letterSpacing: -0.2,
+  },
+  reqMark: {
+    fontSize: scaleFontSize(14),
+    fontWeight: '700',
   },
   sectionTitle: {
     fontSize: scaleFontSize(16),
@@ -863,34 +877,32 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   input: {
-    borderWidth: 1.5,
-    borderRadius: scaleWidth(12),
-    paddingHorizontal: scaleWidth(14),
-    paddingVertical: scaleHeight(12),
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 0,
     fontSize: scaleFontSize(15),
-    lineHeight: scaleFontSize(20),
-    fontWeight: '600',
-    minHeight: scaleHeight(44),
+    fontWeight: '500',
+    height: 52,
   },
   textArea: {
-    borderWidth: 1.5,
-    borderRadius: scaleWidth(12),
-    paddingHorizontal: scaleWidth(14),
-    paddingVertical: scaleHeight(12),
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     fontSize: scaleFontSize(15),
-    lineHeight: scaleFontSize(20),
-    fontWeight: '600',
-    minHeight: scaleHeight(100),
+    lineHeight: scaleFontSize(21),
+    fontWeight: '500',
+    height: 110,
     textAlignVertical: 'top',
   },
   inputError: {
     borderColor: '#ff3b30',
   },
   characterCount: {
-    fontSize: scaleFontSize(14),
+    fontSize: 13,
     textAlign: 'right',
-    marginTop: scaleHeight(4),
-    fontWeight: '600',
+    fontWeight: '400',
   },
   errorText: {
     fontSize: scaleFontSize(13),
@@ -914,26 +926,22 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
   },
   dateLabel: {
-    fontSize: scaleFontSize(14),
-    fontWeight: '700',
-    marginBottom: scaleHeight(8),
-    letterSpacing: -0.2,
+    fontSize: 13,
+    fontWeight: '400',
+    marginBottom: 6,
   },
   dateButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: scaleWidth(12),
-    paddingVertical: scaleHeight(10),
-    borderWidth: 1.5,
-    borderRadius: scaleWidth(12),
-    gap: scaleWidth(6),
-    minHeight: scaleHeight(52),
-    flex: 1,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderRadius: 16,
+    gap: 8,
+    height: 52,
   },
   dateText: {
-    fontSize: scaleFontSize(13),
-    fontWeight: '700',
-    letterSpacing: -0.2,
+    fontSize: scaleFontSize(15),
+    fontWeight: '500',
     flex: 1,
   },
   tagInputRow: {
@@ -943,22 +951,20 @@ const styles = StyleSheet.create({
   },
   tagInput: {
     flex: 1,
-    borderWidth: 1.5,
-    borderRadius: scaleWidth(12),
-    paddingHorizontal: scaleWidth(14),
-    paddingVertical: scaleHeight(12),
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 0,
     fontSize: scaleFontSize(15),
-    fontWeight: '600',
-    minHeight: scaleHeight(44),
+    fontWeight: '500',
+    height: 52,
   },
   addTagButton: {
-    paddingHorizontal: scaleWidth(14),
-    paddingVertical: scaleHeight(12),
-    backgroundColor: '#007AFF',
-    borderRadius: scaleWidth(12),
+    backgroundColor: '#5566DD',
+    borderRadius: 16,
     borderWidth: 0,
-    minWidth: scaleWidth(44),
-    minHeight: scaleHeight(44),
+    width: 52,
+    height: 52,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -968,23 +974,20 @@ const styles = StyleSheet.create({
   tagsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    marginTop: scaleHeight(12),
-    gap: scaleWidth(8),
+    marginTop: 10,
+    gap: 8,
   },
   tag: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: scaleWidth(12),
-    paddingVertical: scaleHeight(6),
-    backgroundColor: '#E1306C',
-    borderRadius: scaleWidth(16),
-    gap: scaleWidth(6),
-    minHeight: scaleHeight(32),
+    paddingHorizontal: 14,
+    borderRadius: 17,
+    gap: 6,
+    height: 34,
   },
   tagText: {
-    fontSize: scaleFontSize(13),
-    color: '#ffffff',
-    fontWeight: '700',
+    fontSize: scaleFontSize(14),
+    fontWeight: '500',
     letterSpacing: -0.1,
   },
   removeTagButton: {
@@ -996,19 +999,19 @@ const styles = StyleSheet.create({
   },
   bottomContainer: {
     flexDirection: 'row',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(12),
-    borderTopWidth: 0.5,
-    gap: scaleWidth(10),
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 24,
+    borderTopWidth: 1,
+    gap: 10,
   },
   cancelButton: {
     flex: 1,
-    paddingVertical: scaleHeight(12),
-    borderRadius: scaleWidth(12),
+    height: 52,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    minHeight: scaleHeight(48),
   },
   cancelButtonText: {
     fontSize: scaleFontSize(15),
@@ -1017,18 +1020,19 @@ const styles = StyleSheet.create({
   },
   createButton: {
     flex: 2,
-    paddingVertical: scaleHeight(12),
-    backgroundColor: '#007AFF',
-    borderRadius: scaleWidth(12),
+    flexDirection: 'row',
+    gap: 6,
+    height: 52,
+    backgroundColor: '#5566DD',
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: scaleHeight(48),
   },
   createButtonDisabled: {
     backgroundColor: '#ccc',
   },
   createButtonText: {
-    fontSize: scaleFontSize(15),
+    fontSize: scaleFontSize(16),
     fontWeight: '700',
     color: '#ffffff',
     letterSpacing: -0.2,

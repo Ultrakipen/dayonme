@@ -1374,6 +1374,9 @@ const ChallengeDetailScreen = () => {
                     },
                   ]}
                   onPress={() => toggleLike(item.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={likedItems[item.id] ? "공감 취소" : "공감하기"}
+                  accessibilityState={{ selected: !!likedItems[item.id] }}
                 >
                   <MaterialCommunityIcons
                     name={likedItems[item.id] ? "heart" : "heart-outline"}
@@ -1392,7 +1395,7 @@ const ChallengeDetailScreen = () => {
                       { color: theme.text.primary },
                     ]}
                   >
-                    공감 {likeCounts[item.id] > 0 && `${likeCounts[item.id]}`}
+                    {likeCounts[item.id] > 0 ? String(likeCounts[item.id]) : ''}
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -1804,10 +1807,16 @@ const ChallengeDetailScreen = () => {
 
               <View style={styles.commentPreviewStats}>
                 {comment.like_count > 0 && (
-                  <Text style={[styles.statText, { color: theme.text.secondary }]}>♥︎ 공감 {comment.like_count}</Text>
+                  <View style={styles.commentStatItem} accessible accessibilityLabel={`공감 ${comment.like_count}`}>
+                    <MaterialCommunityIcons name="heart-outline" size={scaleSize(14)} color={theme.text.secondary} />
+                    <Text style={[styles.statText, { color: theme.text.secondary }]}>{comment.like_count}</Text>
+                  </View>
                 )}
                 {comment.reply_count > 0 && (
-                  <Text style={[styles.statText, { color: theme.text.secondary }]}>· 💬 답글 {comment.reply_count}</Text>
+                  <View style={styles.commentStatItem} accessible accessibilityLabel={`답글 ${comment.reply_count}`}>
+                    <MaterialCommunityIcons name="comment-outline" size={scaleSize(14)} color={theme.text.secondary} />
+                    <Text style={[styles.statText, { color: theme.text.secondary }]}>{comment.reply_count}</Text>
+                  </View>
                 )}
               </View>
             </TouchableOpacity>
@@ -1817,9 +1826,10 @@ const ChallengeDetailScreen = () => {
         <TouchableOpacity
           style={[styles.addCommentButton, { borderColor: theme.bg.border }]}
           onPress={() => setCommentModalVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="댓글 달기"
         >
-          <MaterialCommunityIcons name="comment-plus-outline" size={scaleSize(20)} color={theme.text.secondary} />
-          <Text style={[styles.addCommentText, { color: theme.text.secondary }]}>댓글 달기</Text>
+          <MaterialCommunityIcons name="comment-plus-outline" size={scaleSize(24)} color={theme.text.secondary} />
         </TouchableOpacity>
       </View>
     );
@@ -2967,65 +2977,64 @@ const ChallengeDetailScreen = () => {
                 opacity: fadeAnim,
                 transform: [{ scale: scaleAnim }],
                 backgroundColor: theme.bg.card,
-                shadowColor: isDark ? '#000000' : '#000000',
-                shadowOpacity: isDark ? 0.1 : 0.15,
+                borderWidth: 1,
+                borderColor: theme.bg.border,
+                shadowColor: '#000000',
+                shadowOpacity: isDark ? 0 : 0.07,
+                elevation: isDark ? 0 : 1,
               },
             ]}
           >
-            {/* 상단 헤더 (상태 배지 + 달성률) */}
+            {/* 상태 알약 + D-일수 + 만든이 */}
             <View style={styles.challengeTopRow}>
-              <View
-                style={[
-                  styles.statusBadge,
-                  {
-                    backgroundColor: getStatusColor(challenge.status),
-                    ...(challenge.status === "completed" && {
-                      shadowColor: isDark ? '#000000' : theme.colors.primary,
-                      shadowOffset: { width: 0, height: 2 },
-                      shadowOpacity: 0.15,
-                      shadowRadius: 4,
-                      elevation: 5,
-                    }),
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.statusText,
-                    challenge.status === "completed" && { fontWeight: "700", color: theme.colors.onAccent },
-                  ]}
-                >
+              <View style={[styles.statusBadge, { backgroundColor: theme.colors.tint }]}>
+                <Text style={[styles.statusText, { color: theme.colors.accentText }]}>
                   {challenge.status === "active"
-                    ? "진행중"
+                    ? "진행 중"
                     : challenge.status === "upcoming"
                     ? "예정"
-                    : "🎉 완료"}
+                    : "완료"}
                 </Text>
               </View>
-              {/* 달성률 표시 */}
-              <View
-                style={[
-                  styles.progressBadge,
-                  {
-                    backgroundColor: isDark
-                      ? "rgba(108, 92, 231, 0.2)"
-                      : "rgba(108, 92, 231, 0.15)",
-                    borderColor: isDark
-                      ? "rgba(108, 92, 231, 0.4)"
-                      : "rgba(108, 92, 231, 0.3)",
-                  },
-                ]}
+              {challenge.status !== "completed" && (() => {
+                const target = new Date(challenge.status === "upcoming" ? challenge.start_date : challenge.end_date);
+                const diff = Math.ceil((target.getTime() - Date.now()) / 86400000);
+                return Number.isFinite(diff) && diff >= 0 ? (
+                  <Text style={[styles.dDayText, { color: theme.text.secondary }]}>
+                    {diff === 0 ? "D-Day" : `D-${diff}`}
+                  </Text>
+                ) : null;
+              })()}
+              <View style={{ flex: 1 }} />
+              <TouchableOpacity
+                style={styles.creatorLine}
+                activeOpacity={0.7}
+                onPress={() => {
+                  if (challenge.creator?.user_id) {
+                    if (!isAuthenticated) {
+                      setGuestPromptConfig({
+                        title: '로그인이 필요해요',
+                        message: '프로필을 보려면 로그인이 필요합니다'
+                      });
+                      setShowGuestPrompt(true);
+                      return;
+                    }
+                    navigation.navigate("UserProfile", {
+                      userId: challenge.creator.user_id,
+                      nickname:
+                        challenge.creator.nickname ||
+                        challenge.creator.username,
+                    });
+                  }
+                }}
               >
-                <MaterialCommunityIcons
-                  name="chart-line"
-                  size={scaleSize(14)}
-                  color={colors.primary}
-                  style={styles.progressIcon}
-                />
-                <Text style={[styles.progressText, { color: colors.primary }]}>
-                  {challenge.progress || 0}% 달성
+                <Text
+                  style={[styles.creatorLineText, { color: theme.text.secondary }]}
+                  numberOfLines={1}
+                >
+                  {`${challenge.creator?.nickname || challenge.creator?.username || ""} 님이 만들었어요`}
                 </Text>
-              </View>
+              </TouchableOpacity>
             </View>
 
             {/* 제목 */}
@@ -3089,181 +3098,90 @@ const ChallengeDetailScreen = () => {
               </View>
             )}
 
-            {/* 챌린지 정보 */}
-            <View style={styles.challengeInfo}>
-              <View style={styles.infoItem}>
-                <MaterialCommunityIcons
-                  name="calendar"
-                  size={18}
-                  color={colors.primary}
-                />
-                <Text
-                  style={[
-                    styles.infoText,
-                    { color: theme.text.primary },
-                  ]}
-                >
-                  {formatDate(challenge.start_date)} -{" "}
-                  {formatDate(challenge.end_date)}
-                </Text>
-              </View>
-
-              <View style={styles.infoItem}>
-                <MaterialCommunityIcons
-                  name="account-group"
-                  size={18}
-                  color={colors.primary}
-                />
-                <Text
-                  style={[
-                    styles.infoText,
-                    { color: theme.text.primary },
-                  ]}
-                >
-                  {challenge.participant_count}명 참여
-                  {challenge.max_participants &&
-                    ` / ${challenge.max_participants}명`}
-                </Text>
-              </View>
-
-              {/* 생성자 정보 - 콤팩트 버전 */}
-              <TouchableOpacity
-                style={styles.compactCreatorInfo}
-                onPress={() => {
-                  if (challenge.creator?.user_id) {
-                    if (!isAuthenticated) {
-                      setGuestPromptConfig({
-                        title: '로그인이 필요해요',
-                        message: '프로필을 보려면 로그인이 필요합니다'
-                      });
-                      setShowGuestPrompt(true);
-                      return;
-                    }
-                    navigation.navigate("UserProfile", {
-                      userId: challenge.creator.user_id,
-                      nickname:
-                        challenge.creator.nickname ||
-                        challenge.creator.username,
-                    });
-                  }
-                }}
-                activeOpacity={0.7}
-              >
-                <View style={styles.compactCreatorAvatar}>
-                  {challenge.creator?.profile_image_url ? (
-                    <Image
-                      source={{ uri: challenge.creator.profile_image_url }}
-                      style={{
-                        width: scaleSize(40),
-                        height: scaleSize(40),
-                        borderRadius: scaleSize(20),
-                      }}
-                      resizeMode="cover"
-                      progressiveRenderingEnabled={true}
-                    />
-                  ) : (
-                    <View
-                      style={[
-                        styles.compactCreatorAvatarPlaceholder,
-                        { backgroundColor: `${colors.primary}15` },
-                      ]}
-                    >
-                      <MaterialCommunityIcons
-                        name="account"
-                        size={scaleSize(22)}
-                        color={colors.primary}
-                      />
-                    </View>
-                  )}
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text
-                    style={[
-                      styles.compactCreatorLabel,
-                      {
-                        color: theme.text.secondary,
-                      },
-                    ]}
-                  >
-                    만든이
-                  </Text>
-                  <Text
-                    style={[
-                      styles.compactCreatorName,
-                      { color: theme.text.primary },
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {challenge.creator?.nickname || challenge.creator?.username}
-                  </Text>
-                </View>
-                <MaterialCommunityIcons
-                  name="chevron-right"
-                  size={scaleSize(18)}
-                  color={theme.text.tertiary}
-                />
-              </TouchableOpacity>
-
-              {/* 좋아요와 댓글 - 강조 버전 */}
-              <View style={styles.enhancedStatsRow}>
-                <TouchableOpacity
-                  style={[
-                    styles.enhancedStatButton,
-                    {
-                      backgroundColor: isDark
-                        ? `${COLORS.danger}15`
-                        : theme.bg.secondary,
-                    },
-                  ]}
-                  onPress={() => toggleLike(challenge.challenge_id)}
-                  activeOpacity={0.7}
-                >
-                  <MaterialCommunityIcons
-                    name="heart"
-                    size={scaleSize(24)}
-                    color="#FF6B6B"
-                  />
-                  <Text
-                    style={[
-                      styles.enhancedStatNumber,
-                      {
-                        color: theme.text.primary,
-                        marginLeft: scaleSize(6),
-                      },
-                    ]}
-                  >
-                    {challenge.like_count || 0}
-                  </Text>
-                </TouchableOpacity>
-
-                <View style={[styles.enhancedStatButton, { backgroundColor: theme.bg.card }]}>
-                  <MaterialCommunityIcons
-                    name="comment-text-outline"
-                    size={scaleSize(24)}
-                    color={theme.colors.accentText}
-                  />
-                  <Text
-                    style={[
-                      styles.enhancedStatNumber,
-                      {
-                        color: theme.text.primary,
-                        marginLeft: scaleSize(6),
-                      },
-                    ]}
-                  >
-                    {challenge.comment_count || 0}
-                  </Text>
-                </View>
-              </View>
+            {/* 기간 */}
+            <View style={styles.periodRow}>
+              <MaterialCommunityIcons
+                name="calendar-blank-outline"
+                size={18}
+                color={theme.text.secondary}
+              />
+              <Text style={[styles.periodText, { color: theme.text.primary }]}>
+                {formatDate(challenge.start_date)} - {formatDate(challenge.end_date)}
+              </Text>
             </View>
+
+            {/* 달성률 (참여 중) */}
+            {challenge.is_participating && (
+              <View style={styles.progressWrap}>
+                <View style={styles.progressLabelRow}>
+                  <Text style={[styles.progressLabel, { color: theme.text.secondary }]}>달성률</Text>
+                  <Text style={[styles.progressLabel, { color: theme.colors.accentText, fontWeight: "700" }]}>
+                    {challenge.progress || 0}%
+                  </Text>
+                </View>
+                <View style={[styles.progressTrack, { backgroundColor: theme.colors.tint }]}>
+                  <View
+                    style={[
+                      styles.progressFill,
+                      {
+                        backgroundColor: theme.colors.accent,
+                        width: `${Math.min(Math.max(Number(challenge.progress) || 0, 0), 100)}%`,
+                      },
+                    ]}
+                  />
+                </View>
+              </View>
+            )}
+
+            {/* 사람·공감·댓글 알약 */}
+            <View style={styles.statPillRow}>
+              <View
+                style={[styles.statPill, { backgroundColor: theme.bg.secondary }]}
+                accessible
+                accessibilityLabel={`참여 ${challenge.participant_count}명${challenge.max_participants ? ` / 최대 ${challenge.max_participants}명` : ''}`}
+              >
+                <MaterialCommunityIcons name="account-group-outline" size={18} color={theme.text.secondary} />
+                <Text style={[styles.statPillText, { color: theme.text.primary }]}>
+                  {challenge.participant_count}
+                  {challenge.max_participants ? ` / ${challenge.max_participants}` : ''}
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={[styles.statPill, { backgroundColor: theme.bg.secondary }]}
+                onPress={() => toggleLike(challenge.challenge_id)}
+                activeOpacity={0.7}
+                accessibilityLabel="공감"
+                accessibilityRole="button"
+              >
+                <MaterialCommunityIcons name="heart-outline" size={18} color={theme.colors.error} />
+                <Text style={[styles.statPillText, { color: theme.text.primary }]}>
+                  {challenge.like_count || 0}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.statPill, { backgroundColor: theme.bg.secondary }]}
+                activeOpacity={0.7}
+                onPress={() => {
+                  setCommentFilter('support');
+                  setCommentModalVisible(true);
+                }}
+                accessibilityLabel="응원댓글 보기"
+                accessibilityRole="button"
+              >
+                <MaterialCommunityIcons name="comment-text-outline" size={18} color={theme.text.secondary} />
+                <Text style={[styles.statPillText, { color: theme.text.primary }]}>
+                  {challenge.comment_count || 0}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          
           </Animated.View>
 
           {/* 액션 버튼들 */}
           <View style={styles.actionButtons}>
-            {/* 완료되거나 종료된 챌린지 메시지 */}
             {(challenge.status === "completed" ||
               isChallengeEnded(challenge.end_date)) ? (
-              <View style={[styles.completedChallengeMessage, { backgroundColor: isDark ? theme.bg.card : "rgba(255, 255, 255, 0.95)" }]}>
+              <View style={[styles.completedChallengeMessage, { backgroundColor: theme.bg.card }]}>
                 <Text style={styles.completedText}>
                   {challenge.status === "completed"
                     ? "🎉 완료된 챌린지입니다"
@@ -3275,97 +3193,48 @@ const ChallengeDetailScreen = () => {
               </View>
             ) : (
               <View style={styles.actionButtonRow}>
-                {/* 감정 나누기/수정 버튼 */}
-                <TouchableOpacity
-                  style={[styles.actionButton, styles.progressButton, { flex: 1, backgroundColor: theme.bg.card, borderColor: theme.bg.border }]}
-                  onPress={handleChallengeParticipation}
-                  accessibilityLabel={hasUserEmotionRecord() ? "감정 수정하기" : "감정 나누기"}
-                  accessibilityRole="button"
-                  accessibilityHint="감정을 기록하거나 수정합니다"
-                >
-                  <MaterialCommunityIcons
-                    name={hasUserEmotionRecord() ? "pencil" : "heart-plus"}
-                    size={scaleSize(20)}
-                    color={colors.primary}
-                  />
-                  <Text
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.75}
-                    style={[styles.actionButtonText, { color: colors.primary, flexShrink: 1 }]}
+                {challenge.is_participating && (
+                  <TouchableOpacity
+                    style={[styles.ctaButton, { flex: 1, backgroundColor: theme.bg.card, borderColor: theme.colors.error, borderWidth: 1.5 }]}
+                    onPress={handleParticipation}
+                    accessibilityLabel="참여 취소하기"
+                    accessibilityRole="button"
+                    accessibilityHint="챌린지 참여를 취소합니다"
                   >
-                    {hasUserEmotionRecord() ? "감정 수정하기" : "감정 나누기"}
-                  </Text>
-                </TouchableOpacity>
-
-                {/* 응원 댓글보기 버튼 */}
-                <TouchableOpacity
-                  style={[styles.commentViewButtonCompact, {
-                    backgroundColor: theme.bg.card,
-                    borderColor: theme.bg.border,
-                    flex: 1
-                  }]}
-                  onPress={() => {
-                    setCommentFilter('support');
-                    setCommentModalVisible(true);
-                  }}
-                  accessibilityLabel="응원댓글 보기"
-                  accessibilityRole="button"
-                  accessibilityHint={`${comments.length}개의 댓글을 확인합니다`}
-                >
-                  <MaterialCommunityIcons
-                    name="comment-text-outline"
-                    size={scaleSize(20)}
-                    color={colors.primary}
-                  />
-                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.commentViewButtonTextCompact, {
-                    color: theme.text.primary,
-                    flexShrink: 1
-                  }]}>
-                    응원댓글
-                  </Text>
-                  <View style={[styles.commentBadgeCompact, { backgroundColor: theme.colors.primary }]}>
-                    <Text style={[styles.commentBadgeText, { color: theme.colors.onAccent }]}>{comments.length}</Text>
-                  </View>
-                </TouchableOpacity>
+                    <MaterialCommunityIcons name="close-circle-outline" size={20} color={theme.colors.error} />
+                    <Text numberOfLines={1} style={[styles.ctaText, { color: theme.colors.error }]}>참여 취소</Text>
+                  </TouchableOpacity>
+                )}
+                {challenge.is_participating ? (
+                  <TouchableOpacity
+                    style={[styles.ctaButton, { flex: 1, backgroundColor: theme.colors.accent }]}
+                    onPress={handleChallengeParticipation}
+                    accessibilityLabel={hasUserEmotionRecord() ? "감정 수정하기" : "감정 나누기"}
+                    accessibilityRole="button"
+                    accessibilityHint="감정을 기록하거나 수정합니다"
+                  >
+                    <MaterialCommunityIcons
+                      name={hasUserEmotionRecord() ? "pencil" : "heart-plus"}
+                      size={20}
+                      color={theme.colors.onAccent}
+                    />
+                    <Text numberOfLines={1} style={[styles.ctaText, { color: theme.colors.onAccent }]}>
+                      {hasUserEmotionRecord() ? "감정 수정하기" : "감정 나누기"}
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    style={[styles.ctaButton, { flex: 1, backgroundColor: theme.colors.accent }]}
+                    onPress={handleParticipation}
+                    accessibilityLabel="참여하기"
+                    accessibilityRole="button"
+                    accessibilityHint="챌린지에 참여합니다"
+                  >
+                    <MaterialCommunityIcons name="plus" size={22} color={theme.colors.onAccent} />
+                    <Text numberOfLines={1} style={[styles.ctaText, { color: theme.colors.onAccent }]}>참여하기</Text>
+                  </TouchableOpacity>
+                )}
               </View>
-            )}
-
-            {/* 참여하기/그만하기 버튼 - 완료되지 않은 챌린지에서만 표시 */}
-            {(() => {
-              const isCompleted = challenge.status === "completed";
-              const isEnded = isChallengeEnded(challenge.end_date);
-              const shouldHideButton = isCompleted || isEnded;
-
-              return !shouldHideButton;
-            })() && (
-              <TouchableOpacity
-                style={[
-                  styles.actionButton,
-                  challenge.is_participating
-                    ? { ...styles.leaveButton, backgroundColor: theme.bg.card, borderColor: '#FF3B30' }
-                    : { ...styles.joinButton, backgroundColor: theme.bg.card, borderColor: colors.primary },
-                ]}
-                onPress={handleParticipation}
-                accessibilityLabel={challenge.is_participating ? "이 챌린지 그만하기" : "참여하기"}
-                accessibilityRole="button"
-                accessibilityHint={challenge.is_participating ? "챌린지 참여를 중단합니다" : "챌린지에 참여합니다"}
-              >
-                <Text
-                  style={[
-                    styles.participationButtonText,
-                    {
-                      color: challenge.is_participating
-                        ? '#FF3B30'
-                        : colors.primary,
-                    },
-                  ]}
-                >
-                  {challenge.is_participating
-                    ? "이 챌린지 그만하기"
-                    : "참여하기"}
-                </Text>
-              </TouchableOpacity>
             )}
 
             {/* 챌린지 3대 기능 버튼 (익명 응원, 감정 리포트, 완주 카드) */}
@@ -4696,81 +4565,69 @@ const ChallengeDetailScreen = () => {
           <SafeAreaView style={[styles.commentModalContainer, {
             backgroundColor: theme.bg.primary
           }]}>
-            {/* 헤더 */}
-            <View style={[styles.commentModalHeader, {
-              borderBottomColor: theme.bg.border
-            }]}>
-              <Text style={[styles.commentModalTitle, {
-                color: theme.text.primary
-              }]}>
-                댓글
+            {/* 헤더: 댓글 N + 원형 닫기 */}
+            <View style={[styles.commentModalHeader, { borderBottomWidth: 0, paddingHorizontal: 20, paddingVertical: 12 }]}>
+              <Text style={[styles.commentModalTitle, { color: theme.text.primary, fontSize: scaleFont(17) }]}>
+                댓글 <Text style={{ color: theme.colors.accentText }}>{comments.length}</Text>
               </Text>
               <TouchableOpacity
                 onPress={() => setCommentModalVisible(false)}
-                style={styles.commentModalCloseButton}
+                style={{
+                  position: 'absolute',
+                  right: 20,
+                  width: 44,
+                  height: 44,
+                  borderRadius: 22,
+                  borderWidth: 1,
+                  borderColor: theme.bg.border,
+                  backgroundColor: theme.bg.card,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="닫기"
               >
-                <MaterialCommunityIcons
-                  name="close"
-                  size={scaleSize(28)}
-                  color={theme.text.primary}
-                />
+                <MaterialCommunityIcons name="close" size={22} color={theme.text.primary} />
               </TouchableOpacity>
             </View>
 
-            {/* 통합 필터 (감정별 + 응원) */}
-            <View style={[styles.commentFilterTabs, {
-              backgroundColor: theme.bg.primary,
-              borderBottomColor: theme.bg.border
-            }]}>
+            {/* 통합 필터 (전체 · 응원 · 감정별) - 색 점 + 라벨 */}
+            <View style={[styles.commentFilterTabs, { backgroundColor: theme.bg.primary, borderBottomWidth: 0, paddingVertical: 8 }]}>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.filterScrollContent}
               >
-                <TouchableOpacity
-                  style={[styles.commentFilterChip, commentFilter === 'all' && styles.commentFilterChipActive]}
-                  onPress={() => setCommentFilter('all')}
-                >
-                  <Text style={[
-                    styles.commentFilterChipText,
-                    { color: theme.text.primary },
-                    commentFilter === 'all' && styles.commentFilterChipTextActive
-                  ]}>
-                    전체
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.commentFilterChip, commentFilter === 'support' && styles.commentFilterChipActive]}
-                  onPress={() => setCommentFilter('support')}
-                >
-                  <Text style={[
-                    styles.commentFilterChipText,
-                    { color: theme.text.primary },
-                    commentFilter === 'support' && styles.commentFilterChipTextActive
-                  ]}>
-                    💪 응원
-                  </Text>
-                </TouchableOpacity>
-                {anonymousEmotions.slice(0, 8).map((emotion) => (
-                  <TouchableOpacity
-                    key={emotion.label}
-                    style={[styles.commentFilterChip, commentFilter === emotion.label && styles.commentFilterChipActive]}
-                    onPress={() => setCommentFilter(emotion.label)}
-                  >
-                    <MaterialCommunityIcons
-                      name={emotion.icon}
-                      size={scaleSize(14)}
-                      color={commentFilter === emotion.label ? '#fff' : emotion.color}
-                    />
-                    <Text style={[
-                      styles.commentFilterChipText,
-                      { color: theme.text.primary, marginLeft: scaleSize(4) },
-                      commentFilter === emotion.label && styles.commentFilterChipTextActive
-                    ]}>
-                      {emotion.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+                {([
+                  { key: 'all', label: '전체', color: '' },
+                  { key: 'support', label: '응원', color: theme.colors.warning },
+                  ...anonymousEmotions.slice(0, 8).map((e: any) => ({ key: e.label, label: e.label, color: e.color })),
+                ] as { key: string; label: string; color: string }[]).map((chip) => {
+                  const active = commentFilter === chip.key;
+                  return (
+                    <TouchableOpacity
+                      key={chip.key}
+                      style={[
+                        styles.commentFilterChip,
+                        {
+                          minHeight: 36,
+                          borderColor: active ? theme.colors.accent : theme.bg.border,
+                          backgroundColor: active ? theme.colors.accent : theme.bg.card,
+                        },
+                      ]}
+                      onPress={() => setCommentFilter(chip.key as any)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                    >
+                      {!!chip.color && (
+                        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: chip.color, marginRight: 6 }} />
+                      )}
+                      <Text style={[styles.commentFilterChipText, { color: active ? theme.colors.onAccent : theme.text.secondary, fontWeight: active ? '700' : '500', fontSize: scaleFont(14) }]}>
+                        {chip.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </ScrollView>
             </View>
 
@@ -4883,11 +4740,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   headerTitle: {
-    fontSize: scaleFont(18),
+    fontSize: 22,
     fontWeight: "700",
     flex: 1,
-    textAlign: "center",
-    lineHeight: scaleFont(24),
+    textAlign: "left",
+    lineHeight: 30,
     letterSpacing: -0.2,
   },
   headerMoreButton: {
@@ -4906,14 +4763,14 @@ const styles = StyleSheet.create({
 
   // 챌린지 카드
   challengeCard: {
-    borderRadius: 16,
-    padding: 14,
+    borderRadius: 22,
+    padding: 16,
     marginBottom: 8,
     shadowColor: COLORS.shadowColor,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
+    elevation: 1,
     position: "relative",
   },
   customHeader: {
@@ -4924,6 +4781,79 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 10,
     minHeight: 56,
+  },
+  dDayText: {
+    fontSize: scaleFont(13),
+    fontWeight: "600",
+    marginLeft: 8,
+  },
+  creatorLine: {
+    flexShrink: 1,
+    minHeight: 24,
+    justifyContent: "center",
+  },
+  creatorLineText: {
+    fontSize: scaleFont(13),
+  },
+  periodRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 8,
+  },
+  periodText: {
+    fontSize: scaleFont(14),
+    fontWeight: "500",
+  },
+  progressWrap: {
+    marginTop: 14,
+  },
+  progressLabelRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 6,
+  },
+  progressLabel: {
+    fontSize: scaleFont(13),
+  },
+  progressTrack: {
+    height: 8,
+    borderRadius: 4,
+    overflow: "hidden",
+  },
+  progressFill: {
+    height: 8,
+    borderRadius: 4,
+  },
+  statPillRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 14,
+  },
+  statPill: {
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: 18,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  statPillText: {
+    fontSize: scaleFont(14),
+    fontWeight: "600",
+  },
+  ctaButton: {
+    height: 52,
+    borderRadius: 26,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+  },
+  ctaText: {
+    fontSize: scaleFont(15),
+    fontWeight: "700",
   },
   challengeTopRow: {
     flexDirection: "row",
@@ -5095,9 +5025,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: scaleSize(12),
+    borderRadius: 16,
     overflow: "hidden",
-    minHeight: scaleVertical(40),
+    minHeight: 48,
     gap: scaleSize(8),
   },
   actionButtonGradient: {
@@ -5117,35 +5047,14 @@ const styles = StyleSheet.create({
     lineHeight: scaleFont(20),
   },
   progressButton: {
-    backgroundColor: COLORS.surface,
-    borderWidth: 1.5,
-    borderColor: COLORS.primary + "40",
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
+    borderWidth: 1,
     marginBottom: scaleVertical(4),
   },
   joinButton: {
-    borderWidth: 1.5,
-    borderColor: COLORS.primary,
-    backgroundColor: "rgba(255, 255, 255, 0.95)",
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    borderWidth: 1,
   },
   leaveButton: {
-    borderWidth: 1.5,
-    borderColor: COLORS.danger,
-    backgroundColor: "rgba(255, 255, 255, 0.95)",
-    shadowColor: COLORS.danger,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
+    borderWidth: 1,
   },
   participationButtonText: {
     fontSize: scaleFont(14),
@@ -5528,14 +5437,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: scaleVertical(8),
     paddingHorizontal: scaleSize(12),
-    borderRadius: scaleSize(12),
-    borderWidth: 1.5,
-    borderColor: COLORS.primary + "40",
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
+    borderRadius: 16,
+    minHeight: 48,
+    borderWidth: 1,
+    gap: 8,
   },
   commentViewButtonTextCompact: {
     fontSize: scaleFont(14),
@@ -5708,8 +5613,15 @@ const styles = StyleSheet.create({
     lineHeight: scaleFont(20),
     letterSpacing: -0.2,
   },
+  commentStatItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scaleSize(3),
+    marginRight: scaleSize(10),
+  },
   commentPreviewStats: {
     flexDirection: 'row',
+    alignItems: 'center',
     marginTop: scaleVertical(6),
   },
   statText: {

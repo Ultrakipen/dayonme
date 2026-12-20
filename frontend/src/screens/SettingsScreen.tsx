@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useModernTheme } from '../contexts/ModernThemeContext';
 import { Box } from '../components/ui';
 import { FONT_SIZES, APP_VERSION } from '../constants';
+import Icon from 'react-native-vector-icons/Ionicons';
 import userService from '../services/api/userService';
 
 const BASE_WIDTH = 360;
@@ -283,20 +284,22 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
   const styles = useMemo(() => StyleSheet.create({
     sectionContainer: {
       backgroundColor: colors.cardBackground,
-      marginBottom: 20 * scale,
-      paddingTop: 20 * scale,
+      marginHorizontal: 16,
+      marginBottom: 20,
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: colors.border,
+      overflow: 'hidden',
     },
     sectionHeader: {
-      fontSize: FONT_SIZES.bodySmall * scale,
-      fontWeight: '600',
-      letterSpacing: 0.5,
-      textTransform: 'uppercase',
+      fontSize: 14,
+      fontWeight: '700',
       color: colors.textSecondary,
-      paddingHorizontal: 20 * scale,
-      marginBottom: 12 * scale,
+      paddingHorizontal: 20,
+      marginBottom: 8,
     },
     itemTitle: {
-      fontSize: FONT_SIZES.bodyLarge * scale,
+      fontSize: 15 * Math.min(scale, 1.15),
       fontWeight: '500',
       letterSpacing: -0.3,
       color: colors.text,
@@ -311,10 +314,12 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
       lineHeight: 20 * scale,
     },
     listItem: {
-      paddingVertical: 16 * scale,
-      paddingHorizontal: 20 * scale,
-      minHeight: 56 * scale,
+      paddingVertical: 10,
+      paddingHorizontal: 14,
+      minHeight: 52,
       backgroundColor: colors.cardBackground,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
     },
     dialogTitle: {
       fontSize: FONT_SIZES.h4 * scale,
@@ -368,12 +373,13 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
   return (
     <Box key={`theme-${preference}-${isDark}`} className="flex-1" style={{ backgroundColor: colors.background }}>
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        <Box style={{ height: 24 * scale }} />
+        <Box style={{ height: 12 }} />
 
+        <Text style={styles.sectionHeader}>알림 설정</Text>
         <Box style={styles.sectionContainer}>
-          <Text style={styles.sectionHeader}>알림 설정</Text>
             <List.Item
               title="전체 알림"
+              left={() => <Icon name="notifications-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               right={() => (
@@ -388,6 +394,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
 
             <List.Item
               title="좋아요 알림"
+              left={() => <Icon name="heart-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               right={() => (
@@ -403,6 +410,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
 
             <List.Item
               title="댓글 알림"
+              left={() => <Icon name="chatbubble-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               right={() => (
@@ -418,6 +426,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
 
             <List.Item
               title="챌린지 알림"
+              left={() => <Icon name="trophy-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               right={() => (
@@ -433,6 +442,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
 
             <List.Item
               title="격려 메시지 알림"
+              left={() => <Icon name="mail-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               right={() => (
@@ -448,6 +458,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
 
             <List.Item
               title="일일 리마인더"
+              left={() => <Icon name="alarm-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               description={notificationSettings.daily_reminder ? notificationSettings.daily_reminder_time : undefined}
               titleStyle={styles.itemTitle}
               descriptionStyle={styles.itemSubtitle}
@@ -466,6 +477,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
 
             <List.Item
               title="주간 요약"
+              left={() => <Icon name="calendar-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               right={() => (
@@ -480,10 +492,11 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
             />
         </Box>
 
+        <Text style={styles.sectionHeader}>프라이버시</Text>
         <Box style={styles.sectionContainer}>
-          <Text style={styles.sectionHeader}>프라이버시</Text>
             <List.Item
               title="프로필 공개"
+              left={() => <Icon name="person-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               right={() => (
@@ -498,6 +511,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
 
             <List.Item
               title="게시물 공개"
+              left={() => <Icon name="document-text-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               right={() => (
@@ -512,103 +526,124 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
 
         </Box>
 
+        <Text style={styles.sectionHeader}>앱 설정</Text>
         <Box style={styles.sectionContainer}>
-          <Text style={styles.sectionHeader}>앱 설정</Text>
             <List.Item
               title="테마"
+              left={() => <Icon name="contrast-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               description={appSettings.theme === 'light' ? '라이트' : appSettings.theme === 'dark' ? '다크' : '시스템 설정'}
               titleStyle={styles.itemTitle}
               descriptionStyle={styles.itemSubtitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               onPress={() => setShowThemeDialog(true)}
+            right={() => <Icon name="chevron-forward" size={18} color={theme.text.tertiary} style={{ alignSelf: 'center' }} />}
             />
 
             <List.Item
               title="캐시 초기화"
+              left={() => <Icon name="refresh-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               description="앱 데이터를 새로고침합니다"
               titleStyle={styles.itemTitle}
               descriptionStyle={styles.itemSubtitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               onPress={handleClearCache}
+            right={() => <Icon name="chevron-forward" size={18} color={theme.text.tertiary} style={{ alignSelf: 'center' }} />}
             />
 
         </Box>
 
+        <Text style={styles.sectionHeader}>계정</Text>
         <Box style={styles.sectionContainer}>
-          <Text style={styles.sectionHeader}>계정</Text>
             <List.Item
               title="프로필 편집"
+              left={() => <Icon name="create-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               onPress={() => navigation.navigate('ProfileEdit')}
+            right={() => <Icon name="chevron-forward" size={18} color={theme.text.tertiary} style={{ alignSelf: 'center' }} />}
             />
 
             <List.Item
               title="비밀번호 변경"
+              left={() => <Icon name="key-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               onPress={() => navigation.navigate('ChangePassword')}
+            right={() => <Icon name="chevron-forward" size={18} color={theme.text.tertiary} style={{ alignSelf: 'center' }} />}
             />
 
             <Box style={{ height: 8 * scale, backgroundColor: colors.background }} />
 
             <List.Item
               title="로그아웃"
-              titleStyle={[styles.itemTitle, { color: '#FF6B6B' }]}
+              left={() => <Icon name="log-out-outline" size={20} color={theme.colors.error} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
+              titleStyle={[styles.itemTitle, { color: theme.colors.error }]}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               onPress={() => setShowLogoutDialog(true)}
             />
 
             <List.Item
               title="계정 삭제"
-              titleStyle={[styles.itemTitle, { color: '#FF6B6B' }]}
+              left={() => <Icon name="trash-outline" size={20} color={theme.colors.error} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
+              titleStyle={[styles.itemTitle, { color: theme.colors.error }]}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               onPress={() => setShowDeleteAccountDialog(true)}
             />
         </Box>
 
+        <Text style={styles.sectionHeader}>지원</Text>
         <Box style={styles.sectionContainer}>
-          <Text style={styles.sectionHeader}>지원</Text>
             <List.Item
               title="공지사항"
+              left={() => <Icon name="megaphone-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               onPress={() => navigation.navigate('Notice')}
+            right={() => <Icon name="chevron-forward" size={18} color={theme.text.tertiary} style={{ alignSelf: 'center' }} />}
             />
 
             <List.Item
               title="자주 묻는 질문"
+              left={() => <Icon name="help-circle-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               onPress={() => navigation.navigate('FAQ')}
+            right={() => <Icon name="chevron-forward" size={18} color={theme.text.tertiary} style={{ alignSelf: 'center' }} />}
             />
 
             <List.Item
               title="문의하기"
+              left={() => <Icon name="chatbox-ellipses-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               onPress={() => navigation.navigate('Contact')}
+            right={() => <Icon name="chevron-forward" size={18} color={theme.text.tertiary} style={{ alignSelf: 'center' }} />}
             />
 
             <List.Item
               title="이용약관"
+              left={() => <Icon name="document-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               onPress={() => navigation.navigate('TermsOfService')}
+            right={() => <Icon name="chevron-forward" size={18} color={theme.text.tertiary} style={{ alignSelf: 'center' }} />}
             />
 
             <List.Item
               title="개인정보처리방침"
+              left={() => <Icon name="shield-checkmark-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               onPress={() => navigation.navigate('PrivacyPolicy')}
+            right={() => <Icon name="chevron-forward" size={18} color={theme.text.tertiary} style={{ alignSelf: 'center' }} />}
             />
         </Box>
 
+        <Text style={styles.sectionHeader}>정보</Text>
         <Box style={styles.sectionContainer}>
-          <Text style={styles.sectionHeader}>정보</Text>
             <List.Item
               title="버전"
+              left={() => <Icon name="information-circle-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               description={APP_VERSION}
               titleStyle={styles.itemTitle}
               descriptionStyle={styles.itemSubtitle}
@@ -617,9 +652,11 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
 
             <List.Item
               title="오픈소스 라이선스"
+              left={() => <Icon name="code-slash-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}
               style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
               onPress={() => navigation.navigate('OpenSourceLicenses')}
+            right={() => <Icon name="chevron-forward" size={18} color={theme.text.tertiary} style={{ alignSelf: 'center' }} />}
             />
         </Box>
 
@@ -713,7 +750,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
         <Dialog visible={showDeleteAccountDialog} onDismiss={() => setShowDeleteAccountDialog(false)} style={{ backgroundColor: colors.cardBackground }}>
           <Dialog.Title style={[styles.dialogTitle, { color: colors.text }]}>계정 삭제</Dialog.Title>
           <Dialog.Content>
-            <Text style={[styles.dialogText, { fontWeight: '700', color: '#FF6B6B', marginBottom: 8 * scale }]}>
+            <Text style={[styles.dialogText, { fontWeight: '700', color: theme.colors.error, marginBottom: 8 * scale }]}>
               정말로 계정을 삭제하시겠습니까?
             </Text>
             <Text style={[styles.dialogText, { color: colors.textSecondary, lineHeight: 20 * scale }]}>
@@ -722,7 +759,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
           </Dialog.Content>
           <Dialog.Actions>
             <Button onPress={() => setShowDeleteAccountDialog(false)} labelStyle={styles.buttonLabel}>취소</Button>
-            <Button mode="contained" buttonColor="#FF6B6B" onPress={handleDeleteAccount} labelStyle={styles.buttonLabel}>
+            <Button mode="contained" buttonColor={theme.colors.error} onPress={handleDeleteAccount} labelStyle={styles.buttonLabel}>
               삭제
             </Button>
           </Dialog.Actions>
@@ -733,7 +770,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
         visible={snackbarVisible}
         onDismiss={() => setSnackbarVisible(false)}
         duration={3000}
-        style={{ backgroundColor: '#4CAF50' }}
+        style={{ backgroundColor: theme.colors.success }}
         wrapperStyle={{ bottom: 80 * scale }}
       >
         <Text style={styles.snackbarText}>{snackbarMessage}</Text>

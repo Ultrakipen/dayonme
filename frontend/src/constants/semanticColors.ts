@@ -4,8 +4,8 @@
 export const SEMANTIC_COLORS = {
   // 브랜드 색상
   primary: '#5566DD',
-  primaryLight: '#3B82F6',
-  primaryDark: '#1D4ED8',
+  primaryLight: '#8590EA',
+  primaryDark: '#4A5AD0',
 
   // 보조 색상
   secondary: '#6B7280',
@@ -24,65 +24,65 @@ export const SEMANTIC_COLORS = {
 
   // 보라색 계열 (브랜드 악센트)
   purple: '#5566DD',
-  purpleLight: '#A78BFA',
-  purpleDark: '#7C3AED',
+  purpleLight: '#9AA6FF',
+  purpleDark: '#4A5AD0',
 
   // 중립 색상
   shadow: '#000000',
   white: '#FFFFFF',
 
   // 테두리
-  border: '#E5E7EB',
-  borderLight: '#F1F5F9',
-  borderDark: '#374151',
+  border: '#E4E4F0',
+  borderLight: '#EEEEF6',
+  borderDark: '#2A2A38',
 } as const;
 
 // 다크모드 전용 색상
 export const DARK_COLORS = {
-  background: '#0D0D0D',
-  backgroundSecondary: '#1A1A1A',
-  card: '#1E1E1E',
-  cardHover: '#2D2D2D',
-  surface: '#1F2937',
-  surfaceHover: '#374151',
+  background: '#0F0F16',
+  backgroundSecondary: '#1A1A24',
+  card: '#1A1A24',
+  cardHover: '#262633',
+  surface: '#262633',
+  surfaceHover: '#2E2E3E',
 
   // 보라색 계열 (다크모드)
-  purple: '#4C1D95',
-  purpleLight: '#5B21B6',
-  purpleAccent: '#A78BFA',
+  purple: '#23274A',
+  purpleLight: '#2E3466',
+  purpleAccent: '#9AA6FF',
 
   // 텍스트
-  text: '#FFFFFF',
-  textSecondary: '#9CA3AF',
-  textTertiary: '#6B7280',
+  text: '#F2F2F6',
+  textSecondary: '#B8B8C6',
+  textTertiary: '#9A9AAC',
 
   // 하이라이트
-  highlight: 'rgba(139, 92, 246, 0.15)',
-  highlightBorder: '#A78BFA',
+  highlight: 'rgba(154, 166, 255, 0.15)',
+  highlightBorder: '#9AA6FF',
 } as const;
 
 // 라이트모드 전용 색상
 export const LIGHT_COLORS = {
-  background: '#F8F8F8',
+  background: '#F2F2FA',
   backgroundSecondary: '#FFFFFF',
-  card: '#FEFEFE',
-  cardHover: '#F9FAFB',
+  card: '#FFFFFF',
+  cardHover: '#F2F2FA',
   surface: '#FFFFFF',
-  surfaceHover: '#F3F4F6',
+  surfaceHover: '#EAEAF5',
 
   // 보라색 계열 (라이트모드)
-  purple: '#F3E8FF',
-  purpleLight: '#EDE9FE',
-  purpleAccent: '#8B5CF6',
+  purple: '#E7EAFF',
+  purpleLight: '#EEF0FF',
+  purpleAccent: '#5566DD',
 
   // 텍스트
-  text: '#111827',
-  textSecondary: '#6B7280',
-  textTertiary: '#9CA3AF',
+  text: '#16161D',
+  textSecondary: '#565664',
+  textTertiary: '#6A6A78',
 
   // 하이라이트
-  highlight: '#F3E8FF',
-  highlightBorder: '#8B5CF6',
+  highlight: '#E7EAFF',
+  highlightBorder: '#5566DD',
 } as const;
 
 // 그림자 설정
@@ -90,22 +90,22 @@ export const SHADOW_STYLES = {
   small: {
     shadowColor: SEMANTIC_COLORS.shadow,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
     elevation: 1,
   },
   medium: {
     shadowColor: SEMANTIC_COLORS.shadow,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
+    shadowOpacity: 0.07,
+    shadowRadius: 12,
     elevation: 2,
   },
   large: {
     shadowColor: SEMANTIC_COLORS.shadow,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
+    shadowOpacity: 0.09,
+    shadowRadius: 18,
     elevation: 4,
   },
 } as const;

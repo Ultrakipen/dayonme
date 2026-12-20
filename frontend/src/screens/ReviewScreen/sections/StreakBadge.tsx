@@ -5,6 +5,7 @@ import { useModernTheme } from '../../../hooks/useModernTheme';
 import reviewService from '../../../services/api/reviewService';
 import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 interface StreakData {
@@ -44,7 +45,7 @@ export const StreakBadge: React.FC = React.memo(() => {
 
   if (error) {
     return (
-      <Card variant="warm" style={{ padding: 14 * scale, marginBottom: 12 * scale }} accessible={true} accessibilityLabel="연속 기록 배지">
+      <Card style={{ padding: 14 * scale, marginBottom: 12 * scale }} accessible={true} accessibilityLabel="연속 기록 배지">
         <View style={styles.errorContainer}>
           <Text style={{ color: colors.textSecondary, fontSize: FONT_SIZES.body }}>{error}</Text>
           <TouchableOpacity
@@ -74,7 +75,6 @@ export const StreakBadge: React.FC = React.memo(() => {
 
   return (
     <Card
-      variant="warm"
       style={{ padding: 14 * scale, marginBottom: 12 * scale }}
       accessible={true}
       accessibilityLabel={`연속 기록 ${streak.currentStreak}일, 최장 기록 ${streak.longestStreak}일`}
@@ -82,7 +82,7 @@ export const StreakBadge: React.FC = React.memo(() => {
       <View style={styles.container}>
         <Animated.View style={[styles.iconNumberContainer, { opacity, marginRight: 12 * scale }]}>
           <Animated.View style={[styles.fireIcon, { transform: [{ scale: scale1 }], marginRight: 6 * scale }]}>
-            <TwemojiImage emoji={streak.currentStreak > 0 ? '🔥' : '😴'} size={32 * scale} />
+            <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name="fire" size={18 * scale} color={colors.accentText} /></View>
           </Animated.View>
           <Text style={[styles.streakNumber, { color: colors.primary, fontSize: 26 * scale }]}>
             {streak.currentStreak}일
@@ -97,7 +97,7 @@ export const StreakBadge: React.FC = React.memo(() => {
             <Text style={[styles.subtitle, { color: colors.textSecondary, fontSize: FONT_SIZES.caption, lineHeight: 18 * scale }]}>
               최장 기록: {streak.longestStreak}일
             </Text>
-            <TwemojiImage emoji="🏆" size={FONT_SIZES.caption * scale} style={{ marginLeft: 4 * scale }} />
+            <MaterialCommunityIcons name="trophy-outline" size={FONT_SIZES.caption * scale} color={colors.accentText} style={{ marginLeft: 4 * scale }} />
           </View>
         </View>
       </View>

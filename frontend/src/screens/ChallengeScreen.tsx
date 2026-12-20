@@ -34,7 +34,6 @@ import { normalizeImageUrl } from '../utils/imageUtils';
 import { normalize } from '../utils/responsive';
 import BottomSheet from '../components/BottomSheet';
 import { ChallengeTabs } from '../components/challenge/tabs/ChallengeTabs';
-import { ChallengeFilters } from '../components/challenge/filters/ChallengeFilters';
 import { SearchStatus } from '../components/challenge/filters/SearchStatus';
 import { CleanHotCard } from '../components/challenge/cards/CleanHotCard';
 import { EmptyHotSection } from '../components/challenge/empty/EmptyHotSection';
@@ -44,6 +43,7 @@ import { GoalChallengeCard } from '../components/challenge/cards/GoalChallengeCa
 import { COLORS, TYPOGRAPHY, SPACING, RADIUS, SHADOWS, getGradientColors } from '../constants/designSystem';
 import { showAlert } from '../contexts/AlertContext';
 import { getDday as getDdayUtil, formatDateShort } from '../utils/dateUtils';
+import { getDday } from '../utils/challenge';
 import { sanitizeErrorMessage } from '../utils/sanitize';
 import { HotSection } from '../components/challenge/sections/HotSection';
 import { AllSection } from '../components/challenge/sections/AllSection';
@@ -911,6 +911,27 @@ const ChallengeScreenFixed = ({ route }: any) => {
     setSearchFilter(prev => ({ ...prev, [key]: value }));
     setCurrentPage(1);
   }, []);
+  // 칩 한 줄 통합 핸들러 - 기존 탭/정렬/상태 state 조합 설정
+  const handleChipPress = useCallback((key: string) => {
+    if (key === 'hot' || key === 'my') {
+      handleTabChange(key);
+      return;
+    }
+    handleTabChange('all');
+    if (key === 'completed') {
+      setAllStatusFilter('completed');
+      handleFilterChange('sortBy', 'latest');
+      return;
+    }
+    setAllStatusFilter('active');
+    if (key === 'all') {
+      handleFilterChange('sortBy', 'latest');
+    } else {
+      // 이미 선택된 정렬 칩을 다시 누르면 최신순으로 해제
+      const isSame = activeTab === 'all' && allStatusFilter === 'active' && searchFilter.sortBy === key;
+      handleFilterChange('sortBy', isSame ? 'latest' : key);
+    }
+  }, [handleTabChange, handleFilterChange, activeTab, allStatusFilter, searchFilter.sortBy]);
   // 검색 모드 진입
   const enterSearchMode = useCallback(() => {
     setIsSearchMode(true);
@@ -1228,6 +1249,36 @@ const executeSearch = useCallback((query: string) => {
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [route?.params?.refresh]) // navigation 제거
   );
+  // 참여 중 배너: 내 참여 목록 API 기준 (목록 응답의 is_participating 값에 의존하지 않음)
+  const [myActiveParticipations, setMyActiveParticipations] = useState<any[]>([]);
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setMyActiveParticipations([]);
+      return;
+    }
+    let cancelled = false;
+    challengeService
+      .getMyParticipations({ page: 1, limit: 20 })
+      .then((res: any) => {
+        if (cancelled) return;
+        const list = Array.isArray(res?.data) ? res.data : (res?.data?.data || []);
+        setMyActiveParticipations(list);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, challenges]);
+  const participatingBanner = useMemo(() => {
+    for (const row of myActiveParticipations) {
+      const c = row?.challenge || row; // 참여 목록은 challenge 객체가 중첩될 수 있음
+      if (c && c.end_date && c.status !== 'completed' && c.status !== 'ended' && row?.status !== 'completed') {
+        const d = getDday(c.end_date);
+        if (d !== '종료') return { challenge: c as Challenge, dday: d };
+      }
+    }
+    return null;
+  }, [myActiveParticipations]);
   if (loading) {
     return (
       <SafeAreaView edges={["top"]} style={[styles.container, { backgroundColor: theme.bg.primary }]}>
@@ -1414,64 +1465,71 @@ const executeSearch = useCallback((query: string) => {
         backgroundColor={theme.bg.primary}
         translucent={false}
       />
-      {/* 상단 은은한 색 번짐 (헤더 뒤 배경) */}
-      <LinearGradient
-        pointerEvents="none"
-        colors={[theme.colors.primary + '26', theme.colors.primary + '00']}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 180 }}
-      />
-      {/* 위로와 공감 페이지와 동일한 단일 색상 헤더 */}
-      <View
-        style={[
-          styles.headerGradient,
-          {
-            backgroundColor: 'transparent',
-            borderBottomWidth: isDark ? 0 : 0.5,
-            borderBottomColor: isDark ? 'transparent' : theme.bg.border,
-          }
-        ]}
-      >
-        <View style={styles.headerContent}>
-          <View style={styles.headerTop}>
-            <View style={styles.headerLeft}>
-              <View style={styles.headerTitleRow}>
-                <MaterialCommunityIcons
-                  name="trophy-variant-outline"
-                  size={22}
-                  color={theme.text.primary}
-                  style={styles.headerIcon}
-                />
-                <Text style={[styles.headerTitle, { color: theme.text.primary }]}>
-                  감정 챌린지
-                </Text>
-              </View>
-              <Text style={[styles.headerSubtitle, { color: theme.text.secondary }]}>
-                감정과 행복을 나누는 챌린지
-              </Text>
-            </View>
-            <View style={styles.headerRight}>
-              <TouchableOpacity
-                style={styles.headerIconButton}
-                onPress={() => navigation.navigate('ProfileMain' as never)}
-              >
-                {HeaderProfileImage}
-              </TouchableOpacity>
-            </View>
-          </View>
+      {/* 헤더: 제목 한 줄 + 원형 검색 버튼 */}
+      <View style={styles.headerRow}>
+        <Text style={[styles.headerTitle, { color: theme.text.primary }]} numberOfLines={1}>
+          감정 챌린지
+        </Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {!!isAuthenticated && (
+            <TouchableOpacity
+              style={{
+                height: 44,
+                paddingHorizontal: 14,
+                borderRadius: 22,
+                backgroundColor: theme.colors.accent,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+              }}
+              onPress={handleCreateChallenge}
+              accessibilityRole="button"
+              accessibilityLabel="새 챌린지 만들기"
+            >
+              <MaterialCommunityIcons name="plus" size={20} color={theme.colors.onAccent} />
+              <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 14, fontWeight: '700', color: theme.colors.onAccent }}>챌린지 만들기</Text>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity
+            style={[styles.headerSearchButton, { backgroundColor: theme.bg.card, borderColor: theme.bg.border }]}
+            onPress={enterSearchMode}
+            accessibilityRole="button"
+            accessibilityLabel="챌린지 검색"
+          >
+            <MaterialCommunityIcons name="magnify" size={22} color={theme.text.primary} />
+          </TouchableOpacity>
         </View>
       </View>
-      {/* 탭 네비게이션 */}
-      {(() => {
-        const shouldShowMyTab = !!isAuthenticated && !!user;
-        if (__DEV__) console.log('🔍 ChallengeTabs showMyTab:', { isAuthenticated, hasUser: !!user, shouldShowMyTab });
-        return (
-          <ChallengeTabs
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-            showMyTab={shouldShowMyTab}
-          />
-        );
-      })()}
+      {/* 참여 중 요약 배너 */}
+      {activeTab !== 'my' && !!isAuthenticated && participatingBanner && (
+        <View style={[styles.bannerWrap, { backgroundColor: theme.colors.tint }]}>
+          <View style={styles.bannerTextWrap}>
+            <Text style={[styles.bannerCaption, { color: theme.colors.accentText }]}>
+              참여 중 · {participatingBanner.dday}
+            </Text>
+            <Text style={[styles.bannerTitle, { color: theme.text.primary }]} numberOfLines={1}>
+              {participatingBanner.challenge.title}
+            </Text>
+          </View>
+          <TouchableOpacity
+            style={[styles.bannerButton, { backgroundColor: theme.colors.accent }]}
+            onPress={() => handleChallengePress(participatingBanner.challenge)}
+            accessibilityRole="button"
+            accessibilityLabel={`${participatingBanner.challenge.title} 기록하기`}
+          >
+            <Text style={[styles.bannerButtonText, { color: theme.colors.onAccent }]}>기록하기</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+      {/* 칩 한 줄: 전체 · HOT · 나의 · 인기순 · 마감임박 · 추천 · 끝난 챌린지 */}
+      <ChallengeTabs
+        activeTab={activeTab}
+        sortBy={searchFilter.sortBy}
+        statusFilter={allStatusFilter}
+        onChipPress={handleChipPress}
+        showMyTab={!!isAuthenticated && !!user}
+      />
       {/* 검색 상태 표시 */}
       {searchFilter.query && (
         <SearchStatus
@@ -1501,16 +1559,6 @@ const executeSearch = useCallback((query: string) => {
         }
         showsVerticalScrollIndicator={false}
       >
-        {/* 검색 및 필터 섹션 - my 탭에서는 숨김 */}
-        <View style={{ display: activeTab !== 'my' ? 'flex' : 'none' }}>
-          <ChallengeFilters
-            searchQuery={searchFilter.query}
-            sortBy={searchFilter.sortBy}
-            onSearchPress={enterSearchMode}
-            onFilterChange={handleFilterChange}
-          />
-        </View>
-
         {/* HOT 탭 - 항상 렌더링하되 숨김 처리로 깜빡임 방지 */}
         <View style={{ display: activeTab === 'hot' ? 'flex' : 'none' }}>
           <HotSection
@@ -1615,25 +1663,6 @@ const executeSearch = useCallback((query: string) => {
             />
           </TouchableOpacity>
         </Animated.View>
-        {/* 챌린지 생성 버튼 - 로그인 사용자만 표시 */}
-        {isAuthenticated && (
-          <TouchableOpacity
-            style={[styles.floatingButton, { shadowColor: isDark ? '#000000' : theme.colors.primary }]}
-            onPress={handleCreateChallenge}
-            activeOpacity={0.8}
-            accessibilityLabel="새 챌린지 만들기"
-            accessibilityRole="button"
-          >
-            <LinearGradient
-              colors={[theme.colors.primary, theme.colors.primary]}
-              style={styles.floatingButtonGradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            >
-              <MaterialCommunityIcons name="plus" size={24} color={theme.colors.onAccent} />
-            </LinearGradient>
-          </TouchableOpacity>
-        )}
       </View>
       {/* 챌린지 수정 모달 */}
       <Modal
@@ -2051,10 +2080,63 @@ const styles = StyleSheet.create({
   headerIcon: {
     marginRight: 8,
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 12,
+  },
   headerTitle: {
-    fontSize: 20,
+    flex: 1,
+    fontSize: 22,
+    lineHeight: 30,
     fontWeight: '700',
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
+  },
+  headerSearchButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  bannerWrap: {
+    marginHorizontal: 20,
+    marginTop: 10,
+    paddingVertical: 12,
+    paddingLeft: 16,
+    paddingRight: 12,
+    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  bannerTextWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  bannerCaption: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '700',
+  },
+  bannerTitle: {
+    marginTop: 2,
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '700',
+  },
+  bannerButton: {
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    justifyContent: 'center',
+  },
+  bannerButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
   },
   headerSubtitle: {
     fontSize: 13,

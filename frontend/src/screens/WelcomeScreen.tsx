@@ -47,8 +47,8 @@ const WelcomeScreen: React.FC = () => {
         style={[styles.themeToggle, {
           top: insets.top + normalizeSpace(8),
           right: normalizeSpace(20),
-          minHeight: normalizeTouchable(44),
-          minWidth: normalizeTouchable(44),
+          backgroundColor: theme.colors.card,
+          borderColor: theme.colors.border,
         }]}
         onPress={toggleTheme}
         accessible={true}
@@ -58,8 +58,8 @@ const WelcomeScreen: React.FC = () => {
       >
         <MaterialCommunityIcons
           name={isDark ? 'weather-sunny' : 'weather-night'}
-          size={normalizeIcon(28)}
-          color={theme.colors.primary}
+          size={normalizeIcon(24)}
+          color={theme.colors.text.primary}
         />
       </TouchableOpacity>
 
@@ -106,9 +106,9 @@ const WelcomeScreen: React.FC = () => {
           style={[styles.primaryButton, {
             backgroundColor: colors.primary,
             paddingVertical: normalizeSpace(16),
-            borderRadius: normalize(14),
+            borderRadius: 26,
             marginBottom: normalizeSpace(12),
-            minHeight: normalizeTouchable(50),
+            minHeight: 52,
           }]}
           onPress={() => navigation.navigate('Auth')}
           accessible={true}
@@ -149,7 +149,12 @@ const styles = StyleSheet.create({
   themeToggle: {
     position: 'absolute',
     zIndex: 10,
-    padding: 8,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     flex: 1,

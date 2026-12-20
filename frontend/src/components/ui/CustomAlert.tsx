@@ -82,7 +82,7 @@ const CustomAlert: React.FC<CustomAlertProps> = ({
     text: theme.colors.text.primary,
     textSecondary: theme.colors.text.secondary,
     overlay: isDark ? 'rgba(0, 0, 0, 0.7)' : 'rgba(0, 0, 0, 0.5)',
-    buttonDefault: isDark ? '#6366F1' : '#6366F1',
+    buttonDefault: isDark ? '#5566DD' : '#5566DD',
     buttonCancel: isDark ? 'rgba(255, 255, 255, 0.08)' : '#F1F5F9',
     buttonCancelText: isDark ? 'rgba(255, 255, 255, 0.9)' : theme.colors.text.secondary,
     buttonDestructive: '#EF4444',
@@ -90,7 +90,7 @@ const CustomAlert: React.FC<CustomAlertProps> = ({
     success: '#10B981',
     error: '#EF4444',
     warning: '#F59E0B',
-    info: '#6366F1',
+    info: '#5566DD',
   };
 
   useEffect(() => {

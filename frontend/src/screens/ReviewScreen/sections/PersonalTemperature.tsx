@@ -7,6 +7,7 @@ import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
 import { getPersonalTempColor, getPersonalTempText, getPersonalTempIcon } from '../../../utils/temperatureUtils';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 interface TemperatureData {
   temperature: number;
@@ -107,7 +108,7 @@ export const PersonalTemperature: React.FC<Props> = React.memo(({ period = 'week
   return (
     <Card accessible={true} accessibilityLabel="나의 감정 온도계" accessibilityHint="나의 감정 상태를 체온으로 표현합니다">
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 * scale }}>
-        <TwemojiImage emoji="🌡️" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
+        <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="thermometer" size={18 * scale} color={colors.accentText} /></View>
         <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>
           나의 {periodText} 감정 온도
         </Text>

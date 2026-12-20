@@ -110,7 +110,7 @@ const CommentScreen: React.FC = () => {
     text: theme.text.primary,
     textSecondary: theme.text.secondary,
     border: theme.bg.border,
-    primary: isDark ? '#60a5fa' : '#3b82f6',
+    primary: theme.colors.accent,
   };
 
   const [post, setPost] = useState<Post | null>(null);

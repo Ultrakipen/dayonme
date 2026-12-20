@@ -168,22 +168,22 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
   if (!user) {
     return (
       <View style={[styles.container, { backgroundColor: theme?.colors?.background || '#fff', justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color={theme?.colors?.primary || '#6366F1'} />
+        <ActivityIndicator size="large" color={theme?.colors?.primary || '#5566DD'} />
       </View>
     );
   }
 
-  const bgColor = theme?.colors?.background || '#FFFFFF';
+  const bgColor = theme?.bg?.primary || '#FFFFFF';
   const textColor = theme?.colors?.text?.primary || '#000000';
   const secondaryColor = theme?.colors?.text?.secondary || '#666666';
   const tertiaryColor = theme?.colors?.text?.tertiary || '#999999';
-  const primaryColor = theme?.colors?.primary || '#6366F1';
+  const primaryColor = theme?.colors?.primary || '#5566DD';
   const surfaceColor = theme?.colors?.surface || '#F5F5F5';
   const borderColor = theme?.colors?.border || '#E0E0E0';
-  const cardBg = isDark ? '#1C1C1E' : '#FFFFFF';
+  const cardBg = theme?.bg?.card || '#FFFFFF';
 
   return (
-    <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#F2F2F7' }]}>
+    <View style={[styles.container, { backgroundColor: bgColor }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={bgColor} />
 
       {/* 헤더 */}
@@ -235,7 +235,7 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
 
           {profileImageUrl && !imageError && (
             <TouchableOpacity onPress={handleRemoveImage} disabled={imageLoading}>
-              <Text style={[styles.removePhotoText, { color: '#FF3B30' }]}>
+              <Text style={[styles.removePhotoText, { color: theme?.colors?.error || '#DC2626' }]}>
                 사진 삭제
               </Text>
             </TouchableOpacity>
@@ -246,13 +246,13 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
         <View style={styles.sectionContainer}>
           <Text style={[styles.sectionTitle, { color: secondaryColor }]}>개인 정보</Text>
 
-          <View style={[styles.inputCard, { backgroundColor: cardBg }]}>
+          <View style={[styles.inputCard, { backgroundColor: cardBg, borderColor }]}>
             {/* 이메일 */}
             <View style={[styles.inputRow, { borderBottomColor: borderColor }]}>
               <Text style={[styles.inputLabel, { color: textColor }]}>이메일</Text>
               <View style={styles.inputWrapper}>
                 <Text numberOfLines={1} ellipsizeMode="middle" style={[styles.readOnlyValue, { color: tertiaryColor }]}>{user.email}</Text>
-                <Text style={[styles.lockIcon]}>🔒</Text>
+                <MaterialCommunityIcons name="lock-outline" size={16} color={tertiaryColor} style={styles.lockIcon} />
               </View>
             </View>
 
@@ -375,24 +375,24 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   sectionTitle: {
-    fontSize: FONT_SIZES.bodySmall,
-    fontWeight: '500',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontSize: 14,
+    fontWeight: '700',
     marginLeft: 20,
     marginBottom: 8,
   },
   inputCard: {
     marginHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: 18,
+    borderWidth: 1,
     overflow: 'hidden',
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderBottomWidth: 0.5,
+    minHeight: 52,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   inputRowLast: {
     flexDirection: 'row',

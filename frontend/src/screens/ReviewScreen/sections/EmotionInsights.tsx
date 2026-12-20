@@ -94,9 +94,9 @@ export const EmotionInsights: React.FC<Props> = React.memo(({ data }) => {
               style={[styles.insightCard, { borderRadius: 20 * scale, padding: 16 * scale, minHeight: 140 * scale }]}
             >
               <Text style={{ fontSize: 32 * scale, marginBottom: 8 * scale }}>{insight.icon}</Text>
-              <Text style={[styles.insightTitle, { fontSize: FONT_SIZES.tiny, marginBottom: 4 * scale }]}>{insight.title}</Text>
+              <Text style={[styles.insightTitle, { fontSize: FONT_SIZES.caption, marginBottom: 4 * scale }]}>{insight.title}</Text>
               <Text style={[styles.insightValue, { fontSize: FONT_SIZES.h2, marginBottom: 2 * scale }]}>{insight.value}</Text>
-              <Text style={[styles.insightSubtitle, { fontSize: FONT_SIZES.tiny }]}>{insight.subtitle}</Text>
+              <Text style={[styles.insightSubtitle, { fontSize: FONT_SIZES.caption }]}>{insight.subtitle}</Text>
             </LinearGradient>
           </View>
         ))}

@@ -45,9 +45,9 @@ const BREAKPOINTS = {
 
 const COLORS = {
   gradient: {
-    primary: ['#667eea', '#764ba2'] as const,
+    primary: ['#5566DD', '#4A5AD0'] as const,
     primaryDark: ['rgba(102, 126, 234, 0.2)', 'rgba(118, 75, 162, 0.2)', 'rgba(240, 147, 251, 0.2)'] as const,
-    primaryLight: ['#667eea', '#764ba2', '#f093fb'] as const,
+    primaryLight: ['#5566DD', '#4A5AD0', '#f093fb'] as const,
   },
   error: '#FF3040',
   white: '#ffffff',

@@ -25,10 +25,10 @@ const OpenSourceLicensesScreen: React.FC = () => {
   const { theme, isDark } = useModernTheme();
 
   return (
-    <View style={[styles.container, { backgroundColor: isDark ? '#000000' : '#F2F2F7' }]}>
+    <View style={[styles.container, { backgroundColor: theme.bg.primary }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-      <View style={[styles.header, { paddingTop: Math.max(StatusBar.currentHeight || 0, insets.top) + 12, backgroundColor: theme.colors.background, borderBottomColor: theme.colors.border }]}>
+      <View style={[styles.header, { paddingTop: Math.max(StatusBar.currentHeight || 0, insets.top) + 12, backgroundColor: theme.bg.primary, borderBottomColor: theme.bg.border }]}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Icon name="arrow-back" size={24} color={theme.colors.text.primary} />
         </TouchableOpacity>
@@ -42,7 +42,7 @@ const OpenSourceLicensesScreen: React.FC = () => {
         </Text>
 
         {licenses.map((lib, index) => (
-          <View key={index} style={[styles.licenseCard, { backgroundColor: isDark ? '#1C1C1E' : '#FFFFFF' }]}>
+          <View key={index} style={[styles.licenseCard, { backgroundColor: theme.bg.card, borderWidth: 1, borderColor: theme.bg.border }]}>
             <View style={styles.licenseHeader}>
               <Text style={[styles.licenseName, { color: theme.colors.text.primary }]}>{lib.name}</Text>
               <Text style={[styles.licenseVersion, { color: theme.colors.text.secondary }]}>v{lib.version}</Text>
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   description: { fontSize: FONT_SIZES.body, marginBottom: 16, lineHeight: 22 },
   licenseCard: {
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 18,
     marginBottom: 12,
   },
   licenseHeader: {

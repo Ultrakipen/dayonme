@@ -7,6 +7,7 @@ import { getScale } from '../../../utils/responsive';
 import apiClient from '../../../services/api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const CACHE_KEY = '@ai_emotion_analysis_cache';
 const CACHE_EXPIRY = 30 * 60 * 1000; // 30분
@@ -179,7 +180,7 @@ export const AIEmotionAnalysis: React.FC<Props> = React.memo(({ period = 'week' 
       <View style={styles.header}>
         <View style={styles.titleRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TwemojiImage emoji="🤖" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
+            <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="creation" size={18 * scale} color={colors.accentText} /></View>
             <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>
               AI 감정 분석
             </Text>
@@ -197,7 +198,7 @@ export const AIEmotionAnalysis: React.FC<Props> = React.memo(({ period = 'week' 
 
       {/* AI 코멘트 (타이핑 효과) */}
       <View style={[styles.aiCommentBox, {
-        backgroundColor: isDark ? colors.surface : '#F8F9FA',
+        backgroundColor: colors.surface,
         borderLeftColor: colors.primary
       }]}>
         <Text style={[styles.aiComment, { color: colors.text, fontSize: FONT_SIZES.body, lineHeight: 24 * scale }]}>
@@ -241,7 +242,7 @@ export const AIEmotionAnalysis: React.FC<Props> = React.memo(({ period = 'week' 
 
       {/* 신뢰도 */}
       <View style={styles.confidenceContainer}>
-        <Text style={[styles.confidenceLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.tiny }]}>
+        <Text style={[styles.confidenceLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.caption }]}>
           분석 신뢰도
         </Text>
         <View style={[styles.confidenceBar, { backgroundColor: colors.border }]}>
@@ -252,7 +253,7 @@ export const AIEmotionAnalysis: React.FC<Props> = React.memo(({ period = 'week' 
             }]}
           />
         </View>
-        <Text style={[styles.confidenceValue, { color: colors.primary, fontSize: FONT_SIZES.tiny }]}>
+        <Text style={[styles.confidenceValue, { color: colors.primary, fontSize: FONT_SIZES.caption }]}>
           {analysis.confidence}%
         </Text>
       </View>

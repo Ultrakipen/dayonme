@@ -121,7 +121,7 @@ const localEmotions: LocalEmotion[] = EMOTION_AVATARS.map(({ label, emoji, emoji
 // 기본 감정 색상 매핑 (백엔드에서 색상이 없을 경우 사용)
 const getEmotionColor = (emotionName: string): string => {
   const localEmotion = localEmotions.find(emotion => emotion.label === emotionName);
-  return localEmotion?.color || '#6366f1';
+  return localEmotion?.color || '#5566DD';
 };
 
 // 감정 아이콘 매핑 (백엔드 아이콘이 Material Icons인 경우 이모지로 변환)
@@ -256,6 +256,7 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
   // 편집 모드 파라미터 확인
   const editPostId = route.params?.editPostId || route.params?.postId;
   const mode = route.params?.mode;
+  const initialEmotionName = route.params?.initialEmotionName;
   const paramIsEditMode = route.params?.isEditMode;
   const isEditMode = paramIsEditMode || (mode === 'edit' && !!editPostId);
   const existingPost = route.params?.existingPost;
@@ -353,7 +354,7 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
             .filter(backendEmotion => !localEmotions.some(local => local.label === backendEmotion.name))
             .map(emotion => ({
               ...emotion,
-              color: emotion.color || '#6366f1',
+              color: emotion.color || '#5566DD',
               displayIcon: getEmotionIcon(emotion)
             }));
           
@@ -373,7 +374,7 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
           // 편집 모드가 아닐 때만 첫 번째 감정을 자동 선택
           if (!isEditMode && mergedEmotions.length > 0) {
             console.log('🎯 첫 번째 감정 자동 선택:', mergedEmotions[0]);
-            setSelectedEmotion(mergedEmotions[0]);
+            setSelectedEmotion((mergedEmotions as ExtendedEmotion[]).find((e) => !!initialEmotionName && e.name === initialEmotionName) || mergedEmotions[0]);
           }
         } else {
           // 백엔드 데이터가 없으면 로컬 폴백 사용
@@ -390,7 +391,7 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
           // 편집 모드가 아닐 때만 첫 번째 감정을 자동 선택
           if (!isEditMode && fallbackEmotions.length > 0) {
             console.log('🎯 폴백 첫 번째 감정 자동 선택:', fallbackEmotions[0]);
-            setSelectedEmotion(fallbackEmotions[0]);
+            setSelectedEmotion((fallbackEmotions as ExtendedEmotion[]).find((e) => !!initialEmotionName && e.name === initialEmotionName) || fallbackEmotions[0]);
           }
         }
       } catch (error) {
@@ -409,7 +410,7 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
         // 편집 모드가 아닐 때만 첫 번째 감정을 자동 선택
         if (!isEditMode && fallbackEmotions.length > 0) {
           console.log('🎯 에러 폴백 첫 번째 감정 자동 선택:', fallbackEmotions[0]);
-          setSelectedEmotion(fallbackEmotions[0]);
+          setSelectedEmotion((fallbackEmotions as ExtendedEmotion[]).find((e) => !!initialEmotionName && e.name === initialEmotionName) || fallbackEmotions[0]);
         }
       } finally {
         setIsLoadingEmotions(false);
@@ -1439,10 +1440,10 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
             </Text>
 
             <Box style={{
-              backgroundColor: isDark ? 'rgba(255, 255, 255, 0.04)' : '#F8FAFC',
-              borderRadius: normalize(12, false),
-              borderWidth: 2,
-              borderColor: contentError ? '#ef4444' : (isDark ? 'rgba(255, 255, 255, 0.08)' : '#E5E7EB'),
+              backgroundColor: theme.colors.card,
+              borderRadius: normalize(16, false),
+              borderWidth: 1,
+              borderColor: contentError ? theme.colors.error : theme.colors.border,
             }}>
               <RNTextInput
                 value={content}
@@ -1821,7 +1822,7 @@ const WriteMyDayScreen: React.FC<WriteMyDayScreenProps> = () => {
 
               <Pressable
                 style={{
-                  backgroundColor: '#10B981',
+                  backgroundColor: theme.colors.accent,
                   paddingVertical: SPACING.md,
                   paddingHorizontal: SPACING.xl,
                   borderRadius: normalize(12, false),

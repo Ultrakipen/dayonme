@@ -2166,7 +2166,7 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
     // 표시할 이름 결정
     let displayName = '';
     let avatarText = '';
-    let avatarColor = isDark ? '#a78bfa' : '#8b5cf6';
+    let avatarColor = isDark ? '#9AA6FF' : '#5566DD';
     let emotionEmoji: string | null = null;
     let emotionEmojiCode: string | null = null;
 
@@ -2182,7 +2182,7 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
       // 일반 사용자: 항상 실제 닉네임 사용
       displayName = commentUser?.nickname || '사용자';
       avatarText = displayName[0] || 'U';
-      avatarColor = isPostAuthor ? (isDark ? '#10b981' : '#059669') : (isDark ? '#a78bfa' : '#8b5cf6');
+      avatarColor = isPostAuthor ? (isDark ? '#10b981' : '#059669') : (isDark ? '#9AA6FF' : '#5566DD');
     }
     
     // 내 댓글인지 확인
@@ -2902,12 +2902,14 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
             margin: normalizeSpace(16),
             marginBottom: normalizeSpace(8),
             backgroundColor: colors.cardBackground,
-            borderRadius: normalizeSpace(16),
+            borderRadius: 22,
+            borderWidth: 1,
+            borderColor: colors.border,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.04,
+            shadowOpacity: isDark ? 0 : 0.04,
             shadowRadius: 8,
-            elevation: 2,
+            elevation: isDark ? 0 : 1,
           }}
         >
           {/* 게시물 헤더 */}
@@ -2941,17 +2943,10 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
                         <HStack style={{ alignItems: 'center', marginBottom: normalizeSpace(3) }}>
                           {/* 감정 단어만 표시 (오른쪽 이모지 제거) */}
                           <Box style={{
-                            backgroundColor: `${emotion.color}15`,
-                            paddingHorizontal: normalizeSpace(10),
-                            paddingVertical: normalizeSpace(4),
-                            borderRadius: normalizeSpace(12),
-                            borderWidth: 1,
-                            borderColor: `${emotion.color}30`,
-                            shadowColor: emotion.color,
-                            shadowOffset: { width: 0, height: 2 },
-                            shadowOpacity: 0.25,
-                            shadowRadius: 4,
-                            elevation: 3
+                            backgroundColor: `${emotion.color}38`,
+                            paddingHorizontal: normalizeSpace(12),
+                            paddingVertical: normalizeSpace(5),
+                            borderRadius: 999,
                           }}>
                             <RNText style={{
                               fontSize: normalize(13),
@@ -3045,8 +3040,8 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
           {post.title && (
             <Box style={{ paddingHorizontal: normalizeSpace(4), paddingBottom: normalizeSpace(10) }}>
               <RNText style={{
-                fontSize: normalize(15),
-                lineHeight: normalize(20),
+                fontSize: normalize(18),
+                lineHeight: normalize(25),
                 color: colors.text,
                 fontWeight: '700',
                 letterSpacing: -0.3,
@@ -3069,8 +3064,8 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
             >
 <RNText
   style={{
-    fontSize: normalize(14),
-    lineHeight: normalize(20),
+    fontSize: normalize(16),
+    lineHeight: normalize(25),
     color: colors.text,
     letterSpacing: 0.1,
     textAlign: 'left',
@@ -3325,13 +3320,16 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
               alignItems: 'center',
               marginBottom: normalizeSpace(16)
             }}>
-              <RNText style={{
-                fontSize: normalize(14),
-                fontWeight: '700',
-                color: isDark ? '#FFFFFF' : '#1A1A1A'
-              }}>
-                댓글 {totalCommentCount}개
-              </RNText>
+              <View accessible accessibilityLabel={`댓글 ${totalCommentCount}개`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <MaterialCommunityIcons name="comment-outline" size={normalizeIcon(20)} color={isDark ? '#FFFFFF' : '#1A1A1A'} />
+                <RNText style={{
+                  fontSize: normalize(14),
+                  fontWeight: '700',
+                  color: isDark ? '#FFFFFF' : '#1A1A1A'
+                }}>
+                  {totalCommentCount}
+                </RNText>
+              </View>
 
               <TouchableOpacity
                 onPress={toggleAllCommentsCollapse}
@@ -3644,12 +3642,16 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
                 flexDirection: 'row',
                 alignItems: 'center',
                 backgroundColor: user ? (isDark ? '#262626' : '#F8F9FA') : (isDark ? '#374151' : '#F3F4F6'),
-                borderRadius: 16,
+                justifyContent: 'center',
+                minWidth: 44,
+                minHeight: 44,
+                borderRadius: 22,
                 paddingHorizontal: 12,
-                paddingVertical: 5,
                 borderWidth: 1,
                 borderColor: user ? colors.border : (isDark ? '#6B7280' : '#D1D5DB'),
               }}
+              accessibilityRole="button"
+              accessibilityLabel={user ? '댓글 달기' : '로그인 필요'}
               onPress={() => {
                 if (!user) {
                   showAlert.show(
@@ -3671,10 +3673,7 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
                 }, 100);
               }}
             >
-              <MaterialCommunityIcons name={user ? "pencil" : "lock"} size={normalizeIcon(16)} color={user ? colors.textSecondary : (isDark ? '#E5E7EB' : '#4B5563')} />
-              <RNText style={{ marginLeft: normalizeSpace(6), color: user ? colors.textSecondary : (isDark ? '#E5E7EB' : '#4B5563'), fontSize: normalize(12), fontWeight: '500' }}>
-                {user ? '댓글 달기' : '로그인 필요'}
-              </RNText>
+              <MaterialCommunityIcons name={user ? "comment-edit-outline" : "lock-outline"} size={normalizeIcon(20)} color={user ? colors.textSecondary : (isDark ? '#E5E7EB' : '#4B5563')} />
             </TouchableOpacity>
           </HStack>
         ) : user ? (

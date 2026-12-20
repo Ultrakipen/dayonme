@@ -33,7 +33,7 @@ const EmotionLogScreen = ({ navigation }: any) => {
     text: theme.colors.text.primary,
     textSecondary: theme.colors.text.secondary,
     border: theme.colors.border || '#e5e7eb',
-    primary: isDark ? '#60a5fa' : '#3b82f6',
+    primary: theme.colors.accent,
   };
 
   useEffect(() => {

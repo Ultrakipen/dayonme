@@ -62,15 +62,15 @@ const NoticeScreen: React.FC<NoticeScreenProps> = ({ navigation }) => {
   });
 
   const colors = useMemo(() => ({
-    bg: isDark ? theme.bg.primary : '#FFFFFF',
-    headerBg: isDark ? theme.bg.secondary : '#FFFFFF',
-    card: isDark ? theme.bg.secondary : '#F8F9FA',
-    text: isDark ? theme.colors.text.primary : '#1A1A1A',
-    textSecondary: isDark ? theme.colors.text.secondary : '#666666',
-    border: isDark ? theme.colors.border : '#E5E5E5',
-    accent: theme.colors.primary,
-    important: '#FF6B6B',
-    maintenance: '#FF9500',
+    bg: theme.bg.primary,
+    headerBg: theme.bg.primary,
+    card: theme.bg.card,
+    text: theme.text.primary,
+    textSecondary: theme.text.secondary,
+    border: theme.bg.border,
+    accent: theme.colors.accent,
+    important: theme.colors.error,
+    maintenance: theme.colors.warningText,
   }), [isDark, theme]);
 
   const formatDate = useCallback((dateString: string) => {
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 18,
     marginBottom: 10,
     borderWidth: 1,
   },

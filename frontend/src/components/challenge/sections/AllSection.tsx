@@ -58,67 +58,6 @@ export const AllSection = memo<AllSectionProps>(({
   const showCompletedSortWarning = allStatusFilter === 'completed' && (sortBy === 'ending_soon' || sortBy === 'recommended');
   return (
     <View style={styles.challengesSection}>
-      <View style={styles.sectionHeader}>
-        <View style={styles.sectionTitleContainer}>
-          <MaterialCommunityIcons
-            name="account-group"
-            size={26}
-            color={modernTheme.colors.accentText}
-            style={{ marginRight: 12 }}
-          />
-          <Text style={[styles.sectionTitle, { color: modernTheme.text.primary }]}>
-            함께해요 챌린지
-          </Text>
-        </View>
-        {/* 로그인 사용자만 내 챌린지 버튼 표시 */}
-        {isAuthenticated && (
-          <TouchableOpacity
-            style={styles.myChallengeButton}
-            onPress={onViewMyChallenges}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityLabel="내 챌린지 보기"
-            accessibilityRole="button"
-          >
-            <MaterialCommunityIcons name="account-heart-outline" size={20} color={modernTheme.colors.accentText} />
-            <Text style={[styles.myChallengeText, { color: modernTheme.colors.accentText }]}>내 챌린지</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* 상태 탭 */}
-      <View style={[styles.statusTabContainer, { backgroundColor: modernTheme.bg.secondary }]}>
-        <TouchableOpacity
-          style={[styles.statusTab, allStatusFilter === 'active' && [styles.statusTabActive, { backgroundColor: modernTheme.colors.primary }]]}
-          onPress={() => {
-            console.log('🔘 진행 챌린지 버튼 클릭 - 현재 필터:', allStatusFilter);
-            onFilterChange('active');
-          }}
-        >
-          <Text style={[
-            styles.statusTabText,
-            { color: modernTheme.text.secondary },
-            allStatusFilter === 'active' && [styles.statusTabTextActive, { color: modernTheme.colors.onAccent }]
-          ]}>
-            진행 챌린지
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.statusTab, allStatusFilter === 'completed' && [styles.statusTabActive, { backgroundColor: modernTheme.colors.primary }]]}
-          onPress={() => {
-            console.log('🔘 끝난 챌린지 버튼 클릭 - 현재 필터:', allStatusFilter);
-            onFilterChange('completed');
-          }}
-        >
-          <Text style={[
-            styles.statusTabText,
-            { color: modernTheme.text.secondary },
-            allStatusFilter === 'completed' && [styles.statusTabTextActive, { color: modernTheme.colors.onAccent }]
-          ]}>
-            끝난 챌린지
-          </Text>
-        </TouchableOpacity>
-      </View>
-
       {showCompletedSortWarning ? (
         <View style={[styles.warningContainer, { backgroundColor: modernTheme.bg.card }]}>
           <MaterialCommunityIcons
@@ -143,7 +82,7 @@ export const AllSection = memo<AllSectionProps>(({
         <FlatList
           data={filterChallengesByStatus(challenges, allStatusFilter)}
           renderItem={({ item, index }: { item: Challenge; index: number }) => (
-            <View style={styles.twoColumnCard}>
+            <View style={styles.oneColumnCard}>
               <GoalChallengeCard
                 challenge={item}
                 index={index}
@@ -153,8 +92,6 @@ export const AllSection = memo<AllSectionProps>(({
             </View>
           )}
           keyExtractor={(item: Challenge) => item.challenge_id.toString()}
-          numColumns={2}
-          columnWrapperStyle={styles.challengeRow}
           scrollEnabled={false}
           showsVerticalScrollIndicator={false}
           removeClippedSubviews={true}
@@ -202,8 +139,8 @@ AllSection.displayName = 'AllSection';
 
 const styles = StyleSheet.create({
   challengesSection: {
-    paddingHorizontal: '2.5%',
-    paddingTop: 8,
+    paddingHorizontal: 16,
+    paddingTop: 4,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -257,6 +194,36 @@ const styles = StyleSheet.create({
   },
   statusTabTextActive: {
     color: '#FFFFFF',
+  },
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 10,
+  },
+  statusChip: {
+    height: 34,
+    paddingHorizontal: 15,
+    borderRadius: 18,
+    borderWidth: 1,
+    justifyContent: 'center',
+  },
+  statusChipText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  myChallengeIcon: {
+    marginLeft: 'auto',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  oneColumnCard: {
+    width: '100%',
+    marginBottom: 10,
   },
   twoColumnCard: {
     width: '47%',
