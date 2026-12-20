@@ -2902,12 +2902,14 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
             margin: normalizeSpace(16),
             marginBottom: normalizeSpace(8),
             backgroundColor: colors.cardBackground,
-            borderRadius: normalizeSpace(16),
+            borderRadius: 22,
+            borderWidth: 1,
+            borderColor: colors.border,
             shadowColor: '#000',
             shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.04,
+            shadowOpacity: isDark ? 0 : 0.04,
             shadowRadius: 8,
-            elevation: 2,
+            elevation: isDark ? 0 : 1,
           }}
         >
           {/* 게시물 헤더 */}
@@ -2941,17 +2943,10 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
                         <HStack style={{ alignItems: 'center', marginBottom: normalizeSpace(3) }}>
                           {/* 감정 단어만 표시 (오른쪽 이모지 제거) */}
                           <Box style={{
-                            backgroundColor: `${emotion.color}15`,
-                            paddingHorizontal: normalizeSpace(10),
-                            paddingVertical: normalizeSpace(4),
-                            borderRadius: normalizeSpace(12),
-                            borderWidth: 1,
-                            borderColor: `${emotion.color}30`,
-                            shadowColor: emotion.color,
-                            shadowOffset: { width: 0, height: 2 },
-                            shadowOpacity: 0.25,
-                            shadowRadius: 4,
-                            elevation: 3
+                            backgroundColor: `${emotion.color}38`,
+                            paddingHorizontal: normalizeSpace(12),
+                            paddingVertical: normalizeSpace(5),
+                            borderRadius: 999,
                           }}>
                             <RNText style={{
                               fontSize: normalize(13),
@@ -3045,8 +3040,8 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
           {post.title && (
             <Box style={{ paddingHorizontal: normalizeSpace(4), paddingBottom: normalizeSpace(10) }}>
               <RNText style={{
-                fontSize: normalize(15),
-                lineHeight: normalize(20),
+                fontSize: normalize(18),
+                lineHeight: normalize(25),
                 color: colors.text,
                 fontWeight: '700',
                 letterSpacing: -0.3,
@@ -3069,8 +3064,8 @@ const PostDetailScreen: React.FC<PostDetailScreenProps> = ({ navigation, route }
             >
 <RNText
   style={{
-    fontSize: normalize(14),
-    lineHeight: normalize(20),
+    fontSize: normalize(16),
+    lineHeight: normalize(25),
     color: colors.text,
     letterSpacing: 0.1,
     textAlign: 'left',

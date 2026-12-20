@@ -23,7 +23,7 @@ export const ChallengeTabs = memo<ChallengeTabsProps>(({ activeTab, sortBy, stat
   const items: { key: ChallengeChipKey; label: string; selected: boolean }[] = [
     { key: 'all', label: '전체', selected: activeTab === 'all' && statusFilter === 'active' && (sortBy === 'latest' || !sortBy) },
     { key: 'hot', label: 'HOT', selected: activeTab === 'hot' },
-    ...(showMyTab ? [{ key: 'my' as ChallengeChipKey, label: '나의', selected: activeTab === 'my' }] : []),
+    ...(showMyTab ? [{ key: 'my' as ChallengeChipKey, label: '나의 챌린지', selected: activeTab === 'my' }] : []),
     { key: 'popular', label: '인기순', selected: activeTab === 'all' && statusFilter === 'active' && sortBy === 'popular' },
     { key: 'ending_soon', label: '마감임박', selected: activeTab === 'all' && statusFilter === 'active' && sortBy === 'ending_soon' },
     { key: 'recommended', label: '추천', selected: activeTab === 'all' && statusFilter === 'active' && sortBy === 'recommended' },

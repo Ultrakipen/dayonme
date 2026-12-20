@@ -7,6 +7,7 @@ import { getScale } from '../../../utils/responsive';
 import apiClient from '../../../services/api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const CACHE_KEY = '@ai_emotion_analysis_cache';
 const CACHE_EXPIRY = 30 * 60 * 1000; // 30분
@@ -179,7 +180,7 @@ export const AIEmotionAnalysis: React.FC<Props> = React.memo(({ period = 'week' 
       <View style={styles.header}>
         <View style={styles.titleRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TwemojiImage emoji="🤖" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
+            <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="creation" size={18 * scale} color={colors.accentText} /></View>
             <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>
               AI 감정 분석
             </Text>
