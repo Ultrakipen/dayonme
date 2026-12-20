@@ -547,7 +547,7 @@ const ReviewScreen: React.FC = () => {
         </View>
 
         <View style={styles.guestContent}>
-          <View style={[styles.guestCard, { backgroundColor: colors.card, shadowColor: colors.text }]}>
+          <View style={[styles.guestCard, { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, shadowColor: '#000', ...(isDark ? { shadowOpacity: 0, elevation: 0 } : { shadowOpacity: 0.06, elevation: 1 }) }]}>
             <View style={[styles.iconContainer, { backgroundColor: `${colors.primary}15` }]}>
               <TwemojiImage emoji="📊" size={40 * scale} />
             </View>
@@ -759,7 +759,7 @@ const createStyles = (scale: number, screenWidth: number) => StyleSheet.create({
     paddingBottom: 100 * scale,
   },
   guestCard: {
-    borderRadius: 24 * scale,
+    borderRadius: 22 * scale,
     padding: 28 * scale,
     alignItems: 'center',
     shadowOffset: { width: 0, height: 4 * scale },

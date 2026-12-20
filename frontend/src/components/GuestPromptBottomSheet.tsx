@@ -58,7 +58,7 @@ const GuestPromptBottomSheet: React.FC<GuestPromptBottomSheetProps> = ({
         />
         <View style={[
           styles.container,
-          { backgroundColor: isDarkMode ? '#1C1C1E' : '#FFFFFF' }
+          { backgroundColor: mt.colors.card }
         ]}>
         {/* 아이콘 */}
         <View style={styles.iconContainer}>
@@ -79,7 +79,7 @@ const GuestPromptBottomSheet: React.FC<GuestPromptBottomSheetProps> = ({
         {/* 제목 */}
         <Text style={[
           styles.title,
-          { color: isDarkMode ? '#FFFFFF' : '#111827' }
+          { color: mt.text.primary }
         ]}>
           {title}
         </Text>
@@ -87,7 +87,7 @@ const GuestPromptBottomSheet: React.FC<GuestPromptBottomSheetProps> = ({
         {/* 메시지 */}
         <Text style={[
           styles.message,
-          { color: isDarkMode ? '#A8A8AD' : '#6B7280' }
+          { color: mt.text.secondary }
         ]}>
           {message}
         </Text>
@@ -115,8 +115,8 @@ const GuestPromptBottomSheet: React.FC<GuestPromptBottomSheetProps> = ({
             style={[
               styles.secondaryButton,
               {
-                borderColor: isDarkMode ? '#3A3A3C' : '#E5E7EB',
-                backgroundColor: isDarkMode ? '#2C2C2E' : '#F9FAFB'
+                borderColor: mt.colors.border,
+                backgroundColor: mt.colors.surface
               }
             ]}
             onPress={onLogin}
@@ -124,7 +124,7 @@ const GuestPromptBottomSheet: React.FC<GuestPromptBottomSheetProps> = ({
           >
             <Text style={[
               styles.secondaryButtonText,
-              { color: isDarkMode ? '#FFFFFF' : '#374151' }
+              { color: mt.text.primary }
             ]}>
               로그인
             </Text>
@@ -139,7 +139,7 @@ const GuestPromptBottomSheet: React.FC<GuestPromptBottomSheetProps> = ({
         >
           <Text style={[
             styles.laterButtonText,
-            { color: isDarkMode ? '#8E8E93' : '#9CA3AF' }
+            { color: mt.text.secondary }
           ]}>
             나중에
           </Text>

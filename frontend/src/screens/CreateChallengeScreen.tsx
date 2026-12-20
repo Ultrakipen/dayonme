@@ -623,7 +623,7 @@ const CreateChallengeScreen = () => {
                 onSubmitEditing={addTag}
               />
               <TouchableOpacity
-                style={[styles.addTagButton, { backgroundColor: theme.colors.primary }, !currentTag.trim() && styles.addTagButtonDisabled]}
+                style={[styles.addTagButton, { backgroundColor: currentTag.trim() ? theme.colors.primary : theme.colors.tint }]}
                 onPress={addTag}
                 disabled={!currentTag.trim() || (formData.tags?.length || 0) >= 5}
               >
