@@ -77,8 +77,8 @@ interface SectionItem {
 
 // ===== 탭 설정 =====
 const TABS: Tab[] = [
-  { key: 'today', label: '오늘', icon: 'sparkles-outline' },
   { key: 'insights', label: '인사이트', icon: 'stats-chart-outline' },
+  { key: 'today', label: '오늘', icon: 'sparkles-outline' },
   { key: 'community', label: '커뮤니티', icon: 'chatbubbles-outline' },
 ];
 
@@ -158,8 +158,7 @@ const WeekOverview: React.FC<{ summary: ReviewSummary | null; period: 'week' | '
     }), [colors, scale]);
 
     const week = useMemo(() => {
-      const heat = summary?.heatmapData;
-      if (!heat || heat.length === 0) return null;
+      const heat = summary?.heatmapData || [];
       const counts: Record<string, number> = {};
       heat.forEach(h => { counts[String(h.date).slice(0, 10)] = h.count; });
       const now = new Date();
@@ -171,9 +170,10 @@ const WeekOverview: React.FC<{ summary: ReviewSummary | null; period: 'week' | '
         return { name, count: counts[key] || 0, future: key > todayKey, isToday: key === todayKey };
       });
       const recorded = days.filter(d => d.count > 0).length;
-      if (recorded === 0) return null;
       const missed = days.find(d => !d.future && !d.isToday && d.count === 0);
-      const sentence = `이번 주 ${recorded}일 기록했어요.` + (missed ? ` ${missed.name}요일은 기록이 없었어요.` : ' 꾸준히 이어가고 있어요.');
+      const sentence = recorded === 0
+        ? '아직 기록이 없어요. 오늘의 기분을 남겨보세요.'
+        : `이번 주 ${recorded}일 기록했어요.` + (missed ? ` ${missed.name}요일은 기록이 없었어요.` : ' 꾸준히 이어가고 있어요.');
       return { days, sentence };
     }, [summary]);
 
@@ -264,7 +264,7 @@ const ReviewScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const { width: SCREEN_WIDTH } = useWindowDimensions();
 
-  const [activeTab, setActiveTab] = useState<TabKey>('today');
+  const [activeTab, setActiveTab] = useState<TabKey>('insights');
   const [period, setPeriod] = useState<'week' | 'month' | 'year'>('week');
   const [summary, setSummary] = useState<ReviewSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -468,7 +468,7 @@ const ReviewScreen: React.FC = () => {
       {/* 기간 선택자 (인사이트 탭에서만 표시) */}
       {activeTab === 'insights' && (
         <View style={[styles.tabBar, { backgroundColor: colors.border, marginBottom: 8 * scale }]}>
-          {(['week', 'month', 'year'] as const).map((p) => (
+          {(['week', 'month'] as const).map((p) => (
             <TouchableOpacity
               key={p}
               style={[

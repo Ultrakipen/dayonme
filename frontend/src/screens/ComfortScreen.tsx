@@ -71,7 +71,7 @@ const getLayoutConstants = (screenWidth: number) => {
   const CONTAINER_WIDTH = screenWidth * 0.95;
   const HORIZONTAL_PADDING = (screenWidth - CONTAINER_WIDTH) / 2;
   const CARD_WIDTH = (CONTAINER_WIDTH - 12 * 4) / 3;
-  const POST_CARD_WIDTH = (screenWidth - (16 * 2) - 12) / 2;
+  const POST_CARD_WIDTH = screenWidth - (16 * 2);
   return { CONTAINER_WIDTH, HORIZONTAL_PADDING, CARD_WIDTH, POST_CARD_WIDTH };
 };
 
@@ -2947,14 +2947,12 @@ const ComfortScreen: React.FC = () => {
           <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
             <View style={styles.listContainer}>
               <FlatList
-              key="two-columns"
+              key="one-column"
               ref={flatListRef}
               data={posts}
               renderItem={renderPostItem}
               keyExtractor={(item: ComfortPost) => `post-${item.post_id}`}
               extraData={{ menuVisible, bookmarkedPosts, likedPosts }}
-              numColumns={2}
-              columnWrapperStyle={styles.postListColumns}
               contentContainerStyle={styles.postList}
               ListEmptyComponent={EmptyState}
               refreshControl={
@@ -2974,13 +2972,38 @@ const ComfortScreen: React.FC = () => {
               windowSize={11}
               initialNumToRender={8}
               updateCellsBatchingPeriod={100}
-              getItemLayout={(data, index) => ({
-                length: 240,
-                offset: 240 * index,
-                index,
-              })}
             ListHeaderComponent={() => (
               <View>
+                {/* 글쓰기 입력줄 (목업) */}
+                {isAuthenticated && (
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={() => navigation.navigate('WriteComfortPost')}
+                    accessibilityRole="button"
+                    accessibilityLabel="고민 나누기 글쓰기"
+                    style={{
+                      marginHorizontal: GRID_PADDING,
+                      marginTop: 6,
+                      marginBottom: 6,
+                      height: 56,
+                      paddingLeft: 16,
+                      paddingRight: 8,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      borderRadius: 18,
+                      borderWidth: 1,
+                      borderColor: modernTheme.colors.border,
+                      backgroundColor: modernTheme.colors.card,
+                    }}
+                  >
+                    <Text maxFontSizeMultiplier={1.3} style={{ flex: 1, fontSize: 15, color: modernTheme.text.secondary }}>
+                      고민을 나눠보세요
+                    </Text>
+                    <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: modernTheme.colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+                      <MaterialCommunityIcons name="pencil-outline" size={20} color={modernTheme.colors.onAccent} />
+                    </View>
+                  </TouchableOpacity>
+                )}
                 {/* 정렬 칩 한 줄: 최신순 / 인기순 / 이번 주 베스트 */}
                 <View style={styles.chipRow}>
                   {([
@@ -3109,15 +3132,6 @@ const ComfortScreen: React.FC = () => {
           </Animated.View>
 
           {/* 글쓰기 FAB - 로그인 사용자만 표시 */}
-          {isAuthenticated && (
-            <FAB
-              icon="plus"
-              style={styles.fab}
-              onPress={() => navigation.navigate('WriteComfortPost')}
-              color={COLORS.onPrimary}
-              size="small"
-            />
-          )}
           
           {/* 상단으로 이동 버튼 */}
           <Animated.View 
@@ -3800,7 +3814,8 @@ const createStyles = (COLORS: any, isDark: boolean, layout: { CONTAINER_WIDTH: n
   // 2025년 트렌드 모던 카드 (2열 그리드)
   instagramCard: {
     width: POST_CARD_WIDTH,
-    minHeight: 200,
+    alignSelf: 'center',
+    minHeight: 160,
   },
   instagramCardContainer: {
     borderRadius: 22,

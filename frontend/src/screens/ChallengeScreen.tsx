@@ -1249,16 +1249,36 @@ const executeSearch = useCallback((query: string) => {
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [route?.params?.refresh]) // navigation 제거
   );
+  // 참여 중 배너: 내 참여 목록 API 기준 (목록 응답의 is_participating 값에 의존하지 않음)
+  const [myActiveParticipations, setMyActiveParticipations] = useState<any[]>([]);
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setMyActiveParticipations([]);
+      return;
+    }
+    let cancelled = false;
+    challengeService
+      .getMyParticipations({ page: 1, limit: 20 })
+      .then((res: any) => {
+        if (cancelled) return;
+        const list = Array.isArray(res?.data) ? res.data : (res?.data?.data || []);
+        setMyActiveParticipations(list);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, challenges]);
   const participatingBanner = useMemo(() => {
-    const list = (challenges as any[]) || [];
-    for (const c of list) {
-      if (c && c.is_participating && c.status === 'active') {
+    for (const row of myActiveParticipations) {
+      const c = row?.challenge || row; // 참여 목록은 challenge 객체가 중첩될 수 있음
+      if (c && c.end_date && c.status !== 'completed' && c.status !== 'ended' && row?.status !== 'completed') {
         const d = getDday(c.end_date);
         if (d !== '종료') return { challenge: c as Challenge, dday: d };
       }
     }
     return null;
-  }, [challenges]);
+  }, [myActiveParticipations]);
   if (loading) {
     return (
       <SafeAreaView edges={["top"]} style={[styles.container, { backgroundColor: theme.bg.primary }]}>
@@ -1450,14 +1470,26 @@ const executeSearch = useCallback((query: string) => {
         <Text style={[styles.headerTitle, { color: theme.text.primary }]} numberOfLines={1}>
           감정 챌린지
         </Text>
-        <TouchableOpacity
-          style={[styles.headerSearchButton, { backgroundColor: theme.bg.card, borderColor: theme.bg.border }]}
-          onPress={enterSearchMode}
-          accessibilityRole="button"
-          accessibilityLabel="챌린지 검색"
-        >
-          <MaterialCommunityIcons name="magnify" size={22} color={theme.text.primary} />
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {!!isAuthenticated && (
+            <TouchableOpacity
+              style={[styles.headerSearchButton, { backgroundColor: theme.bg.card, borderColor: theme.bg.border }]}
+              onPress={handleCreateChallenge}
+              accessibilityRole="button"
+              accessibilityLabel="새 챌린지 만들기"
+            >
+              <MaterialCommunityIcons name="plus" size={22} color={theme.text.primary} />
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity
+            style={[styles.headerSearchButton, { backgroundColor: theme.bg.card, borderColor: theme.bg.border }]}
+            onPress={enterSearchMode}
+            accessibilityRole="button"
+            accessibilityLabel="챌린지 검색"
+          >
+            <MaterialCommunityIcons name="magnify" size={22} color={theme.text.primary} />
+          </TouchableOpacity>
+        </View>
       </View>
       {/* 참여 중 요약 배너 */}
       {activeTab !== 'my' && !!isAuthenticated && participatingBanner && (
@@ -1621,25 +1653,6 @@ const executeSearch = useCallback((query: string) => {
             />
           </TouchableOpacity>
         </Animated.View>
-        {/* 챌린지 생성 버튼 - 로그인 사용자만 표시 */}
-        {isAuthenticated && (
-          <TouchableOpacity
-            style={[styles.floatingButton, { shadowColor: isDark ? '#000000' : theme.colors.primary }]}
-            onPress={handleCreateChallenge}
-            activeOpacity={0.8}
-            accessibilityLabel="새 챌린지 만들기"
-            accessibilityRole="button"
-          >
-            <LinearGradient
-              colors={[theme.colors.primary, theme.colors.primary]}
-              style={styles.floatingButtonGradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            >
-              <MaterialCommunityIcons name="plus" size={24} color={theme.colors.onAccent} />
-            </LinearGradient>
-          </TouchableOpacity>
-        )}
       </View>
       {/* 챌린지 수정 모달 */}
       <Modal

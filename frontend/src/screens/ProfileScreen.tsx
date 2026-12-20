@@ -19,6 +19,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { useModernTheme } from '../contexts/ModernThemeContext';
 import ProfileImage from '../components/common/ProfileImage';
+import { TwemojiImage } from '../components/common/TwemojiImage';
 import ImagePicker from '../components/common/ImagePicker';
 import Button from '../components/Button';
 import userService from '../services/api/userService';
@@ -707,13 +708,19 @@ const ProfileScreen: React.FC = () => {
             accessibilityLabel="프로필 이미지 변경"
             accessibilityHint="탭하여 프로필 사진을 변경하세요"
           >
-            <ProfileImage
-              imageUrl={user.profile_image_url}
-              size="large"
-              onPress={() => setShowImagePicker(true)}
-              editable={true}
-              showBorder={true}
-            />
+            {user.profile_image_url ? (
+              <ProfileImage
+                imageUrl={user.profile_image_url}
+                size="large"
+                onPress={() => setShowImagePicker(true)}
+                editable={true}
+                showBorder={true}
+              />
+            ) : (
+              <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: theme.colors.tint, alignItems: 'center', justifyContent: 'center' }}>
+                <TwemojiImage emoji="😊" size={44} />
+              </View>
+            )}
             <View style={styles.editIconBadge}>
               <Icon name="camera" size={14} color={emotionColors.background} />
             </View>
@@ -731,15 +738,6 @@ const ProfileScreen: React.FC = () => {
           </View>
         </View>
 
-        {favoriteQuote ? (
-          <TouchableOpacity
-            style={{ marginHorizontal: 20, marginTop: 12, padding: 12, borderRadius: 18, backgroundColor: theme.colors.tint }}
-            accessibilityLabel="나의 명언 수정"
-            onPress={() => { setTempQuote(favoriteQuote); setShowQuoteEditor(true); }}
-          >
-            <RNText style={{ fontSize: normalize(13), lineHeight: normalize(19), color: theme.colors.text.primary }}>“{favoriteQuote}”</RNText>
-          </TouchableOpacity>
-        ) : null}
 
         {/* 3칸 통계 */}
         <View style={{ marginHorizontal: 20, marginTop: 16, paddingVertical: 14, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border, borderRadius: 22, flexDirection: 'row' }}>
@@ -750,26 +748,32 @@ const ProfileScreen: React.FC = () => {
           <StatCell value={formatNumber(stats.encouragement_received_count || 0)} label="받은 응원" textColor={theme.colors.text.primary} subColor={theme.colors.text.secondary} onPress={() => navigation.navigate('Encouragement')} />
         </View>
 
-        {/* 이번 주 활동: 아이콘 + 숫자 */}
-        <View style={{ marginHorizontal: 20, marginTop: 12, paddingVertical: 12, paddingHorizontal: 16, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border, borderRadius: 22 }}>
-          <RNText style={{ fontSize: normalize(13), fontWeight: '700', color: theme.colors.text.secondary, marginBottom: 8 }}>이번 주 활동</RNText>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <MiniStat icon="create-outline" label="작성한 글" value={`${weeklyStats.weeklyPosts}`} color={theme.colors.accentText} textColor={theme.colors.text.primary} />
-            <MiniStat icon="heart-outline" label="받은 공감" value={`${weeklyStats.weeklyLikes}`} color={theme.colors.accentText} textColor={theme.colors.text.primary} />
-            <MiniStat icon="chatbubble-outline" label="받은 댓글" value={`${weeklyStats.weeklyComments}`} color={theme.colors.accentText} textColor={theme.colors.text.primary} />
-            <MiniStat icon="flame-outline" label="연속 작성" value={weeklyStats.consecutiveDays > 0 ? `${weeklyStats.consecutiveDays}일` : '0'} color={theme.colors.accentText} textColor={theme.colors.text.primary} />
-          </View>
-        </View>
-
         {/* 내 활동 */}
         <SectionTitle text="내 활동" color={theme.colors.text.secondary} />
         <View style={rowCardStyle(theme)}>
           <ListRow icon="document-text-outline" label="내가 쓴 글" onPress={() => (navigation as any).navigate('MyPosts')} theme={theme} />
           <ListRow icon="bookmark-outline" label="관심 글" onPress={() => navigation.navigate('Bookmarks')} theme={theme} />
+          <ListRow icon="sparkles-outline" label="나의 한마디" right={favoriteQuote ? '수정' : '추가'} onPress={() => { setTempQuote(favoriteQuote || ''); setShowQuoteEditor(true); }} theme={theme} />
           <ListRow icon="heart-outline" label="받은 응원 메시지" right={`${formatNumber(stats.encouragement_received_count || 0)}`} onPress={() => navigation.navigate('Encouragement')} theme={theme} />
           <ListRow icon="chatbubble-outline" label="받은 반응" a11y={`공감 ${formatNumber(stats.my_day_like_received_count)}, 댓글 ${formatNumber(stats.my_day_comment_received_count)}`} rightNode={(<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>{[['heart-outline', stats.my_day_like_received_count], ['chatbubble-outline', stats.my_day_comment_received_count]].map(([n, v]) => (<View key={String(n)} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Icon name={String(n)} size={16} color={theme.colors.text.secondary} /><RNText style={{ fontSize: normalize(13), color: theme.colors.text.secondary }}>{formatNumber(v as number | undefined)}</RNText></View>))}</View>)} theme={theme} />
           <ListRow icon="trophy-outline" label="챌린지" a11y={`만든 ${challengeStats.createdChallenges}, 참여 ${challengeStats.joinedChallenges}, 완료 ${challengeStats.completedChallenges}`} rightNode={(<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>{[['pencil-outline', challengeStats.createdChallenges], ['people-outline', challengeStats.joinedChallenges], ['checkmark-circle-outline', challengeStats.completedChallenges]].map(([n, v]) => (<View key={String(n)} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}><Icon name={String(n)} size={16} color={theme.colors.text.secondary} /><RNText style={{ fontSize: normalize(13), color: theme.colors.text.secondary }}>{String(v)}</RNText></View>))}</View>)} theme={theme} last />
         </View>
+
+        {/* 설정 */}
+        <SectionTitle text="설정" color={theme.colors.text.secondary} />
+        <View style={rowCardStyle(theme)}>
+          <ListRow icon="notifications-outline" label="알림 설정" onPress={() => navigation.navigate('NotificationSettings')} theme={theme} />
+          <ListRow icon={isDark ? 'moon-outline' : 'sunny-outline'} label="화면 모드" right={isDark ? '다크' : '라이트'} onPress={toggleTheme} theme={theme} />
+          <ListRow icon="text-outline" label="글자 크기" onPress={() => navigation.navigate('Settings')} theme={theme} />
+          <ListRow icon="settings-outline" label="전체 설정" onPress={() => navigation.navigate('Settings')} theme={theme} />
+          <ListRow icon="mail-outline" label="고객센터" onPress={() => navigation.navigate('Contact')} theme={theme} />
+          <ListRow icon="ban-outline" label="차단 관리" onPress={() => navigation.navigate('BlockManagement')} theme={theme} />
+          {(user?.role === 'admin' || user?.is_admin) && (
+            <ListRow icon="shield-checkmark-outline" label="관리자" onPress={() => navigation.navigate('AdminDashboard')} theme={theme} />
+          )}
+          <ListRow icon="log-out-outline" label="로그아웃" danger onPress={handleLogout} theme={theme} last />
+        </View>
+        <View style={{ height: 32 }} />
 
         {/* 나의 기록 */}
         <SectionTitle text="나의 기록" color={theme.colors.text.secondary} />
@@ -807,22 +811,6 @@ const ProfileScreen: React.FC = () => {
             </View>
           </>
         )}
-
-        {/* 설정 */}
-        <SectionTitle text="설정" color={theme.colors.text.secondary} />
-        <View style={rowCardStyle(theme)}>
-          <ListRow icon="notifications-outline" label="알림 설정" onPress={() => navigation.navigate('NotificationSettings')} theme={theme} />
-          <ListRow icon={isDark ? 'moon-outline' : 'sunny-outline'} label="화면 모드" right={isDark ? '다크' : '라이트'} onPress={toggleTheme} theme={theme} />
-          <ListRow icon="text-outline" label="글자 크기" onPress={() => navigation.navigate('Settings')} theme={theme} />
-          <ListRow icon="settings-outline" label="전체 설정" onPress={() => navigation.navigate('Settings')} theme={theme} />
-          <ListRow icon="mail-outline" label="고객센터" onPress={() => navigation.navigate('Contact')} theme={theme} />
-          <ListRow icon="ban-outline" label="차단 관리" onPress={() => navigation.navigate('BlockManagement')} theme={theme} />
-          {(user?.role === 'admin' || user?.is_admin) && (
-            <ListRow icon="shield-checkmark-outline" label="관리자" onPress={() => navigation.navigate('AdminDashboard')} theme={theme} />
-          )}
-          <ListRow icon="log-out-outline" label="로그아웃" danger onPress={handleLogout} theme={theme} last />
-        </View>
-        <View style={{ height: 32 }} />
 
       </ScrollView>
       </View>
