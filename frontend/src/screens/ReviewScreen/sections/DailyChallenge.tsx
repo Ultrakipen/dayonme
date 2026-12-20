@@ -5,7 +5,7 @@ import { useModernTheme } from '../../../hooks/useModernTheme';
 import apiClient from '../../../services/api/client';
 import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
-import Icon from 'react-native-vector-icons/Ionicons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 interface Challenge {
@@ -72,7 +72,7 @@ export const DailyChallenge: React.FC = React.memo(() => {
     <Card accessible={true} accessibilityLabel="오늘의 챌린지 섹션">
       <View style={[styles.header, { marginBottom: 12 * scale }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Icon name="flag-outline" size={20 * scale} color={colors.accentText} style={{ marginRight: 8 * scale }} />
+          <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="flag-outline" size={18 * scale} color={colors.accentText} /></View>
           <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>오늘의 챌린지</Text>
         </View>
         <Text style={[styles.progress, { color: colors.accentText, fontSize: FONT_SIZES.bodyLarge }]}>
@@ -133,7 +133,7 @@ export const DailyChallenge: React.FC = React.memo(() => {
       </View>
 
       {completedCount === totalCount && (
-        <View style={[styles.reward, { backgroundColor: isDark ? colors.surface : colors.border + '30', marginTop: 16 * scale, padding: 12 * scale, borderRadius: 12 * scale }]}>
+        <View style={[styles.reward, { backgroundColor: colors.tint, marginTop: 16 * scale, padding: 12 * scale, borderRadius: 12 * scale }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
             <TwemojiImage emoji="🎉" size={FONT_SIZES.bodySmall * scale} style={{ marginRight: 6 * scale }} />
             <Text style={[styles.rewardText, { color: colors.text, fontSize: FONT_SIZES.bodySmall }]}>

@@ -6,6 +6,7 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 const API_URL = 'https://dayonme.com/api';
@@ -69,7 +70,7 @@ export const TimeCapsule: React.FC = React.memo(() => {
     return (
       <Card accessible={true} accessibilityLabel="타임캡슐" accessibilityHint="과거의 나를 돌아보는 공간입니다">
         <View style={[styles.header, { gap: 12 * scale, marginBottom: 12 * scale }]}>
-          <TwemojiImage emoji="📮" size={40 * scale} />
+          <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name="mailbox-outline" size={18 * scale} color={colors.accentText} /></View>
           <View style={styles.headerText}>
             <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>타임캡슐</Text>
             <Text style={[styles.date, { color: colors.textSecondary, fontSize: FONT_SIZES.caption, marginTop: 2 * scale }]}>
@@ -78,7 +79,7 @@ export const TimeCapsule: React.FC = React.memo(() => {
           </View>
         </View>
         <View style={[styles.guideBox, {
-          backgroundColor: isDark ? colors.surface : colors.border + '20',
+          backgroundColor: colors.tint,
           padding: 12 * scale,
           borderRadius: 10 * scale,
         }]}>
@@ -95,7 +96,7 @@ export const TimeCapsule: React.FC = React.memo(() => {
   return (
     <Card accessible={true} accessibilityLabel="타임캡슐" accessibilityHint="1개월 전의 나를 돌아봅니다">
       <View style={[styles.header, { gap: 12 * scale, marginBottom: 16 * scale }]}>
-        <TwemojiImage emoji="📮" size={40 * scale} />
+        <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name="mailbox-outline" size={18 * scale} color={colors.accentText} /></View>
         <View style={styles.headerText}>
           <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>
             타임캡슐
@@ -108,7 +109,7 @@ export const TimeCapsule: React.FC = React.memo(() => {
 
       <View
         style={[styles.messageBox, {
-          backgroundColor: isDark ? colors.surface : colors.border + '30',
+          backgroundColor: colors.tint,
           padding: 16 * scale,
           borderRadius: 12 * scale,
           marginBottom: 16 * scale
@@ -126,7 +127,7 @@ export const TimeCapsule: React.FC = React.memo(() => {
 
       <View
         style={[styles.comparison, {
-          backgroundColor: isDark ? colors.surface : colors.border + '20',
+          backgroundColor: colors.tint,
           padding: 16 * scale,
           borderRadius: 12 * scale,
           gap: 8 * scale

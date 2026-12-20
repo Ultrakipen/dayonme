@@ -6,6 +6,7 @@ import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
 import reviewService from '../../../services/api/reviewService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 import { EmotionIcon } from '../../../components/common/EmotionIcon';
 
@@ -118,20 +119,21 @@ export const QuickMoodPulse: React.FC = React.memo(() => {
 
   return (
     <Card accessibilityLabel="빠른 기분 체크" style={{ borderRadius: 22, borderWidth: 1, borderColor: colors.border, padding: 14 * scale, shadowOpacity: 0, elevation: 0 }}>
-      <View style={styles.header}>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <View style={[styles.header, { flexDirection: 'row', alignItems: 'center' }]}>
+        <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="emoticon-happy-outline" size={18 * scale} color={colors.accentText} /></View>
+        <View style={{ flex: 1 }}>
           <Text
             style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}
             accessibilityRole="header"
           >
             지금 기분은?
           </Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary, fontSize: FONT_SIZES.caption }]}>
+            {selectedMood !== null
+              ? '같은 감정을 다시 누르면 취소'
+              : '감정을 선택해보세요'}
+          </Text>
         </View>
-        <Text style={[styles.subtitle, { color: colors.textSecondary, fontSize: FONT_SIZES.caption }]}>
-          {selectedMood !== null
-            ? '같은 감정을 다시 누르면 취소'
-            : '감정을 선택해보세요'}
-        </Text>
       </View>
 
       <View style={styles.moodGrid}>
