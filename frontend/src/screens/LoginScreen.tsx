@@ -349,7 +349,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   const styles = useMemo(() => ({
     container: {
       flex: 1,
-      backgroundColor: isDark ? theme.bg.primary : theme.colors.primary
+      backgroundColor: theme.colors.background
     },
     scrollContent: {
       flexGrow: 1,
@@ -367,11 +367,11 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       padding: spacing(18),
       width: '100%' as const,
       maxWidth: Math.min(screenWidth - spacing(40), 420),
-      shadowColor: COLORS.black,
-      shadowOffset: { width: 0, height: spacing(8) },
-      shadowOpacity: isDark ? 0 : 0.12,
-      shadowRadius: spacing(12),
-      elevation: isDark ? 0 : 6
+      shadowColor: theme.colors.primary,
+      shadowOffset: { width: 0, height: spacing(4) },
+      shadowOpacity: isDark ? 0 : 0.06,
+      shadowRadius: spacing(10),
+      elevation: isDark ? 0 : 1
     },
     themeToggle: {
       position: 'absolute' as const,
@@ -382,7 +382,9 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       height: 44,
       justifyContent: 'center' as const,
       alignItems: 'center' as const,
-      backgroundColor: 'rgba(255, 255, 255, 0.2)',
+      backgroundColor: theme.colors.card,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
       borderRadius: 22
     },
     textInput: {
@@ -394,7 +396,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       paddingHorizontal: spacing(14),
       paddingVertical: spacing(9),
       fontSize: normalizeFontSize(15),
-      color: isDark ? COLORS.text.dark : COLORS.text.light
+      color: theme.colors.text.primary
     },
     errorText: {
       color: COLORS.error,
@@ -428,8 +430,8 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     <>
       <StatusBar
         barStyle={isDark ? 'light-content' : 'dark-content'}
-        backgroundColor="transparent"
-        translucent
+        backgroundColor={theme.colors.background}
+        translucent={false}
       />
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -445,12 +447,12 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
               <MaterialCommunityIcons
                 name={isDark ? 'weather-sunny' : 'weather-night'}
                 size={normalize(24)}
-                color={COLORS.white}
+                color={theme.colors.text.primary}
               />
             </Pressable>
 
             <View
-              style={{ flex: 1, backgroundColor: isDark ? theme.bg.primary : theme.colors.primary }}
+              style={{ flex: 1, backgroundColor: theme.colors.background }}
             >
               <KeyboardAvoidingView
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -471,14 +473,9 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                         width: spacing(50),
                         height: spacing(50),
                         borderRadius: spacing(25),
-                        backgroundColor: isDark ? '#2d2d2d' : COLORS.white,
+                        backgroundColor: theme.colors.tint,
                         justifyContent: 'center',
-                        alignItems: 'center',
-                        shadowColor: isDark ? COLORS.white : theme.colors.primary,
-                        shadowOffset: { width: 0, height: spacing(4) },
-                        shadowOpacity: isDark ? 0.1 : 0.25,
-                        shadowRadius: spacing(10),
-                        elevation: 10
+                        alignItems: 'center'
                       }}>
                         <View
                           style={{
@@ -487,7 +484,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                             borderRadius: spacing(19),
                             justifyContent: 'center',
                             alignItems: 'center',
-                            backgroundColor: theme.colors.primary
+                            backgroundColor: theme.colors.tint
                           }}
                         >
                           <Text style={{
@@ -503,18 +500,15 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                         <Text style={{
                           fontSize: normalizeFontSize(26),
                           fontWeight: '900',
-                          color: isDark ? COLORS.white : '#1a1a1a',
+                          color: theme.colors.text.primary,
                           letterSpacing: -0.5,
-                          marginBottom: spacing(6),
-                          textShadowColor: isDark ? '#000000' : 'rgba(0, 0, 0, 0.08)',
-                          textShadowOffset: { width: 0, height: 1 },
-                          textShadowRadius: 2
+                          marginBottom: spacing(6)
                         }}>
                           Day on me
                         </Text>
                         <Text style={{
                           fontSize: normalizeFontSize(13),
-                          color: isDark ? COLORS.text.secondary.dark : '#555',
+                          color: theme.colors.text.secondary,
                           fontWeight: '600',
                           textAlign: 'center',
                           lineHeight: normalizeFontSize(19) * Math.max(1, PixelRatio.getFontScale())
@@ -532,11 +526,11 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                         <TextInput
                           ref={emailRef}
                           placeholder="이메일 주소"
-                          placeholderTextColor={isDark ? COLORS.placeholder.dark : COLORS.placeholder.light}
+                          placeholderTextColor={theme.colors.text.tertiary}
                           value={email}
                           onChangeText={handleEmailChange}
                           mode="outlined"
-                          textColor={isDark ? COLORS.text.dark : COLORS.text.light}
+                          textColor={theme.colors.text.primary}
                           style={styles.textInput}
                           contentStyle={styles.textInputContent}
                           outlineStyle={{
@@ -557,10 +551,10 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                           theme={{
                             colors: {
                               primary: theme.colors.primary,
-                              onSurfaceVariant: isDark ? COLORS.placeholder.dark : '#666',
+                              onSurfaceVariant: theme.colors.text.secondary,
                               outline: 'transparent',
-                              text: isDark ? COLORS.text.dark : COLORS.text.light,
-                              placeholder: isDark ? COLORS.placeholder.dark : COLORS.placeholder.light
+                              text: theme.colors.text.primary,
+                              placeholder: theme.colors.text.tertiary
                             },
                           }}
                           accessibilityLabel="이메일 주소 입력"
@@ -581,11 +575,11 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                         <TextInput
                           ref={passwordRef}
                           placeholder="비밀번호"
-                          placeholderTextColor={isDark ? COLORS.placeholder.dark : COLORS.placeholder.light}
+                          placeholderTextColor={theme.colors.text.tertiary}
                           value={password}
                           onChangeText={handlePasswordChange}
                           mode="outlined"
-                          textColor={isDark ? COLORS.text.dark : COLORS.text.light}
+                          textColor={theme.colors.text.primary}
                           style={styles.textInput}
                           contentStyle={styles.textInputContent}
                           outlineStyle={{
@@ -606,7 +600,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                               icon={showPassword ? 'eye-off' : 'eye'}
                               onPress={togglePasswordVisibility}
                               size={spacing(22)}
-                              color={password ? theme.colors.accentText : (isDark ? '#888' : COLORS.placeholder.light)}
+                              color={password ? theme.colors.accentText : theme.colors.text.tertiary}
                               disabled={isLoading}
                               accessibilityLabel={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
                             />
@@ -614,10 +608,10 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                           theme={{
                             colors: {
                               primary: theme.colors.primary,
-                              onSurfaceVariant: isDark ? COLORS.placeholder.dark : '#666',
+                              onSurfaceVariant: theme.colors.text.secondary,
                               outline: 'transparent',
-                              text: isDark ? COLORS.text.dark : COLORS.text.light,
-                              placeholder: isDark ? COLORS.placeholder.dark : COLORS.placeholder.light
+                              text: theme.colors.text.primary,
+                              placeholder: theme.colors.text.tertiary
                             },
                           }}
                           accessibilityLabel="비밀번호 입력"
@@ -653,7 +647,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                           />
                           <Text style={{
                             fontSize: normalizeFontSize(13),
-                            color: isDark ? COLORS.text.secondary.dark : '#555',
+                            color: theme.colors.text.secondary,
                             fontWeight: '500',
                             marginLeft: spacing(2)
                           }}>
@@ -679,7 +673,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                           />
                           <Text style={{
                             fontSize: normalizeFontSize(13),
-                            color: isDark ? COLORS.text.secondary.dark : '#555',
+                            color: theme.colors.text.secondary,
                             fontWeight: '500',
                             marginLeft: spacing(2)
                           }}>
@@ -704,7 +698,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                           style={[
                             styles.loginButton,
                             {
-                              backgroundColor: isLoading ? (isDark ? '#4B4B55' : '#767676') : theme.colors.primary,
+                              backgroundColor: isLoading ? theme.colors.tint : theme.colors.primary,
                               opacity: isLoading ? 0.7 : 1
                             }
                           ]}
@@ -717,12 +711,12 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                             {isLoading && (
                               <ActivityIndicator
                                 size="small"
-                                color={COLORS.white}
+                                color={theme.colors.accentText}
                                 style={{ marginRight: spacing(8) }}
                               />
                             )}
                             <Text style={{
-                              color: isLoading ? COLORS.white : theme.colors.onAccent,
+                              color: isLoading ? theme.colors.text.secondary : theme.colors.onAccent,
                               fontSize: normalizeFontSize(15.5),
                               fontWeight: '700',
                               textAlign: 'center',
@@ -763,12 +757,12 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                         <View style={{
                           flex: 1,
                           height: 1,
-                          backgroundColor: isDark ? '#3a3a3a' : '#e1e5e9'
+                          backgroundColor: theme.colors.border
                         }} />
                         <Text style={{
                           paddingHorizontal: spacing(10),
                           fontSize: normalizeFontSize(13),
-                          color: isDark ? COLORS.placeholder.dark : '#8e8e93',
+                          color: theme.colors.text.secondary,
                           fontWeight: '600'
                         }}>
                           간편 로그인
@@ -776,7 +770,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                         <View style={{
                           flex: 1,
                           height: 1,
-                          backgroundColor: isDark ? '#3a3a3a' : '#e1e5e9'
+                          backgroundColor: theme.colors.border
                         }} />
                       </View>
 
@@ -875,7 +869,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                         minHeight: spacing(36)
                       }}>
                         <Text style={{
-                          color: isDark ? COLORS.text.secondary.dark : COLORS.text.secondary.light,
+                          color: theme.colors.text.secondary,
                           fontSize: normalizeFontSize(13.5),
                           fontWeight: '400'
                         }}>

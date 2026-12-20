@@ -20,7 +20,7 @@ const WelcomeScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
 
   const colors = useMemo(() => ({
-    background: theme.bg.primary,
+    background: theme.colors.background,
     cardBackground: theme.colors.surface,
     text: theme.colors.text.primary,
     textSecondary: theme.colors.text.secondary,
@@ -47,8 +47,8 @@ const WelcomeScreen: React.FC = () => {
         style={[styles.themeToggle, {
           top: insets.top + normalizeSpace(8),
           right: normalizeSpace(20),
-          minHeight: normalizeTouchable(44),
-          minWidth: normalizeTouchable(44),
+          backgroundColor: theme.colors.card,
+          borderColor: theme.colors.border,
         }]}
         onPress={toggleTheme}
         accessible={true}
@@ -58,8 +58,8 @@ const WelcomeScreen: React.FC = () => {
       >
         <MaterialCommunityIcons
           name={isDark ? 'weather-sunny' : 'weather-night'}
-          size={normalizeIcon(28)}
-          color={theme.colors.primary}
+          size={normalizeIcon(24)}
+          color={theme.colors.text.primary}
         />
       </TouchableOpacity>
 
@@ -149,7 +149,10 @@ const styles = StyleSheet.create({
   themeToggle: {
     position: 'absolute',
     zIndex: 10,
-    padding: 8,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
