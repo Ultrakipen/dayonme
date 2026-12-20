@@ -1086,7 +1086,7 @@ const MyPostsScreen: React.FC<MyPostsScreenProps> = ({ navigation }) => {
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: scaleSpacing(12), paddingTop: scaleSpacing(12), paddingBottom: scaleSpacing(20) }}
+        contentContainerStyle={{ paddingHorizontal: scaleSpacing(12), paddingTop: scaleSpacing(12), paddingBottom: scaleSpacing(20) + 80 }}
         onScroll={handleScroll}
         scrollEventThrottle={16}
         windowSize={10}

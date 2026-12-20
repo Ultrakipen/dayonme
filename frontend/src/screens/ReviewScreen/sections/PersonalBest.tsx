@@ -6,6 +6,7 @@ import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
 import apiClient from '../../../services/api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 const CACHE_KEY = '@personal_best_cache';
@@ -146,14 +147,14 @@ export const PersonalBest: React.FC<Props> = React.memo(({ period = 'week' }) =>
     <Card accessible={true} accessibilityLabel="나의 최고 기록">
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TwemojiImage emoji="🏆" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
+          <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="trophy-outline" size={18 * scale} color={colors.accentText} /></View>
           <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>
             나의 최고 기록
           </Text>
         </View>
         {hasNewRecord && (
           <Animated.View style={[styles.newRecordBadge, {
-            backgroundColor: '#FFD700' + '30',
+            backgroundColor: colors.tint,
             transform: [{ scale: pulseAnim }]
           }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -177,8 +178,8 @@ export const PersonalBest: React.FC<Props> = React.memo(({ period = 'week' }) =>
             key={index}
             style={[styles.statCard, {
               backgroundColor: stat.isRecord
-                ? (isDark ? 'rgba(255, 215, 0, 0.15)' : '#FFFDE7')
-                : (isDark ? colors.surface : '#F8F9FA')
+                ? (colors.tint)
+                : (colors.surface)
             }]}
             accessible={true}
             accessibilityLabel={`${stat.label}: 현재 ${stat.current}${stat.unit}, 최고 ${stat.best}${stat.unit}`}
@@ -195,7 +196,7 @@ export const PersonalBest: React.FC<Props> = React.memo(({ period = 'week' }) =>
                 {stat.current}{stat.unit}
               </Text>
               <View style={styles.bestValue}>
-                <Text style={[styles.bestLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.tiny }]}>
+                <Text style={[styles.bestLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.caption }]}>
                   최고
                 </Text>
                 <Text style={[styles.bestNumber, { color: colors.textSecondary, fontSize: FONT_SIZES.bodySmall }]}>
@@ -205,7 +206,7 @@ export const PersonalBest: React.FC<Props> = React.memo(({ period = 'week' }) =>
             </View>
             {stat.isRecord && (
               <View style={[styles.recordBadge, { backgroundColor: '#FFD700' }]}>
-                <Text style={[styles.recordText, { fontSize: FONT_SIZES.tiny }]}>
+                <Text style={[styles.recordText, { fontSize: FONT_SIZES.caption }]}>
                   최고기록!
                 </Text>
               </View>
@@ -227,7 +228,7 @@ export const PersonalBest: React.FC<Props> = React.memo(({ period = 'week' }) =>
                 style={[styles.achievementItem, {
                   backgroundColor: achievement.isNew
                     ? colors.tint
-                    : (isDark ? colors.surface : '#F5F5F5')
+                    : (colors.surface)
                 }]}
               >
                 <Text style={[styles.achievementText, { color: colors.text, fontSize: FONT_SIZES.caption }]}>

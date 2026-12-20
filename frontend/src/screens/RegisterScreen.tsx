@@ -151,7 +151,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
 
     const normalizeFontSize = (size: number) => {
       const normalized = normalize(size, 0.9, 1.1);
-      return Math.max(12, Math.min(normalized, size * 1.2));
+      return Math.max(13, Math.min(normalized, size * 1.2));
     };
 
     const spacing = (size: number) => normalize(size, 0.9, 1.1);
@@ -256,7 +256,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
     }
 
     if (formData.password !== formData.confirmPassword) {
-      showAlert.error('오류', '비밀번호가 일치하지 않습니다.');
+      showAlert.error('오류', '비밀번호가 서로 달라요. 다시 확인해 주세요.');
       return;
     }
 
@@ -380,19 +380,22 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       top: insets.top + spacing(8),
       right: spacing(16),
       zIndex: 1000,
-      padding: spacing(8),
+      width: 44,
+      height: 44,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
       backgroundColor: 'rgba(255, 255, 255, 0.2)',
-      borderRadius: spacing(12)
+      borderRadius: 22
     },
     backButton: {
       position: 'absolute' as const,
-      top: spacing(50),
-      left: spacing(20),
+      top: insets.top + spacing(8),
+      left: spacing(16),
       zIndex: 10,
       backgroundColor: 'rgba(255, 255, 255, 0.25)',
-      borderRadius: spacing(16),
-      width: spacing(48),
-      height: spacing(48),
+      borderRadius: 22,
+      width: 44,
+      height: 44,
       justifyContent: 'center' as const,
       alignItems: 'center' as const,
       shadowColor: COLORS.black,
@@ -414,16 +417,16 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       color: isDark ? theme.text.primary : '#1a1a1a'
     },
     button: {
-      borderRadius: spacing(16),
-      paddingVertical: spacing(16),
-      minHeight: Math.max(48, spacing(54)),
+      borderRadius: 26,
+      paddingVertical: spacing(14),
+      minHeight: 52,
       justifyContent: 'center' as const
     },
     socialButton: {
       flex: 1,
-      borderRadius: 16,
-      paddingVertical: spacing(15),
-      minHeight: spacing(52),
+      borderRadius: 26,
+      paddingVertical: spacing(14),
+      minHeight: 52,
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
@@ -438,6 +441,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
       justifyContent: 'center' as const,
       alignItems: 'center' as const,
       paddingVertical: spacing(14),
+      minHeight: 44,
       marginTop: spacing(20)
     },
     loginLinkText: {
@@ -475,7 +479,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
 
   // 진행률 표시
   const renderProgressBar = useCallback(() => (
-    <HStack style={progressBarStyles.container}>
+    <HStack style={progressBarStyles.container} accessible accessibilityLabel={`가입 ${step}단계, 총 4단계`}>
       {[1, 2, 3, 4].map((s) => (
         <View
           key={s}
@@ -611,7 +615,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
               justifyContent: 'center',
               alignItems: 'center'
             }}>
-              <Text style={{ fontSize: normalizeFontSize(13), fontWeight: '900', color: COLORS.kakao.background }}>K</Text>
+              <Text style={{ fontSize: 13, fontWeight: '900', color: COLORS.kakao.background }}>K</Text>
             </View>
             <Text style={{
               color: COLORS.kakao.text,
@@ -706,9 +710,9 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
               key={index}
               style={{
                 flex: 1,
-                maxWidth: 44,
-                minHeight: 40,
-                borderRadius: 8,
+                maxWidth: 48,
+                minHeight: 52,
+                borderRadius: 12,
                 borderWidth: digit ? 2 : 1.5,
                 borderColor: digit ? theme.colors.primary : (isDark ? 'rgba(255,255,255,0.2)' : '#D1D5DB'),
                 backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#F9FAFB',
@@ -786,6 +790,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
             onPress={handleSendCode}
             accessibilityRole="button"
             accessibilityLabel="코드 재전송"
+            style={{ minHeight: 44, justifyContent: 'center' }}
           >
             <Text style={{
               textAlign: 'center',
@@ -866,6 +871,18 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
             borderColor: formData.password ? theme.colors.primary : theme.colors.inputBorder
           }}
           secureTextEntry={!showPassword}
+          right={
+            <TextInput.Icon
+              icon={showPassword ? 'eye-off-outline' : 'eye-outline'}
+              onPress={() => {
+                setShowPassword(!showPassword);
+                setShowConfirmPassword(!showConfirmPassword);
+              }}
+              size={22}
+              color={isDark ? theme.text.secondary : COLORS.text.secondary.light}
+              accessibilityLabel={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
+            />
+          }
           theme={{
             colors: {
               primary: theme.colors.primary,
@@ -904,6 +921,18 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
               'transparent'
           }}
           secureTextEntry={!showConfirmPassword}
+          right={
+            <TextInput.Icon
+              icon={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'}
+              onPress={() => {
+                setShowPassword(!showPassword);
+                setShowConfirmPassword(!showConfirmPassword);
+              }}
+              size={22}
+              color={isDark ? theme.text.secondary : COLORS.text.secondary.light}
+              accessibilityLabel={showConfirmPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
+            />
+          }
           theme={{
             colors: {
               primary: theme.colors.primary,
@@ -915,58 +944,13 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           accessibilityLabel="비밀번호 확인 입력"
         />
 
-        {/* 비밀번호 보기 체크박스 */}
-        <Pressable
-          onPress={() => {
-            setShowPassword(!showPassword);
-            setShowConfirmPassword(!showConfirmPassword);
-          }}
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            marginTop: 4,
-            marginLeft: 4
-          }}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: showPassword }}
-          accessibilityLabel="비밀번호 보기"
-        >
-          <View style={{
-            width: 22,
-            height: 22,
-            borderRadius: 6,
-            borderWidth: 2,
-            borderColor: showPassword ? theme.colors.primary : (isDark ? '#555' : '#ccc'),
-            backgroundColor: showPassword ? theme.colors.primary : 'transparent',
-            justifyContent: 'center',
-            alignItems: 'center',
-            marginRight: 10
-          }}>
-            {showPassword && (
-              <MaterialCommunityIcons name="check" size={14} color={theme.colors.onAccent} />
-            )}
-          </View>
-          <Text style={{
-            color: isDark ? theme.text.secondary : COLORS.text.secondary.light,
-            fontSize: FONT_SIZES.bodySmall,
-            fontWeight: '600'
-          }}>
-            비밀번호 보기
-          </Text>
-        </Pressable>
         {formData.confirmPassword && formData.password !== formData.confirmPassword && (
-          <Text
-            style={{
-              color: COLORS.error,
-              fontSize: FONT_SIZES.bodyLarge,
-              marginTop: -8,
-              marginLeft: 8,
-              fontWeight: '600'
-            }}
-            accessibilityRole="alert"
-          >
-            비밀번호가 일치하지 않습니다
-          </Text>
+          <HStack style={{ alignItems: 'center', marginTop: -8, marginLeft: 8, gap: 6 }} accessibilityRole="alert">
+            <MaterialCommunityIcons name="alert-circle-outline" size={16} color={COLORS.error} />
+            <Text style={{ color: COLORS.error, fontSize: 13, fontWeight: '600' }}>
+              비밀번호가 서로 달라요. 다시 확인해 주세요
+            </Text>
+          </HStack>
         )}
       </VStack>
 
@@ -1078,11 +1062,11 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
           accessibilityState={{ disabled: loading }}
         >
           <View style={{
-            borderRadius: spacing(16),
-            paddingVertical: spacing(16),
-            minHeight: spacing(54),
+            borderRadius: 26,
+            paddingVertical: spacing(14),
+            minHeight: 52,
             justifyContent: 'center',
-            borderWidth: 2,
+            borderWidth: 1,
             borderColor: isDark ? theme.bg.border : '#ddd',
             backgroundColor: theme.bg.secondary,
             opacity: loading ? 0.7 : 1
@@ -1144,13 +1128,7 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) => {
                   accessibilityRole="button"
                   accessibilityLabel={step > 1 ? '이전 단계로' : '뒤로가기'}
                 >
-                  <Text style={{
-                    fontSize: normalizeFontSize(22),
-                    fontWeight: '600',
-                    color: COLORS.white
-                  }}>
-                    ←
-                  </Text>
+                  <MaterialCommunityIcons name="arrow-left" size={24} color={COLORS.white} />
                 </Pressable>
 
                 <View style={styles.card}>

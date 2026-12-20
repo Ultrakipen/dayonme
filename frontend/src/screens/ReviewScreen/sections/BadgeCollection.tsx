@@ -110,7 +110,7 @@ export const BadgeCollection: React.FC<Props> = ({ onClose }) => {
                   <Text style={[styles.badgeName, { color: colors.text, fontSize: FONT_SIZES.small }]} numberOfLines={2}>
                     {badge.achievement_name}
                   </Text>
-                  <Text style={[styles.badgeDate, { color: colors.textSecondary, fontSize: FONT_SIZES.tiny }]}>
+                  <Text style={[styles.badgeDate, { color: colors.textSecondary, fontSize: FONT_SIZES.caption }]}>
                     {new Date(badge.earned_at).toLocaleDateString('ko-KR')}
                   </Text>
                 </Animated.View>

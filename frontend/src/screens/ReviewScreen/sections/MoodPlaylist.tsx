@@ -6,6 +6,7 @@ import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
 import apiClient from '../../../services/api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 const CACHE_KEY = '@mood_playlist_cache_v2';
@@ -207,7 +208,7 @@ export const MoodPlaylist: React.FC = React.memo(() => {
     <Card accessible={true} accessibilityLabel="감정 맞춤 플레이리스트">
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TwemojiImage emoji="🎵" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
+          <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="music-note" size={18 * scale} color={colors.accentText} /></View>
           <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>
             오늘의 추천 음악
           </Text>
@@ -228,7 +229,7 @@ export const MoodPlaylist: React.FC = React.memo(() => {
         </View>
         <View style={[styles.youtubeBadge]}>
           <TwemojiImage emoji="▶️" size={12 * scale} style={{ marginRight: 4 * scale }} />
-          <Text style={[styles.youtubeText, { fontSize: FONT_SIZES.tiny }]}>YouTube</Text>
+          <Text style={[styles.youtubeText, { fontSize: FONT_SIZES.caption }]}>YouTube</Text>
         </View>
       </View>
 
@@ -243,7 +244,7 @@ export const MoodPlaylist: React.FC = React.memo(() => {
           <TouchableOpacity
             key={playlist.id}
             style={[styles.playlistCard, {
-              backgroundColor: isDark ? colors.surface : '#F8F9FA'
+              backgroundColor: colors.surface
             }]}
             onPress={() => openYouTube(playlist.searchQuery)}
             activeOpacity={0.8}

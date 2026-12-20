@@ -470,7 +470,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   metaText: {
-    fontSize: normalize(12),
+    fontSize: normalize(13),
   },
   tags: {
     flexDirection: 'row',
@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
     borderRadius: normalize(12),
   },
   tagText: {
-    fontSize: normalize(12),
+    fontSize: normalize(13),
     fontWeight: '500',
   },
   loadingContainer: {

@@ -6,6 +6,7 @@ import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
 import apiClient from '../../../services/api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 const CACHE_KEY = '@weekly_goal_cache';
@@ -189,7 +190,7 @@ export const WeeklyGoal: React.FC = React.memo(() => {
                   <TouchableOpacity
                     key={index}
                     style={[styles.presetItem, {
-                      backgroundColor: isDark ? colors.surface : '#F5F5F5',
+                      backgroundColor: colors.surface,
                       borderColor: colors.border
                     }]}
                     onPress={() => setGoal(preset.text, preset.target)}
@@ -209,7 +210,7 @@ export const WeeklyGoal: React.FC = React.memo(() => {
                 </Text>
                 <TextInput
                   style={[styles.customInput, {
-                    backgroundColor: isDark ? colors.surface : '#F5F5F5',
+                    backgroundColor: colors.surface,
                     color: colors.text,
                     fontSize: FONT_SIZES.body
                   }]}
@@ -225,7 +226,7 @@ export const WeeklyGoal: React.FC = React.memo(() => {
                   </Text>
                   <TextInput
                     style={[styles.targetInput, {
-                      backgroundColor: isDark ? colors.surface : '#F5F5F5',
+                      backgroundColor: colors.surface,
                       color: colors.text,
                       fontSize: FONT_SIZES.body
                     }]}
@@ -274,14 +275,14 @@ export const WeeklyGoal: React.FC = React.memo(() => {
     <Card accessible={true} accessibilityLabel="이번 주 목표">
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TwemojiImage emoji="🎯" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
+          <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="target" size={18 * scale} color={colors.accentText} /></View>
           <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>
             이번 주 목표
           </Text>
         </View>
-        <View style={[styles.daysLeftBadge, { backgroundColor: remainingDays <= 2 ? '#FF9800' + '20' : colors.primary + '20' }]}>
+        <View style={[styles.daysLeftBadge, { backgroundColor: remainingDays <= 2 ? colors.warning + '20' : colors.primary + '20' }]}>
           <Text style={[styles.daysLeftText, {
-            color: remainingDays <= 2 ? '#FF9800' : colors.primary,
+            color: remainingDays <= 2 ? colors.warning : colors.primary,
             fontSize: FONT_SIZES.caption
           }]}>
             D-{remainingDays}
@@ -293,7 +294,7 @@ export const WeeklyGoal: React.FC = React.memo(() => {
       <View style={[styles.goalBox, {
         backgroundColor: isCompleted
           ? colors.tint
-          : (isDark ? colors.surface : '#F8F9FA')
+          : (colors.surface)
       }]}>
         <TwemojiImage emoji={isCompleted ? '🎉' : '📌'} size={FONT_SIZES.h1 * scale} style={{ marginRight: 12 * scale }} />
         <View style={{ flex: 1 }}>
@@ -357,7 +358,7 @@ export const WeeklyGoal: React.FC = React.memo(() => {
                 <TouchableOpacity
                   key={index}
                   style={[styles.presetItem, {
-                    backgroundColor: isDark ? colors.surface : '#F5F5F5',
+                    backgroundColor: colors.surface,
                     borderColor: colors.border
                   }]}
                   onPress={() => setGoal(preset.text, preset.target)}

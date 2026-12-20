@@ -4,6 +4,7 @@ import { Card } from '../../../components/common/Card';
 import { useModernTheme } from '../../../hooks/useModernTheme';
 import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 interface Props {
@@ -47,7 +48,7 @@ export const EmotionWeather: React.FC<Props> = React.memo(({ period = 'week' }) 
       accessibilityHint={periodInfo.accessibilityHint}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 * scale }}>
-        <TwemojiImage emoji="🌤️" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
+        <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="weather-partly-cloudy" size={18 * scale} color={colors.accentText} /></View>
         <Text style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}>
           {periodInfo.title}
         </Text>

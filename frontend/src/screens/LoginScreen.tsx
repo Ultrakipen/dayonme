@@ -378,9 +378,12 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       top: spacing(16),
       right: spacing(16),
       zIndex: 1000,
-      padding: spacing(8),
+      width: 44,
+      height: 44,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
       backgroundColor: 'rgba(255, 255, 255, 0.2)',
-      borderRadius: spacing(12)
+      borderRadius: 22
     },
     textInput: {
       backgroundColor: theme.bg.card,
@@ -395,21 +398,21 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     },
     errorText: {
       color: COLORS.error,
-      fontSize: normalizeFontSize(12),
+      fontSize: normalizeFontSize(13),
       marginTop: spacing(5),
       marginLeft: spacing(4),
       fontWeight: '600' as const
     },
     loginButton: {
-      borderRadius: 16,
+      borderRadius: 26,
       paddingVertical: spacing(13),
-      minHeight: Math.max(48, spacing(50)),
+      minHeight: 52,
       justifyContent: 'center' as const
     },
     socialButton: {
-      borderRadius: 16,
+      borderRadius: 26,
       paddingVertical: spacing(12),
-      minHeight: spacing(48),
+      minHeight: 52,
       flexDirection: 'row' as const,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
@@ -605,6 +608,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                               size={spacing(22)}
                               color={password ? theme.colors.accentText : (isDark ? '#888' : COLORS.placeholder.light)}
                               disabled={isLoading}
+                              accessibilityLabel={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
                             />
                           }
                           theme={{
@@ -638,7 +642,8 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                           accessibilityState={{ checked: rememberEmail }}
                           style={{
                             flexDirection: 'row',
-                            alignItems: 'center'
+                            alignItems: 'center',
+                            minHeight: 44
                           }}
                         >
                           <Checkbox
@@ -663,7 +668,8 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                           accessibilityState={{ checked: rememberMe }}
                           style={{
                             flexDirection: 'row',
-                            alignItems: 'center'
+                            alignItems: 'center',
+                            minHeight: 44
                           }}
                         >
                           <Checkbox
@@ -801,7 +807,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                               alignItems: 'center'
                             }}>
                               <Text style={{
-                                fontSize: normalizeFontSize(12),
+                                fontSize: 13,
                                 fontWeight: '900',
                                 color: COLORS.kakao.background
                               }}>K</Text>
@@ -842,7 +848,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                               alignItems: 'center'
                             }}>
                               <Text style={{
-                                fontSize: normalizeFontSize(12),
+                                fontSize: 13,
                                 fontWeight: '900',
                                 color: COLORS.naver.background
                               }}>N</Text>

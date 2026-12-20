@@ -84,7 +84,7 @@ const rowCardStyle = (theme: any) => ({
 });
 
 const StatCell: React.FC<{ value: string; label: string; textColor: string; subColor: string; icon?: string; iconColor?: string; onPress?: () => void }> = ({ value, label, textColor, subColor, icon, iconColor, onPress }) => (
-  <TouchableOpacity style={{ flex: 1, alignItems: 'center' }} disabled={!onPress} onPress={onPress} activeOpacity={0.7} accessibilityLabel={`${label} ${value}`}>
+  <TouchableOpacity style={{ flex: 1, alignItems: 'center', minHeight: 44, justifyContent: 'center' }} disabled={!onPress} onPress={onPress} activeOpacity={0.7} accessibilityLabel={`${label} ${value}`}>
     <RNText style={{ fontSize: normalize(20), lineHeight: normalize(28), fontWeight: '700', color: textColor }}>{value}</RNText>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       {icon ? <Icon name={icon} size={14} color={iconColor || subColor} /> : null}
@@ -112,7 +112,7 @@ const ListRow: React.FC<{ icon: string; label: string; right?: string; rightNode
       accessibilityLabel={a11y ? `${label} ${a11y}` : right ? `${label} ${right}` : label}
       style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: theme.colors.border }}
     >
-      <Icon name={icon} size={20} color={danger ? danger_c : theme.colors.accentText} />
+      <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: danger ? theme.colors.errorBg || theme.colors.tint : theme.colors.tint }}><Icon name={icon} size={18} color={danger ? danger_c : theme.colors.accentText} /></View>
       <RNText style={{ flex: 1, fontSize: normalize(15), color: fg }}>{label}</RNText>
       {rightNode || (right ? <RNText style={{ fontSize: normalize(13), color: theme.colors.text.secondary }}>{right}</RNText> : null)}
       {onPress ? <Icon name="chevron-forward" size={16} color={theme.colors.text.secondary} /> : null}
@@ -254,6 +254,7 @@ const ProfileScreen: React.FC = () => {
   const [showQuoteEditor, setShowQuoteEditor] = useState(false);
   const [tempQuote, setTempQuote] = useState(favoriteQuote);
   const [initialLoad, setInitialLoad] = useState(true);
+  const [showRecords, setShowRecords] = useState(false);
 
   const totalEmotionCount = useMemo(
     () => emotionTags.reduce((sum, tag) => sum + tag.count, 0),
@@ -628,7 +629,7 @@ const ProfileScreen: React.FC = () => {
           backgroundColor={theme.colors.background}
           barStyle={isDark ? 'light-content' : 'dark-content'}
         />
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}>
           <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 20 }}>
             <RNText accessibilityRole="header" style={{ fontSize: normalize(22), lineHeight: normalize(30), fontWeight: '700', letterSpacing: -0.4, color: theme.colors.text.primary }}>프로필</RNText>
           </View>
@@ -686,7 +687,7 @@ const ProfileScreen: React.FC = () => {
       <View style={styles.animatedContainer}>
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + 96 }]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -732,7 +733,7 @@ const ProfileScreen: React.FC = () => {
             <RNText style={{ fontSize: normalize(13), lineHeight: normalize(18), color: theme.colors.text.secondary }}>
               {(firstActivity.signup_date || user.created_at) ? `${new Date((firstActivity.signup_date || user.created_at) as string).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })} 가입` : '가입일 정보 없음'}
             </RNText>
-            <RNText numberOfLines={1} style={{ fontSize: normalize(12), lineHeight: normalize(17), color: theme.colors.text.secondary }}>
+            <RNText numberOfLines={1} style={{ fontSize: normalize(13), lineHeight: normalize(18), color: theme.colors.text.secondary }}>
               {maskEmail(user.email)}
             </RNText>
           </View>
@@ -741,11 +742,11 @@ const ProfileScreen: React.FC = () => {
 
         {/* 3칸 통계 */}
         <View style={{ marginHorizontal: 20, marginTop: 16, paddingVertical: 14, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border, borderRadius: 22, flexDirection: 'row' }}>
-          <StatCell value={formatNumber(stats.my_day_post_count)} label="나의 하루" textColor={theme.colors.text.primary} subColor={theme.colors.text.secondary} onPress={() => (navigation as any).navigate('MyPosts')} />
+          <StatCell value={formatNumber(stats.my_day_post_count)} label="나의 하루" icon="document-text-outline" iconColor={theme.colors.accentText} textColor={theme.colors.text.primary} subColor={theme.colors.text.secondary} onPress={() => (navigation as any).navigate('MyPosts')} />
           <View style={{ width: 1, backgroundColor: theme.colors.border }} />
           <StatCell value={formatNumber(stats.my_day_like_received_count)} label="받은 공감" icon="heart-outline" iconColor={theme.colors.accentText} textColor={theme.colors.text.primary} subColor={theme.colors.text.secondary} />
           <View style={{ width: 1, backgroundColor: theme.colors.border }} />
-          <StatCell value={formatNumber(stats.encouragement_received_count || 0)} label="받은 응원" textColor={theme.colors.text.primary} subColor={theme.colors.text.secondary} onPress={() => navigation.navigate('Encouragement')} />
+          <StatCell value={formatNumber(stats.encouragement_received_count || 0)} label="받은 응원" icon="chatbubble-ellipses-outline" iconColor={theme.colors.accentText} textColor={theme.colors.text.primary} subColor={theme.colors.text.secondary} onPress={() => navigation.navigate('Encouragement')} />
         </View>
 
         {/* 내 활동 */}
@@ -778,10 +779,13 @@ const ProfileScreen: React.FC = () => {
         {/* 나의 기록 */}
         <SectionTitle text="나의 기록" color={theme.colors.text.secondary} />
         <View style={rowCardStyle(theme)}>
+          <ListRow icon="stats-chart-outline" label="나의 기록 보기" right={showRecords ? '접기' : '펼치기'} onPress={() => setShowRecords(v => !v)} theme={theme} last={!showRecords} />
+          {showRecords && (<>
           <ListRow icon="rocket-outline" label="여정 시작일" right={(firstActivity.signup_date || user?.created_at) ? new Date((firstActivity.signup_date || user?.created_at) as string).toLocaleDateString('ko-KR') : '정보 없음'} theme={theme} />
           <ListRow icon="flame-outline" label="최장 연속 작성" right={`${weeklyStats.consecutiveDays}일`} theme={theme} />
           <ListRow icon="star-outline" label="인기 게시물" right={bestPostLikes > 0 ? `공감 ${bestPostLikes}` : '-'} theme={theme} />
           <ListRow icon="calendar-outline" label="활동 시작 D+" right={`${firstActivity.days_since_first_activity ?? 0}일`} theme={theme} last />
+          </>)}
         </View>
 
         {badges.length > 0 && (
@@ -791,7 +795,7 @@ const ProfileScreen: React.FC = () => {
               {badges.map((badge) => (
                 <View key={badge.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: theme.colors.tint }}>
                   <RNText style={{ fontSize: normalize(14) }}>{badge.icon}</RNText>
-                  <RNText numberOfLines={1} style={{ fontSize: normalize(12), color: theme.colors.text.primary }}>{badge.name}</RNText>
+                  <RNText numberOfLines={1} style={{ fontSize: normalize(13), color: theme.colors.text.primary }}>{badge.name}</RNText>
                 </View>
               ))}
             </View>
@@ -805,7 +809,7 @@ const ProfileScreen: React.FC = () => {
               {emotionTags.slice(0, 5).map((tag) => (
                 <View key={tag.emotion_id || tag.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: theme.colors.tint }}>
                   <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: tag.color }} />
-                  <RNText style={{ fontSize: normalize(12), color: theme.colors.text.primary }}>{tag.name} {tag.count}</RNText>
+                  <RNText style={{ fontSize: normalize(13), color: theme.colors.text.primary }}>{tag.name} {tag.count}</RNText>
                 </View>
               ))}
             </View>

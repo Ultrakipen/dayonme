@@ -5,6 +5,7 @@ import { Card } from '../../../components/common/Card';
 import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
 import reviewService from '../../../services/api/reviewService';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 interface ResonanceData {
@@ -93,7 +94,7 @@ export const AnonymousResonance: React.FC = React.memo(() => {
     <Card accessible={true} accessibilityLabel="익명 공명">
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TwemojiImage emoji="🌊" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
+          <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="waves" size={18 * scale} color={colors.accentText} /></View>
           <Text
             style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}
             accessibilityRole="header"
@@ -111,7 +112,7 @@ export const AnonymousResonance: React.FC = React.memo(() => {
         style={[
           styles.mainStat,
           {
-            backgroundColor: isDark ? '#1a1a2e' : '#e8eaf6',
+            backgroundColor: colors.tint,
             transform: [{ scale: pulseAnim }]
           }
         ]}
@@ -122,7 +123,7 @@ export const AnonymousResonance: React.FC = React.memo(() => {
           당신과 비슷한 감정 패턴
         </Text>
         <View style={styles.mainStatValue}>
-          <Text style={[styles.userCount, { color: '#5c6bc0', fontSize: FONT_SIZES.h1 }]}>
+          <Text style={[styles.userCount, { color: colors.accentText, fontSize: FONT_SIZES.h1 }]}>
             {data.similarUsers.toLocaleString()}
           </Text>
           <Text style={[styles.userLabel, { color: colors.text, fontSize: FONT_SIZES.h4 }]}>
@@ -133,7 +134,7 @@ export const AnonymousResonance: React.FC = React.memo(() => {
 
       {/* 공유 감정 */}
       <View
-        style={[styles.sharedEmotion, { backgroundColor: isDark ? colors.border : '#fff3e0' }]}
+        style={[styles.sharedEmotion, { backgroundColor: colors.surface }]}
         accessible={true}
         accessibilityLabel={`가장 많이 공유하는 감정: ${data.topSharedEmotion}`}
       >

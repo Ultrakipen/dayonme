@@ -106,9 +106,9 @@ const WelcomeScreen: React.FC = () => {
           style={[styles.primaryButton, {
             backgroundColor: colors.primary,
             paddingVertical: normalizeSpace(16),
-            borderRadius: 16,
+            borderRadius: 26,
             marginBottom: normalizeSpace(12),
-            minHeight: normalizeTouchable(50),
+            minHeight: 52,
           }]}
           onPress={() => navigation.navigate('Auth')}
           accessible={true}
@@ -150,6 +150,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     zIndex: 10,
     padding: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     flex: 1,

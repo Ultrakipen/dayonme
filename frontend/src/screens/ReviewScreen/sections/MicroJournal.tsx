@@ -5,6 +5,7 @@ import { Card } from '../../../components/common/Card';
 import { FONT_SIZES } from '../../../constants';
 import { getScale } from '../../../utils/responsive';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 interface MicroEntry {
@@ -117,7 +118,7 @@ export const MicroJournal: React.FC = React.memo(() => {
     <Card accessible={true} accessibilityLabel="마이크로 저널">
       <View style={styles.header}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TwemojiImage emoji="✍️" size={FONT_SIZES.h3 * scale} style={{ marginRight: 8 * scale }} />
+          <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="pencil-outline" size={18 * scale} color={colors.accentText} /></View>
           <Text
             style={[styles.title, { color: colors.text, fontSize: FONT_SIZES.h3 }]}
             accessibilityRole="header"
@@ -136,7 +137,7 @@ export const MicroJournal: React.FC = React.memo(() => {
           style={[
             styles.input,
             {
-              backgroundColor: isDark ? colors.border : '#f5f5f5',
+              backgroundColor: colors.surface,
               color: colors.text,
               fontSize: FONT_SIZES.body,
               borderColor: isTyping ? colors.primary : 'transparent',
@@ -164,7 +165,7 @@ export const MicroJournal: React.FC = React.memo(() => {
               <Text style={[
                 styles.timerText,
                 {
-                  color: timer < 10 ? '#ff9800' : colors.textSecondary,
+                  color: timer < 10 ? colors.warning : colors.textSecondary,
                   fontSize: FONT_SIZES.caption
                 }
               ]}>
@@ -175,7 +176,7 @@ export const MicroJournal: React.FC = React.memo(() => {
           <Text style={[
             styles.charCount,
             {
-              color: isOverLimit ? '#ef5350' : colors.textSecondary,
+              color: isOverLimit ? colors.error : colors.textSecondary,
               fontSize: FONT_SIZES.caption
             }
           ]}>
@@ -254,7 +255,7 @@ export const MicroJournal: React.FC = React.memo(() => {
                 style={[
                   styles.entryCard,
                   {
-                    backgroundColor: isDark ? colors.border : '#fff',
+                    backgroundColor: colors.card,
                     borderColor: colors.border
                   }
                 ]}

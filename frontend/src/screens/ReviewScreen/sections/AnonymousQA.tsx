@@ -22,6 +22,7 @@ import { getScale } from '../../../utils/responsive';
 import apiClient from '../../../services/api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { sanitizeText } from '../../../utils/sanitize';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { TwemojiImage } from '../../../components/common/TwemojiImage';
 
 const CACHE_KEY = '@anonymous_qa_cache';
@@ -265,7 +266,7 @@ export const AnonymousQA: React.FC = React.memo(() => {
     <View
       style={[
         isPreview ? styles.previewCard : styles.fullCard,
-        { backgroundColor: isDark ? colors.surface : '#F8F9FA' }
+        { backgroundColor: colors.surface }
       ]}
     >
       <View style={styles.questionHeader}>
@@ -289,7 +290,7 @@ export const AnonymousQA: React.FC = React.memo(() => {
 
       {item.topAnswer && (
         <View style={[styles.topAnswer, {
-          backgroundColor: isDark ? colors.border : '#FFFFFF',
+          backgroundColor: colors.card,
           borderLeftColor: colors.primary
         }]}>
           <Text style={[styles.topAnswerLabel, { color: colors.primary }]}>
@@ -396,7 +397,7 @@ export const AnonymousQA: React.FC = React.memo(() => {
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <View style={styles.titleRow}>
-            <TwemojiImage emoji="💬" size={FONT_SIZES.h3 * scale} style={styles.titleIcon} />
+            <View style={{ width: 32 * scale, height: 32 * scale, borderRadius: 16 * scale, backgroundColor: colors.tint, alignItems: 'center', justifyContent: 'center', marginRight: 8 * scale }}><MaterialCommunityIcons name="chat-question-outline" size={18 * scale} color={colors.accentText} /></View>
             <Text style={[styles.title, { color: colors.text }]}>익명 Q&A</Text>
           </View>
           <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
@@ -525,7 +526,7 @@ export const AnonymousQA: React.FC = React.memo(() => {
 
             <TextInput
               style={[styles.questionInput, {
-                backgroundColor: isDark ? colors.surface : '#F5F5F5',
+                backgroundColor: colors.surface,
                 color: colors.text
               }]}
               placeholder="예: 우울할 때 어떻게 극복하시나요?"
@@ -577,7 +578,7 @@ export const AnonymousQA: React.FC = React.memo(() => {
 
             {selectedQuestion && (
               <View style={[styles.originalQuestion, {
-                backgroundColor: isDark ? colors.surface : '#F5F5F5'
+                backgroundColor: colors.surface
               }]}>
                 <Text style={[styles.originalQuestionText, { color: colors.text }]}>
                   "{selectedQuestion.question}"
@@ -587,7 +588,7 @@ export const AnonymousQA: React.FC = React.memo(() => {
 
             <TextInput
               style={[styles.answerInput, {
-                backgroundColor: isDark ? colors.surface : '#F5F5F5',
+                backgroundColor: colors.surface,
                 color: colors.text
               }]}
               placeholder="당신의 경험을 나눠주세요..."
@@ -707,7 +708,7 @@ const createStyles = (scale: number, isDark: boolean, colors: any) => StyleSheet
     marginLeft: 'auto',
   },
   mineBadgeText: {
-    fontSize: FONT_SIZES.tiny,
+    fontSize: FONT_SIZES.caption,
     fontWeight: '700',
   },
   questionText: {
@@ -723,7 +724,7 @@ const createStyles = (scale: number, isDark: boolean, colors: any) => StyleSheet
     marginBottom: 12 * scale,
   },
   topAnswerLabel: {
-    fontSize: FONT_SIZES.tiny,
+    fontSize: FONT_SIZES.caption,
     fontWeight: '700',
     marginBottom: 4 * scale,
   },
@@ -842,7 +843,7 @@ const createStyles = (scale: number, isDark: boolean, colors: any) => StyleSheet
     paddingHorizontal: 16 * scale,
     paddingVertical: 8 * scale,
     borderRadius: 20 * scale,
-    backgroundColor: isDark ? colors.surface : '#F0F0F0',
+    backgroundColor: colors.surface,
   },
   filterTabText: {
     fontSize: FONT_SIZES.bodySmall,
@@ -930,7 +931,7 @@ const createStyles = (scale: number, isDark: boolean, colors: any) => StyleSheet
     textAlign: 'right',
     marginTop: 8 * scale,
     marginBottom: 16 * scale,
-    fontSize: FONT_SIZES.tiny,
+    fontSize: FONT_SIZES.caption,
   },
   modalActions: {
     flexDirection: 'row',

@@ -198,7 +198,7 @@ export const AIEmotionAnalysis: React.FC<Props> = React.memo(({ period = 'week' 
 
       {/* AI 코멘트 (타이핑 효과) */}
       <View style={[styles.aiCommentBox, {
-        backgroundColor: isDark ? colors.surface : '#F8F9FA',
+        backgroundColor: colors.surface,
         borderLeftColor: colors.primary
       }]}>
         <Text style={[styles.aiComment, { color: colors.text, fontSize: FONT_SIZES.body, lineHeight: 24 * scale }]}>
@@ -242,7 +242,7 @@ export const AIEmotionAnalysis: React.FC<Props> = React.memo(({ period = 'week' 
 
       {/* 신뢰도 */}
       <View style={styles.confidenceContainer}>
-        <Text style={[styles.confidenceLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.tiny }]}>
+        <Text style={[styles.confidenceLabel, { color: colors.textSecondary, fontSize: FONT_SIZES.caption }]}>
           분석 신뢰도
         </Text>
         <View style={[styles.confidenceBar, { backgroundColor: colors.border }]}>
@@ -253,7 +253,7 @@ export const AIEmotionAnalysis: React.FC<Props> = React.memo(({ period = 'week' 
             }]}
           />
         </View>
-        <Text style={[styles.confidenceValue, { color: colors.primary, fontSize: FONT_SIZES.tiny }]}>
+        <Text style={[styles.confidenceValue, { color: colors.primary, fontSize: FONT_SIZES.caption }]}>
           {analysis.confidence}%
         </Text>
       </View>

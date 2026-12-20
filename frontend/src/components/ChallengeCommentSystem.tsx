@@ -701,9 +701,10 @@ const CommentItem: React.FC<{
       styles.commentContainer,
       {
         marginLeft: depth * scaleSize(32),
-        backgroundColor: theme.bg.card,
-        borderColor: isDarkMode ? theme.bg.border : 'rgba(0, 0, 0, 0.04)',
-        opacity: fadeAnim
+        backgroundColor: theme.colors.card,
+        borderColor: theme.colors.border,
+        opacity: fadeAnim,
+        ...(isDarkMode ? null : styles.commentShadowLight)
       }
     ]}>
       <View style={styles.commentContent}>
@@ -757,29 +758,45 @@ const CommentItem: React.FC<{
                 />
               </View>
             )}
-            <Text style={[
-              styles.authorName,
-              { color: theme.text.primary }
-            ]}>
-              {comment.is_anonymous
-                ? (anonymousInfo?.name || '익명')
-                : (comment.user?.nickname || '사용자')
-              }
-            </Text>
-            {((comment.user_id || comment.user?.user_id) === currentUserId) && (
-              <View style={styles.authorBadge}>
-                <Text style={styles.authorBadgeText}>작성자</Text>
+            <View style={styles.authorTextCol}>
+              <View style={styles.authorNameRow}>
+                <Text style={[
+                  styles.authorName,
+                  { color: theme.text.primary }
+                ]}>
+                  {comment.is_anonymous
+                    ? (anonymousInfo?.name || '익명')
+                    : (comment.user?.nickname || '사용자')
+                  }
+                </Text>
+                {((comment.user_id || comment.user?.user_id) === currentUserId) && (
+                  <View style={styles.authorBadge}>
+                    <Text style={styles.authorBadgeText}>작성자</Text>
+                  </View>
+                )}
               </View>
-            )}
+              <Text style={[
+                styles.commentTime,
+                { color: theme.text.secondary }
+              ]}>
+                {formatCommentTime(comment.created_at)}
+              </Text>
+            </View>
           </View>
-          <View style={styles.commentHeaderRight}>
-            <Text style={[
-              styles.commentTime,
-              { color: theme.text.secondary }
-            ]}>
-              {formatCommentTime(comment.created_at)}
-            </Text>
-          </View>
+          {isAuthenticated && (
+            <TouchableOpacity
+              style={styles.moreButton}
+              onPress={handleMoreMenuPress}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityLabel="더보기"
+            >
+              <MaterialCommunityIcons
+                name="dots-horizontal"
+                size={22}
+                color={theme.text.secondary}
+              />
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* 댓글 내용 */}
@@ -821,7 +838,7 @@ const CommentItem: React.FC<{
         {/* 댓글 액션 */}
         <View style={styles.commentActions}>
           <TouchableOpacity
-            style={[styles.actionButton, comment.is_liked && styles.likedButton]}
+            style={[styles.actionButton, { backgroundColor: theme.colors.pill }]}
             onPress={() => {
               Animated.sequence([
                 Animated.timing(likeScale, { toValue: 1.2, duration: 100, useNativeDriver: true }),
@@ -833,14 +850,14 @@ const CommentItem: React.FC<{
             <Animated.View style={{ transform: [{ scale: likeScale }] }}>
               <MaterialCommunityIcons
                 name={comment.is_liked ? 'heart' : 'heart-outline'}
-                size={Math.max(scaleSize(22), 20)}
-                color={comment.is_liked ? COLORS.danger : theme.text.secondary}
+                size={18}
+                color={comment.is_liked ? theme.colors.error : theme.text.secondary}
               />
             </Animated.View>
             <Text style={[
               styles.actionText,
               {
-                color: comment.is_liked ? COLORS.danger : theme.text.secondary
+                color: comment.is_liked ? theme.colors.error : theme.text.secondary
               }
             ]}>
               {comment.like_count || 0}
@@ -855,7 +872,7 @@ const CommentItem: React.FC<{
             >
               <MaterialCommunityIcons
                 name="reply"
-                size={Math.max(scaleSize(22), 20)}
+                size={18}
                 color={theme.text.secondary}
               />
               <Text style={[
@@ -864,22 +881,6 @@ const CommentItem: React.FC<{
               ]}>
                 답글
               </Text>
-            </TouchableOpacity>
-          )}
-
-
-          {/* 더보기 메뉴 버튼 - 로그인 사용자만 */}
-          {isAuthenticated && (
-            <TouchableOpacity
-              style={styles.moreButton}
-              onPress={handleMoreMenuPress}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <MaterialCommunityIcons
-                name="dots-horizontal"
-                size={Math.max(scaleSize(20), 18)}
-                color={theme.text.secondary}
-              />
             </TouchableOpacity>
           )}
         </View>
@@ -1220,7 +1221,7 @@ const ChallengeCommentSystem: React.FC<ChallengeCommentSystemProps> = ({
 
   const contentContainerStyle = useMemo(() => ({
     paddingBottom: scaleVertical(20),
-    paddingHorizontal: getScreenWidth() * 0.04,
+    paddingHorizontal: 20,
     paddingTop: scaleSize(16),
   }), []);
 
@@ -1229,13 +1230,64 @@ const ChallengeCommentSystem: React.FC<ChallengeCommentSystemProps> = ({
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      {/* 댓글 입력 영역 - 로그인 사용자만 (상단 고정) */}
+      {/* 댓글 목록 (FlatList로 성능 최적화) */}
+      <FlatList
+        ref={flatListRef}
+        data={displayedData}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.key}
+        extraData={[emotionRecords, comments]}
+        ListFooterComponent={renderFooter}
+        ListEmptyComponent={renderEmpty}
+        contentContainerStyle={contentContainerStyle}
+        showsVerticalScrollIndicator={true}
+        scrollEnabled={true}
+        removeClippedSubviews={false}
+        maxToRenderPerBatch={10}
+        windowSize={10}
+        initialNumToRender={10}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      />
+
+      {/* 상단으로 이동 버튼 */}
+      {showScrollToTop && (
+        <Animated.View
+          style={[
+            styles.scrollToTopButton,
+            {
+              opacity: scrollToTopAnim,
+              transform: [{ scale: scrollToTopAnim }],
+            },
+          ]}
+        >
+          <TouchableOpacity
+            style={styles.scrollToTopButtonInner}
+            onPress={scrollToTop}
+            activeOpacity={0.8}
+          >
+            <LinearGradient
+              colors={['#5566DD', '#4A5AD0']}
+              style={styles.scrollToTopGradient}
+            >
+              <MaterialCommunityIcons
+                name="chevron-up"
+                size={Math.max(scaleSize(24), 22)}
+                color="white"
+              />
+            </LinearGradient>
+          </TouchableOpacity>
+        </Animated.View>
+      )}
+      {/* 댓글 입력 영역 - 로그인 사용자만 (하단 고정) */}
       {showInput && isAuthenticated ? (
         <View style={[
           styles.inputContainer,
           {
-            backgroundColor: theme.bg.card,
-            borderBottomColor: theme.bg.border,
+            backgroundColor: theme.colors.background,
+            borderTopColor: theme.colors.border,
           }
         ]}>
           {/* 답글/수정 상태 표시 */}
@@ -1300,47 +1352,63 @@ const ChallengeCommentSystem: React.FC<ChallengeCommentSystemProps> = ({
             </ScrollView>
           )}
 
+          {/* 익명 토글 알약 (라벨 포함) */}
+          <View style={styles.anonRow}>
+            <TouchableOpacity
+              style={[
+                styles.anonPill,
+                {
+                  backgroundColor: isAnonymous ? theme.colors.tint : theme.colors.pill,
+                  borderColor: isAnonymous ? theme.colors.accent : theme.colors.border,
+                }
+              ]}
+              onPress={() => setIsAnonymous(!isAnonymous)}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: isAnonymous }}
+              accessibilityLabel="익명으로 작성"
+            >
+              <MaterialCommunityIcons
+                name={isAnonymous ? 'eye-off-outline' : 'eye-outline'}
+                size={18}
+                color={isAnonymous ? theme.colors.accentText : theme.text.secondary}
+              />
+              <Text style={[
+                styles.anonPillText,
+                { color: isAnonymous ? theme.colors.accentText : theme.text.secondary }
+              ]}>
+                익명으로 작성
+              </Text>
+            </TouchableOpacity>
+            <Text style={[styles.anonHint, { color: theme.text.secondary }]} numberOfLines={1}>
+              {isAnonymous ? '닉네임이 숨겨져요' : '켜면 닉네임이 숨겨져요'}
+            </Text>
+          </View>
+
           {/* 입력 필드 */}
           <View style={styles.inputRow}>
-            {/* 입력창 */}
             <View style={[
               styles.inputWrapper,
               {
-                backgroundColor: theme.bg.primary,
-                borderColor: replyingTo ? theme.colors.primary : theme.bg.border,
-                borderWidth: replyingTo ? 1.5 : 1,
+                backgroundColor: theme.colors.card,
+                borderColor: replyingTo ? theme.colors.accent : theme.colors.border,
               }
             ]}>
-              {/* 왼쪽 아이콘 그룹 */}
-              <View style={styles.inputIconGroup}>
-                {/* 감정 선택 토글 */}
-                <TouchableOpacity
-                  style={styles.inputIconButton}
-                  onPress={() => setShowEmotionPicker(!showEmotionPicker)}
-                >
-                  <MaterialCommunityIcons
-                    name={selectedEmotion
-                      ? (anonymousEmotions.find(e => e.label === selectedEmotion)?.icon || 'emoticon')
-                      : 'emoticon-outline'}
-                    size={Math.max(scaleSize(22), 20)}
-                    color={selectedEmotion
-                      ? (anonymousEmotions.find(e => e.label === selectedEmotion)?.color || theme.colors.primary)
-                      : theme.text.tertiary}
-                  />
-                </TouchableOpacity>
-
-                {/* 익명 토글 - 아이콘 형태 */}
-                <TouchableOpacity
-                  style={styles.inputIconButton}
-                  onPress={() => setIsAnonymous(!isAnonymous)}
-                >
-                  <MaterialCommunityIcons
-                    name={isAnonymous ? 'incognito' : 'incognito-off'}
-                    size={Math.max(scaleSize(22), 20)}
-                    color={isAnonymous ? theme.colors.primary : theme.text.tertiary}
-                  />
-                </TouchableOpacity>
-              </View>
+              {/* 감정 선택 토글 */}
+              <TouchableOpacity
+                style={styles.inputIconButton}
+                onPress={() => setShowEmotionPicker(!showEmotionPicker)}
+                accessibilityLabel="감정 선택"
+              >
+                <MaterialCommunityIcons
+                  name={selectedEmotion
+                    ? (anonymousEmotions.find(e => e.label === selectedEmotion)?.icon || 'emoticon')
+                    : 'emoticon-outline'}
+                  size={22}
+                  color={selectedEmotion
+                    ? (anonymousEmotions.find(e => e.label === selectedEmotion)?.color || theme.colors.accent)
+                    : theme.text.secondary}
+                />
+              </TouchableOpacity>
 
               {/* 텍스트 입력 */}
               <TextInput
@@ -1349,30 +1417,31 @@ const ChallengeCommentSystem: React.FC<ChallengeCommentSystemProps> = ({
                   styles.textInputInner,
                   { color: theme.text.primary }
                 ]}
-                placeholder={editingComment ? '댓글을 수정하세요...' : replyingTo ? `${replyTargetName || ''}님에게 답글...` : '댓글을 입력하세요...'}
-                placeholderTextColor={replyingTo ? theme.colors.primary : theme.text.secondary}
+                placeholder={editingComment ? '댓글을 수정하세요...' : replyingTo ? `${replyTargetName || ''}님에게 답글...` : '따뜻한 한마디를 남겨요'}
+                placeholderTextColor={theme.text.secondary}
                 value={editingComment ? editContent : newComment}
                 onChangeText={editingComment ? setEditContent : setNewComment}
                 multiline
                 maxLength={500}
               />
 
-              {/* 전송 버튼 - 입력창 내부 */}
+              {/* 전송 버튼 */}
               <TouchableOpacity
                 style={[
                   styles.sendButtonInner,
                   {
                     opacity: (editingComment ? editContent.trim() : newComment.trim()) ? 1 : 0.4,
-                    backgroundColor: (editingComment ? editContent.trim() : newComment.trim()) ? theme.colors.primary : theme.bg.secondary,
+                    backgroundColor: theme.colors.accent,
                   }
                 ]}
                 onPress={editingComment ? handleEditComment : handleAddComment}
                 disabled={!(editingComment ? editContent.trim() : newComment.trim())}
+                accessibilityLabel="댓글 전송"
               >
                 <MaterialCommunityIcons
-                  name={editingComment ? 'check' : 'arrow-up'}
-                  size={Math.max(scaleSize(18), 16)}
-                  color={(editingComment ? editContent.trim() : newComment.trim()) ? theme.colors.onAccent : theme.text.tertiary}
+                  name={editingComment ? 'check' : 'send'}
+                  size={20}
+                  color={theme.colors.onAccent}
                 />
               </TouchableOpacity>
             </View>
@@ -1382,8 +1451,8 @@ const ChallengeCommentSystem: React.FC<ChallengeCommentSystemProps> = ({
         <View style={[
           styles.loginPromptContainer,
           {
-            backgroundColor: theme.bg.card,
-            borderBottomColor: theme.bg.border
+            backgroundColor: theme.colors.background,
+            borderTopColor: theme.colors.border
           }
         ]}>
           <MaterialCommunityIcons
@@ -1400,57 +1469,6 @@ const ChallengeCommentSystem: React.FC<ChallengeCommentSystemProps> = ({
         </View>
       ) : null}
 
-      {/* 댓글 목록 (FlatList로 성능 최적화) */}
-      <FlatList
-        ref={flatListRef}
-        data={displayedData}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.key}
-        extraData={[emotionRecords, comments]}
-        ListFooterComponent={renderFooter}
-        ListEmptyComponent={renderEmpty}
-        contentContainerStyle={contentContainerStyle}
-        showsVerticalScrollIndicator={true}
-        scrollEnabled={true}
-        removeClippedSubviews={false}
-        maxToRenderPerBatch={10}
-        windowSize={10}
-        initialNumToRender={10}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
-      />
-
-      {/* 상단으로 이동 버튼 */}
-      {showScrollToTop && (
-        <Animated.View
-          style={[
-            styles.scrollToTopButton,
-            {
-              opacity: scrollToTopAnim,
-              transform: [{ scale: scrollToTopAnim }],
-            },
-          ]}
-        >
-          <TouchableOpacity
-            style={styles.scrollToTopButtonInner}
-            onPress={scrollToTop}
-            activeOpacity={0.8}
-          >
-            <LinearGradient
-              colors={['#5566DD', '#4A5AD0']}
-              style={styles.scrollToTopGradient}
-            >
-              <MaterialCommunityIcons
-                name="chevron-up"
-                size={Math.max(scaleSize(24), 22)}
-                color="white"
-              />
-            </LinearGradient>
-          </TouchableOpacity>
-        </Animated.View>
-      )}
     </KeyboardAvoidingView>
   );
 };
@@ -1460,15 +1478,47 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   commentContainer: {
-    marginBottom: scaleVertical(16),
-    borderRadius: scaleSize(16),
-    padding: scaleSize(16),
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: scaleSize(2) },
-    shadowOpacity: 0.08,
-    shadowRadius: scaleSize(8),
-    elevation: 3,
-    borderWidth: scaleSize(0.5),
+    marginBottom: 12,
+    borderRadius: 22,
+    padding: 16,
+    borderWidth: 1,
+  },
+  commentShadowLight: {
+    shadowColor: '#3C3C78',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.07,
+    shadowRadius: 12,
+    elevation: 2,
+  },
+  authorTextCol: {
+    flex: 1,
+  },
+  authorNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  anonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  anonPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 32,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+  },
+  anonPillText: {
+    fontSize: 13,
+    fontWeight: '700',
+    marginLeft: 6,
+  },
+  anonHint: {
+    flex: 1,
+    fontSize: 13,
+    marginLeft: 8,
   },
   commentContent: {
     // 스타일 없음
@@ -1480,9 +1530,8 @@ const styles = StyleSheet.create({
   },
   commentHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: scaleVertical(12),
+    marginBottom: 12,
   },
   commentHeaderRight: {
     flexDirection: 'row',
@@ -1494,25 +1543,26 @@ const styles = StyleSheet.create({
     borderRadius: scaleSize(12),
   },
   authorInfo: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
   },
   authorAvatar: {
-    width: Math.max(scaleSize(38), 36),
-    height: Math.max(scaleSize(38), 36),
-    borderRadius: Math.max(scaleSize(23), 21),
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: scaleSize(12),
-    borderWidth: scaleSize(1.5),
+    marginRight: 10,
+    borderWidth: 1,
     borderColor: 'rgba(0, 0, 0, 0.08)',
   },
   authorName: {
-    fontSize: scaleFont(15),
+    fontSize: 15,
     fontWeight: '700',
-    lineHeight: scaleFont(20),
+    lineHeight: 20,
     letterSpacing: -0.2,
-    marginRight: scaleSize(6),
+    marginRight: 6,
   },
   authorBadge: {
     backgroundColor: COLORS.primary,
@@ -1527,16 +1577,16 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   commentTime: {
-    fontSize: scaleFont(12),
+    fontSize: 13,
     fontWeight: '400',
-    lineHeight: scaleFont(16),
+    lineHeight: 16,
   },
   commentText: {
-    fontSize: scaleFont(16),
+    fontSize: 15,
     fontWeight: '400',
-    lineHeight: scaleFont(26),
+    lineHeight: 23,
     letterSpacing: -0.1,
-    marginBottom: scaleVertical(10),
+    marginBottom: 12,
   },
   commentActions: {
     flexDirection: 'row',
@@ -1545,24 +1595,23 @@ const styles = StyleSheet.create({
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: scaleSize(6),
-    paddingHorizontal: scaleSize(10),
-    borderRadius: scaleSize(12),
-    marginRight: scaleSize(10),
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    marginRight: 8,
   },
   likedButton: {
     backgroundColor: 'rgba(255, 69, 71, 0.08)',
   },
   actionText: {
-    fontSize: scaleFont(14),
-    fontWeight: '600',
-    lineHeight: scaleFont(18),
-    letterSpacing: -0.1,
-    marginLeft: scaleSize(5),
+    fontSize: 14,
+    fontWeight: '500',
+    lineHeight: 18,
+    marginLeft: 6,
   },
   moreButton: {
-    padding: scaleSize(8),
-    marginLeft: scaleSize(2),
+    padding: 8,
+    marginRight: -8,
   },
   repliesContainer: {
     marginTop: scaleVertical(10),
@@ -1597,10 +1646,10 @@ const styles = StyleSheet.create({
     marginTop: scaleVertical(14),
   },
   inputContainer: {
-    borderBottomWidth: scaleSize(0.5),
-    paddingHorizontal: scaleSize(12),
-    paddingTop: scaleSize(10),
-    paddingBottom: scaleSize(10),
+    borderTopWidth: 1,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 14,
   },
   replyIndicator: {
     flexDirection: 'row',
@@ -1620,18 +1669,18 @@ const styles = StyleSheet.create({
   },
   inputRow: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
   },
   // 통합 입력창 wrapper
   inputWrapper: {
     flex: 1,
     flexDirection: 'row',
-    alignItems: 'flex-end',
-    borderRadius: scaleSize(24),
-    paddingLeft: scaleSize(4),
-    paddingRight: scaleSize(4),
-    paddingVertical: scaleSize(4),
-    minHeight: scaleSize(44),
+    alignItems: 'center',
+    borderRadius: 28,
+    borderWidth: 1,
+    paddingLeft: 8,
+    paddingRight: 8,
+    minHeight: 56,
   },
   inputIconGroup: {
     flexDirection: 'row',
@@ -1639,25 +1688,24 @@ const styles = StyleSheet.create({
     paddingBottom: scaleSize(6),
   },
   inputIconButton: {
-    padding: scaleSize(6),
-    marginHorizontal: scaleSize(2),
+    padding: 6,
+    marginRight: 2,
   },
   textInputInner: {
     flex: 1,
-    fontSize: scaleFont(15),
-    lineHeight: scaleFont(20),
+    fontSize: 15,
+    lineHeight: 20,
     letterSpacing: -0.1,
-    maxHeight: scaleSize(100),
-    paddingVertical: scaleSize(8),
-    paddingHorizontal: scaleSize(4),
+    maxHeight: 100,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
   },
   sendButtonInner: {
-    width: Math.max(scaleSize(32), 28),
-    height: Math.max(scaleSize(32), 28),
-    borderRadius: Math.max(scaleSize(16), 14),
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: scaleSize(2),
   },
   // 감정 선택 스타일
   emotionToggle: {
@@ -1813,7 +1861,7 @@ const styles = StyleSheet.create({
   // 상단으로 이동 버튼
   scrollToTopButton: {
     position: 'absolute',
-    bottom: scaleVertical(30),
+    bottom: 150,
     right: scaleSize(20),
     zIndex: 1000,
   },
