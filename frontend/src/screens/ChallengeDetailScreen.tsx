@@ -3357,12 +3357,12 @@ const ChallengeDetailScreen = () => {
                     : { ...styles.joinButton, backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
                 ]}
                 onPress={handleParticipation}
-                accessibilityLabel={challenge.is_participating ? "이 챌린지 그만하기" : "참여하기"}
+                accessibilityLabel={challenge.is_participating ? "참여 취소하기" : "참여하기"}
                 accessibilityRole="button"
-                accessibilityHint={challenge.is_participating ? "챌린지 참여를 중단합니다" : "챌린지에 참여합니다"}
+                accessibilityHint={challenge.is_participating ? "챌린지 참여를 취소합니다" : "챌린지에 참여합니다"}
               >
                 <MaterialCommunityIcons
-                  name={challenge.is_participating ? "exit-run" : "account-plus-outline"}
+                  name={challenge.is_participating ? "close-circle-outline" : "account-plus-outline"}
                   size={20}
                   color={challenge.is_participating ? theme.colors.error : theme.colors.onAccent}
                 />
@@ -3377,7 +3377,7 @@ const ChallengeDetailScreen = () => {
                   ]}
                 >
                   {challenge.is_participating
-                    ? "이 챌린지 그만하기"
+                    ? "참여 취소"
                     : "참여하기"}
                 </Text>
               </TouchableOpacity>

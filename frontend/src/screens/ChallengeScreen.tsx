@@ -1473,12 +1473,22 @@ const executeSearch = useCallback((query: string) => {
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {!!isAuthenticated && (
             <TouchableOpacity
-              style={[styles.headerSearchButton, { backgroundColor: theme.bg.card, borderColor: theme.bg.border }]}
+              style={{
+                height: 44,
+                paddingHorizontal: 14,
+                borderRadius: 22,
+                backgroundColor: theme.colors.accent,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+              }}
               onPress={handleCreateChallenge}
               accessibilityRole="button"
               accessibilityLabel="새 챌린지 만들기"
             >
-              <MaterialCommunityIcons name="plus" size={22} color={theme.text.primary} />
+              <MaterialCommunityIcons name="plus" size={20} color={theme.colors.onAccent} />
+              <Text maxFontSizeMultiplier={1.2} style={{ fontSize: 14, fontWeight: '700', color: theme.colors.onAccent }}>챌린지 만들기</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity

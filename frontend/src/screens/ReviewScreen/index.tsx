@@ -371,7 +371,12 @@ const ReviewScreen: React.FC = () => {
   }, [period]);
 
   // ===== 현재 탭의 섹션들 =====
-  const currentSections = useMemo(() => TAB_SECTIONS[activeTab], [activeTab]);
+  const [showMoreInsights, setShowMoreInsights] = useState(false);
+  // 목업: 인사이트 첫 화면은 요약 카드(기분 흐름·자주 느낀 감정·돌아보기)만. 나머지는 '더 보기'로 펼침
+  const currentSections = useMemo(
+    () => (activeTab === 'insights' && !showMoreInsights ? TAB_SECTIONS.insights.slice(0, 1) : TAB_SECTIONS[activeTab]),
+    [activeTab, showMoreInsights],
+  );
 
   // ===== 섹션 렌더러 =====
   const renderSection = useCallback(({ item }: { item: SectionItem }) => {
@@ -610,7 +615,33 @@ const ReviewScreen: React.FC = () => {
           renderItem={renderSection}
           keyExtractor={keyExtractor}
           ListHeaderComponent={ListHeader}
-          ListFooterComponent={<View style={{ height: 40 * scale }} />}
+          ListFooterComponent={
+            <View style={{ paddingHorizontal: 16 * scale, paddingBottom: 40 * scale }}>
+              {activeTab === 'insights' && (
+                <TouchableOpacity
+                  onPress={() => setShowMoreInsights(v => !v)}
+                  accessibilityRole="button"
+                  accessibilityLabel={showMoreInsights ? '인사이트 접기' : '더 많은 인사이트 보기'}
+                  style={{
+                    height: 48 * scale,
+                    borderRadius: 24 * scale,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    backgroundColor: colors.card,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexDirection: 'row',
+                    gap: 6,
+                  }}
+                >
+                  <Text style={{ fontSize: normalize(14), fontWeight: '700', color: colors.accentText }}>
+                    {showMoreInsights ? '접기' : '더 많은 인사이트 보기'}
+                  </Text>
+                  <Icon name={showMoreInsights ? 'chevron-up' : 'chevron-down'} size={18 * scale} color={colors.accentText} />
+                </TouchableOpacity>
+              )}
+            </View>
+          }
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
           removeClippedSubviews={true}
