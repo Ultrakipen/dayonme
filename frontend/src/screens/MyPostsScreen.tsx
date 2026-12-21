@@ -619,7 +619,7 @@ const MyPostsScreen: React.FC<MyPostsScreenProps> = ({ navigation }) => {
               fontWeight: '600',
               textAlign: 'center',
               marginTop: scaleSpacing(2),
-              color: selectedTab === tab ? themeColors.primaryLight : themeColors.placeholder
+              color: selectedTab === tab ? theme.colors.accentText : theme.text.secondary
             }}>
               {tab === 'all' ? posts.length : posts.filter(p => p.type === tab).length}
             </Text>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Modal, Animated } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Modal, Animated, ScrollView } from 'react-native';
 import { Card } from '../../../components/common/Card';
 import { useModernTheme } from '../../../hooks/useModernTheme';
 import { FONT_SIZES } from '../../../constants';
@@ -184,6 +184,7 @@ export const WeeklyGoal: React.FC = React.memo(() => {
                 </Text>
               </View>
 
+              <ScrollView style={{ flexShrink: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               {/* 프리셋 목표 */}
               <View style={styles.presetsContainer}>
                 {GOAL_PRESETS.map((preset, index) => (
@@ -250,6 +251,7 @@ export const WeeklyGoal: React.FC = React.memo(() => {
                   </TouchableOpacity>
                 )}
               </View>
+              </ScrollView>
 
               <TouchableOpacity
                 style={styles.modalCloseButton}
