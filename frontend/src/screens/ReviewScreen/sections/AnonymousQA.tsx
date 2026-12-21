@@ -416,7 +416,7 @@ export const AnonymousQA: React.FC = React.memo(() => {
       </View>
 
       {/* 성공 메시지 */}
-      <Animated.View style={[styles.successMessage, { opacity: fadeAnim }]}>
+      <Animated.View pointerEvents="none" style={[styles.successMessage, { opacity: fadeAnim, position: 'absolute', top: 8 * scale, left: 12 * scale, right: 12 * scale, zIndex: 10, marginBottom: 0 }]}>
         <TwemojiImage emoji="✅" size={FONT_SIZES.bodySmall * scale} style={styles.successIcon} />
         <Text style={styles.successText}>질문이 등록되었습니다!</Text>
       </Animated.View>
