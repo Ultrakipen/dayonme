@@ -612,15 +612,6 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
             />
 
             <List.Item
-              title="문의하기"
-              left={() => <Icon name="chatbox-ellipses-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
-              titleStyle={styles.itemTitle}
-              style={[styles.listItem, { backgroundColor: colors.cardBackground }]}
-              onPress={() => navigation.navigate('Contact')}
-            right={() => <Icon name="chevron-forward" size={18} color={theme.text.tertiary} style={{ alignSelf: 'center' }} />}
-            />
-
-            <List.Item
               title="이용약관"
               left={() => <Icon name="document-outline" size={20} color={theme.colors.accentText} style={{ alignSelf: 'center', marginLeft: 4, marginRight: 4 }} />}
               titleStyle={styles.itemTitle}

@@ -670,8 +670,7 @@ const ProfileScreen: React.FC = () => {
 
           <SectionTitle text="설정" color={theme.colors.text.secondary} />
           <View style={rowCardStyle(theme)}>
-            <ListRow icon={isDark ? 'moon-outline' : 'sunny-outline'} label="화면 모드" right={isDark ? '다크' : '라이트'} onPress={toggleTheme} theme={theme} />
-            <ListRow icon="mail-outline" label="고객센터" onPress={() => navigation.navigate('Contact')} theme={theme} last />
+            <ListRow icon={isDark ? 'moon-outline' : 'sunny-outline'} label="화면 모드" right={isDark ? '다크' : '라이트'} onPress={toggleTheme} theme={theme} last />
           </View>
         </ScrollView>
       </View>
@@ -767,7 +766,6 @@ const ProfileScreen: React.FC = () => {
           <ListRow icon={isDark ? 'moon-outline' : 'sunny-outline'} label="화면 모드" right={isDark ? '다크' : '라이트'} onPress={toggleTheme} theme={theme} />
           <ListRow icon="text-outline" label="글자 크기" onPress={() => navigation.navigate('Settings')} theme={theme} />
           <ListRow icon="settings-outline" label="전체 설정" onPress={() => navigation.navigate('Settings')} theme={theme} />
-          <ListRow icon="mail-outline" label="고객센터" onPress={() => navigation.navigate('Contact')} theme={theme} />
           <ListRow icon="ban-outline" label="차단 관리" onPress={() => navigation.navigate('BlockManagement')} theme={theme} />
           {(user?.role === 'admin' || user?.is_admin) && (
             <ListRow icon="shield-checkmark-outline" label="관리자" onPress={() => navigation.navigate('AdminDashboard')} theme={theme} />
