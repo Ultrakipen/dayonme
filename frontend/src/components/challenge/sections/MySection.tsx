@@ -302,10 +302,10 @@ export const MySection = memo<MySectionProps>(({
       </View>
 
       {/* 스마트 섹션 */}
-      {renderSection('🔥 긴급', 'alert-circle', COLORS.danger, smartSections.urgent, 'urgent')}
-      {renderSection('📈 진행 중', 'run-fast', COLORS.primary, smartSections.active, 'active')}
-      {renderSection('📅 예정', 'calendar-clock', COLORS.warning, smartSections.upcoming, 'upcoming')}
-      {renderSection('✅ 완료', 'check-circle', COLORS.success, smartSections.completed, 'completed')}
+      {renderSection('긴급', 'alert-circle', COLORS.danger, smartSections.urgent, 'urgent')}
+      {renderSection('진행 중', 'run-fast', COLORS.primary, smartSections.active, 'active')}
+      {renderSection('예정', 'calendar-clock', COLORS.warning, smartSections.upcoming, 'upcoming')}
+      {renderSection('완료', 'check-circle', COLORS.success, smartSections.completed, 'completed')}
 
       {/* 빈 상태 */}
       {filteredChallenges.length === 0 && (
