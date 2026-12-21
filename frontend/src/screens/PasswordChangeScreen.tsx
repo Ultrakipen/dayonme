@@ -87,7 +87,7 @@ const PasswordChangeScreen: React.FC<PasswordChangeScreenProps> = ({ navigation 
   return (
     <KeyboardAvoidingView style={[styles.container, { backgroundColor: colors.background }]} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
-      <View style={[styles.header, { backgroundColor: colors.background, borderBottomWidth: 1, borderBottomColor: colors.border }]}>
+      <View style={[styles.header, { backgroundColor: colors.background }]}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()} accessible accessibilityRole="button" accessibilityLabel="뒤로 가기">
           <Icon name="arrow-back" size={moderateScale(24)} color={colors.text} />
         </TouchableOpacity>
@@ -97,7 +97,7 @@ const PasswordChangeScreen: React.FC<PasswordChangeScreenProps> = ({ navigation 
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.infoCard}>
           <View style={styles.infoIconContainer}>
-            <Icon name="lock-closed" size={moderateScale(22)} color={theme.colors.primary} />
+            <Icon name="lock-closed" size={moderateScale(22)} color={theme.colors.accentText} />
           </View>
           <View style={styles.infoContent}>
             <Text style={[styles.infoTitle, { color: colors.text }]}>안전한 비밀번호 만들기</Text>
@@ -154,7 +154,7 @@ const PasswordChangeScreen: React.FC<PasswordChangeScreenProps> = ({ navigation 
           </View>
         </View>
         <TouchableOpacity style={[styles.changeButton, (!isFormValid || loading) && styles.changeButtonDisabled]} onPress={handleChangePassword} disabled={!isFormValid || loading} accessible accessibilityRole="button" accessibilityLabel="비밀번호 변경">
-          <Text style={[styles.changeButtonText, { color: theme.colors.alwaysWhite || '#FFFFFF' }]}>{loading ? '변경 중...' : '비밀번호 변경'}</Text>
+          <Text style={[styles.changeButtonText, { color: (!isFormValid || loading) ? theme.colors.accentText : (theme.colors.onAccent || '#FFFFFF') }]}>{loading ? '변경 중...' : '비밀번호 변경'}</Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -164,20 +164,20 @@ const PasswordChangeScreen: React.FC<PasswordChangeScreenProps> = ({ navigation 
 const createStyles = (theme: any) => StyleSheet.create({
   container: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SPACING.md, paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + SPACING.sm : moderateScale(48), paddingBottom: SPACING.sm },
-  backButton: { padding: SPACING.xs, marginLeft: -SPACING.xs },
+  backButton: { width: moderateScale(44), height: moderateScale(44), borderRadius: moderateScale(22), alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors?.card, borderWidth: 1, borderColor: theme.colors?.border },
   headerTitle: { fontSize: FONT_SIZES.h3, fontWeight: '700', letterSpacing: -0.3, lineHeight: FONT_SIZES.h3 * 1.3 },
-  headerSpacer: { width: moderateScale(40) },
+  headerSpacer: { width: moderateScale(44) },
   scrollView: { flex: 1 },
   scrollContent: { padding: SPACING.md, paddingBottom: moderateScale(40) },
-  infoCard: { flexDirection: 'row', backgroundColor: theme.colors?.surface || theme.background, borderRadius: moderateScale(12), padding: SPACING.md, marginBottom: moderateScale(20), ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: moderateScale(3) }, android: { elevation: 1 }}) },
-  infoIconContainer: { width: moderateScale(40), height: moderateScale(40), borderRadius: moderateScale(20), backgroundColor: theme.colors.primary + '20', justifyContent: 'center', alignItems: 'center', marginRight: moderateScale(12) },
+  infoCard: { flexDirection: 'row', backgroundColor: theme.colors?.card, borderRadius: moderateScale(22), borderWidth: 1, borderColor: theme.colors?.border, padding: SPACING.md, marginBottom: moderateScale(20) },
+  infoIconContainer: { width: moderateScale(40), height: moderateScale(40), borderRadius: moderateScale(20), backgroundColor: theme.colors.tint, justifyContent: 'center', alignItems: 'center', marginRight: moderateScale(12) },
   infoContent: { flex: 1 },
   infoTitle: { fontSize: FONT_SIZES.body, fontWeight: '700', marginBottom: moderateScale(6), letterSpacing: -0.2, lineHeight: FONT_SIZES.body * 1.4 },
   infoText: { fontSize: FONT_SIZES.small, lineHeight: FONT_SIZES.small * 1.5, fontWeight: '400' },
-  formCard: { backgroundColor: theme.colors?.surface || theme.background, borderRadius: moderateScale(12), padding: SPACING.md, marginBottom: moderateScale(20), ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: moderateScale(3) }, android: { elevation: 1 }}) },
+  formCard: { backgroundColor: theme.colors?.card, borderRadius: moderateScale(22), borderWidth: 1, borderColor: theme.colors?.border, padding: SPACING.md, marginBottom: moderateScale(20) },
   inputSection: { marginBottom: moderateScale(24) },
   inputLabel: { fontSize: FONT_SIZES.small, fontWeight: '700', marginBottom: moderateScale(8), letterSpacing: -0.1, lineHeight: FONT_SIZES.small * 1.4 },
-  inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors?.surface || theme.surface, borderRadius: moderateScale(8), borderWidth: 1, borderColor: theme.colors?.border || theme.border, paddingHorizontal: moderateScale(12), height: moderateScale(48) },
+  inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors?.surface || theme.surface, borderRadius: moderateScale(16), borderWidth: 1, borderColor: theme.colors?.border || theme.border, paddingHorizontal: moderateScale(14), height: moderateScale(52) },
   inputIcon: { marginRight: moderateScale(10) },
   textInput: { flex: 1, fontSize: FONT_SIZES.body, fontWeight: '400', padding: 0, letterSpacing: -0.2, lineHeight: FONT_SIZES.body * 1.4 },
   eyeButton: { padding: moderateScale(8), marginRight: moderateScale(-8) },
@@ -188,8 +188,8 @@ const createStyles = (theme: any) => StyleSheet.create({
   matchContainer: { marginTop: moderateScale(8) },
   matchRow: { flexDirection: 'row', alignItems: 'center', gap: moderateScale(6) },
   matchText: { fontSize: FONT_SIZES.small, fontWeight: '500', letterSpacing: -0.1, lineHeight: FONT_SIZES.small * 1.4 },
-  changeButton: { backgroundColor: theme.colors?.primary || theme.primary, borderRadius: moderateScale(8), paddingVertical: moderateScale(14), alignItems: 'center', ...Platform.select({ ios: { shadowColor: '#000000', shadowOffset: { width: 0, height: moderateScale(2) }, shadowOpacity: 0.1, shadowRadius: moderateScale(4) }, android: { elevation: 2 }}) },
-  changeButtonDisabled: { backgroundColor: theme.colors?.border || theme.border, ...Platform.select({ ios: { shadowOpacity: 0 }, android: { elevation: 0 }}) },
+  changeButton: { backgroundColor: theme.colors?.primary || theme.primary, borderRadius: moderateScale(26), height: moderateScale(52), alignItems: 'center', justifyContent: 'center' },
+  changeButtonDisabled: { backgroundColor: theme.colors?.tint },
   changeButtonText: { fontSize: FONT_SIZES.bodyLarge, fontWeight: '700', color: theme.colors.background, letterSpacing: -0.2, lineHeight: FONT_SIZES.bodyLarge * 1.4 },
 });
 

@@ -177,11 +177,11 @@ const ResetPasswordScreen = ({ navigation, route }: any) => {
 
   return (
     <>
-      <StatusBar barStyle={isDark ? 'light-content' : 'light-content'} backgroundColor="transparent" translucent />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor="transparent" translucent />
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
           <View
-            style={{ flex: 1, backgroundColor: isDark ? theme.colors.background : theme.colors.primary }}
+            style={{ flex: 1, backgroundColor: theme.colors.background }}
           >
             <KeyboardAvoidingView
               behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -200,17 +200,13 @@ const ResetPasswordScreen = ({ navigation, route }: any) => {
                 showsVerticalScrollIndicator={false}
               >
                 <View style={{
-                  backgroundColor: isDark ? 'rgba(31, 41, 55, 0.95)' : 'rgba(255, 255, 255, 0.95)',
-                  borderRadius: 32,
-                  padding: 32,
+                  backgroundColor: theme.colors.card,
+                  borderRadius: 22,
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                  padding: 28,
                   width: '100%',
-                  maxWidth: 380,
-                  shadowColor: isDark ? '#000' : '#000',
-                  shadowOffset: { width: 0, height: 20 },
-                  shadowOpacity: isDark ? 0.4 : 0.25,
-                  shadowRadius: 30,
-                  elevation: 20,
-                  backdropFilter: 'blur(20px)'
+                  maxWidth: 380
                 }}>
                   <VStack className="space-y-10">
                     {/* 헤더 섹션 */}
@@ -219,14 +215,9 @@ const ResetPasswordScreen = ({ navigation, route }: any) => {
                         width: 80,
                         height: 80,
                         borderRadius: 40,
-                        backgroundColor: theme.bg.card,
+                        backgroundColor: theme.colors.tint,
                         justifyContent: 'center',
-                        alignItems: 'center',
-                        shadowColor: isDark ? '#000' : theme.colors.primary,
-                        shadowOffset: { width: 0, height: 8 },
-                        shadowOpacity: isDark ? 0.5 : 0.3,
-                        shadowRadius: 16,
-                        elevation: 12
+                        alignItems: 'center'
                       }}>
                         <View
                           style={{
@@ -249,21 +240,18 @@ const ResetPasswordScreen = ({ navigation, route }: any) => {
                       </View>
                       <View style={{ alignItems: 'center' }}>
                         <Text style={{
-                          fontSize: 48,
-                          fontWeight: '900',
+                          fontSize: 28,
+                          fontWeight: '800',
                           color: theme.colors.text.primary,
-                          letterSpacing: -1.2,
-                          marginBottom: 12,
-                          textShadowColor: isDark ? '#000000' : 'rgba(0, 0, 0, 0.1)',
-                          textShadowOffset: { width: 0, height: 1 },
-                          textShadowRadius: 2
+                          letterSpacing: -0.5,
+                          marginBottom: 12
                         }}>
                           새 비밀번호 설정
                         </Text>
                         {userEmail && (
                           <Text style={{
                             fontSize: FONT_SIZES.body,
-                            color: theme.colors.primary,
+                            color: theme.colors.accentText,
                             fontWeight: '600',
                             textAlign: 'center',
                             marginBottom: 8
@@ -295,7 +283,7 @@ const ResetPasswordScreen = ({ navigation, route }: any) => {
                           onChangeText={setPassword}
                           mode="outlined"
                           style={{
-                            backgroundColor: theme.bg.card,
+                            backgroundColor: theme.colors.surface,
                             borderRadius: 16,
                             fontSize: FONT_SIZES.h4,
                             fontWeight: '600',
@@ -309,7 +297,7 @@ const ResetPasswordScreen = ({ navigation, route }: any) => {
                           outlineStyle={{
                             borderRadius: 16,
                             borderWidth: 2,
-                            borderColor: errors.password ? '#FF3040' : password ? (theme.colors.primary) : 'transparent'
+                            borderColor: errors.password ? '#FF3040' : password ? theme.colors.accentText : theme.colors.border
                           }}
                           secureTextEntry
                           autoComplete="password-new"
@@ -350,7 +338,7 @@ const ResetPasswordScreen = ({ navigation, route }: any) => {
                           onChangeText={setConfirmPassword}
                           mode="outlined"
                           style={{
-                            backgroundColor: theme.bg.card,
+                            backgroundColor: theme.colors.surface,
                             borderRadius: 16,
                             fontSize: FONT_SIZES.h4,
                             fontWeight: '600',
@@ -364,7 +352,7 @@ const ResetPasswordScreen = ({ navigation, route }: any) => {
                           outlineStyle={{
                             borderRadius: 16,
                             borderWidth: 2,
-                            borderColor: errors.confirmPassword ? '#FF3040' : confirmPassword ? (theme.colors.primary) : 'transparent'
+                            borderColor: errors.confirmPassword ? '#FF3040' : confirmPassword ? theme.colors.accentText : theme.colors.border
                           }}
                           secureTextEntry
                           autoComplete="password-new"
@@ -403,14 +391,10 @@ const ResetPasswordScreen = ({ navigation, route }: any) => {
                         <View
                           style={{
                             backgroundColor: isLoading ? (isDark ? '#4B4B55' : '#767676') : theme.colors.primary,
-                            borderRadius: 16,
-                            paddingVertical: 18,
+                            borderRadius: 26,
+                            minHeight: 52,
+                            justifyContent: 'center',
                             paddingHorizontal: 24,
-                            shadowColor: isDark ? '#000' : theme.colors.primary,
-                            shadowOffset: { width: 0, height: 8 },
-                            shadowOpacity: isDark ? 0.5 : 0.3,
-                            shadowRadius: 16,
-                            elevation: 12,
                             opacity: isLoading ? 0.7 : 1
                           }}
                         >

@@ -213,33 +213,27 @@ const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({ navigat
       top: spacing(50),
       left: spacing(20),
       zIndex: 10,
-      backgroundColor: isDark ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.25)',
-      borderRadius: spacing(16),
-      width: spacing(48),
-      height: spacing(48),
+      backgroundColor: theme.colors.card,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: 22,
+      width: 44,
+      height: 44,
       justifyContent: 'center' as const,
-      alignItems: 'center' as const,
-      shadowColor: COLORS.black,
-      shadowOffset: { width: 0, height: spacing(2) },
-      shadowOpacity: isDark ? 0.3 : 0.1,
-      shadowRadius: spacing(6),
-      elevation: 4
+      alignItems: 'center' as const
     },
     card: {
-      backgroundColor: isDark ? theme.colors.card : 'rgba(255, 255, 255, 0.95)',
-      borderRadius: spacing(28),
+      backgroundColor: theme.colors.card,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
       padding: spacing(28),
       width: '100%' as const,
-      maxWidth: Math.min(width - spacing(40), 400),
-      shadowColor: COLORS.black,
-      shadowOffset: { width: 0, height: spacing(16) },
-      shadowOpacity: isDark ? 0.5 : 0.2,
-      shadowRadius: spacing(24),
-      elevation: 18
+      maxWidth: Math.min(width - spacing(40), 400)
     },
     textInput: {
-      backgroundColor: theme.colors.background,
-      borderRadius: spacing(14),
+      backgroundColor: theme.colors.surface,
+      borderRadius: spacing(16),
       fontSize: normalizeFontSize(16)
     },
     textInputContent: {
@@ -256,15 +250,9 @@ const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({ navigat
       fontWeight: '700' as const
     },
     submitButton: {
-      borderRadius: spacing(16),
-      paddingVertical: spacing(16),
-      minHeight: spacing(54),
-      justifyContent: 'center' as const,
-      shadowColor: COLORS.gradient.primary[0],
-      shadowOffset: { width: 0, height: spacing(6) },
-      shadowOpacity: 0.25,
-      shadowRadius: spacing(12),
-      elevation: 10
+      borderRadius: 26,
+      minHeight: 52,
+      justifyContent: 'center' as const
     },
     modalOverlay: {
       flex: 1,
@@ -297,7 +285,7 @@ const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({ navigat
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.container}>
           <LinearGradient
-            colors={isDark ? COLORS.gradient.primaryDark : COLORS.gradient.primaryLight}
+            colors={[theme.colors.background, theme.colors.background]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={{ flex: 1 }}
@@ -322,7 +310,7 @@ const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({ navigat
                   <Text style={{
                     fontSize: normalizeFontSize(22),
                     fontWeight: '600',
-                    color: isDark ? theme.colors.text.primary : COLORS.white
+                    color: theme.colors.text.primary
                   }}>
                     ←
                   </Text>
@@ -336,14 +324,10 @@ const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({ navigat
                         width: spacing(70),
                         height: spacing(70),
                         borderRadius: spacing(35),
-                        backgroundColor: isDark ? theme.colors.background : COLORS.white,
+                        backgroundColor: theme.colors.tint,
                         justifyContent: 'center',
                         alignItems: 'center',
-                        shadowColor: COLORS.gradient.primary[0],
-                        shadowOffset: { width: 0, height: spacing(6) },
-                        shadowOpacity: isDark ? 0.4 : 0.25,
-                        shadowRadius: spacing(12),
-                        elevation: 10
+                        
                       }}>
                         <LinearGradient
                           colors={COLORS.gradient.primary}
@@ -407,7 +391,7 @@ const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({ navigat
                           outlineStyle={{
                             borderRadius: spacing(14),
                             borderWidth: 2,
-                            borderColor: errors.email ? COLORS.error : email ? COLORS.gradient.primary[0] : 'transparent'
+                            borderColor: errors.email ? COLORS.error : email ? theme.colors.accentText : theme.colors.border
                           }}
                           keyboardType="email-address"
                           autoCapitalize="none"
@@ -422,7 +406,7 @@ const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({ navigat
                             colors: {
                               primary: COLORS.gradient.primary[0],
                               onSurfaceVariant: isDark ? COLORS.placeholder.dark : '#666',
-                              outline: 'transparent',
+                              outline: theme.colors.border,
                               text: isDark ? COLORS.text.dark : COLORS.text.light,
                               placeholder: isDark ? COLORS.placeholder.dark : COLORS.placeholder.light
                             },
@@ -505,7 +489,7 @@ const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({ navigat
                           accessibilityLabel="로그인 화면으로 이동"
                         >
                           <Text style={{
-                            color: COLORS.gradient.primary[0],
+                            color: theme.colors.accentText,
                             fontSize: normalizeFontSize(14),
                             fontWeight: '700'
                           }}>
@@ -544,7 +528,7 @@ const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({ navigat
                   width: spacing(70),
                   height: spacing(70),
                   borderRadius: spacing(35),
-                  backgroundColor: isDark ? theme.colors.background : '#f0f9ff',
+                  backgroundColor: theme.colors.tint,
                   justifyContent: 'center',
                   alignItems: 'center'
                 }}>
