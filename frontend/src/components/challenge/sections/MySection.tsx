@@ -221,7 +221,7 @@ export const MySection = memo<MySectionProps>(({
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.myStatusFilterButton, myStatusFilter === 'participating' && styles.myStatusFilterButtonActive,
-            { backgroundColor: myStatusFilter === 'participating' ? COLORS.secondary : theme.bg.card, borderColor: myStatusFilter === 'participating' ? COLORS.secondary : theme.bg.border }]}
+            { backgroundColor: myStatusFilter === 'participating' ? COLORS.primary : theme.bg.card, borderColor: myStatusFilter === 'participating' ? COLORS.primary : theme.bg.border }]}
           onPress={() => onFilterChange('participating')}>
           <Text style={[styles.myStatusFilterText, { color: myStatusFilter === 'participating' ? 'white' : theme.text.primary }]}>참가 챌린지</Text>
         </TouchableOpacity>
